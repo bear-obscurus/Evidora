@@ -46,6 +46,14 @@ class _Antwort:
         self.status_code = code
 
 
+class _StromAntwort(_Antwort):
+    """Antwort ohne Rumpf: kein Titel, also keine Fehlerseite."""
+
+    async def aiter_bytes(self):
+        return
+        yield
+
+
 class _Klient:
     """Zeichnet auf, welche Methoden der Pruefer benutzt."""
 
@@ -61,6 +69,20 @@ class _Klient:
     async def get(self, url, **kw):
         self.aufrufe.append(("GET", url, kw.get("headers", {})))
         return _Antwort(self.get_codes.get(url, 200))
+
+    def stream(self, methode, url, **kw):
+        """Seit Messung U holt der Pruefer die ersten 16 KB gestreamt."""
+        klient = self
+
+        class _Strom:
+            async def __aenter__(self_s):
+                klient.aufrufe.append((methode, url, kw.get("headers", {})))
+                return _StromAntwort(klient.get_codes.get(url, 200))
+
+            async def __aexit__(self_s, *a):
+                return False
+
+        return _Strom()
 
     async def __aenter__(self):
         return self
@@ -102,12 +124,14 @@ def test_alle_drei_verweigerungs_codes_werden_nachgeprueft(monkeypatch, code):
 
 def test_get_nachpruefung_zieht_nicht_die_ganze_seite(monkeypatch):
     """Range-Header: ein GET auf eine grosse Seite fuer eine Statuszeile wäre
-    Verschwendung — und bei 50 Belegen am Tag spürbar."""
+    Verschwendung — und bei 50 Belegen am Tag spürbar. Seit Messung U
+    (1.12.2026) die ersten 16 KB statt eines Bytes: genug für den <title>,
+    an dem eine Fehlerseite mit Status 200 erkannt wird."""
     url = "https://beispiel.test/gross"
     k = _Klient(head_codes={url: 405}, get_codes={url: 206})
     _lauf([{"source": "X", "url": url}], k, monkeypatch)
     get = [a for a in k.aufrufe if a[0] == "GET"][0]
-    assert get[2].get("Range") == "bytes=0-0"
+    assert get[2].get("Range") == "bytes=0-16383"
 
 
 def test_hoeflicher_client_wird_benutzt():
