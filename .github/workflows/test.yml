@@ -900,7 +900,8 @@ jobs:
             tests/test_arbeitsmarkt_zweiter_beleg.py \
             tests/test_eu_netto_zahler_trigger.py \
             tests/test_lesende_freigaben.py \
-            tests/test_imf_weltwirtschaft_trigger.py
+            tests/test_imf_weltwirtschaft_trigger.py \
+            tests/test_validate_urls_praezise.py
 
   check-new-urls:
     name: New URLs in data/*.json must work
