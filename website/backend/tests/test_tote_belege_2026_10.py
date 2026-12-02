@@ -132,6 +132,22 @@ SPAETER_ERSETZT = {
     "tierwohl-und-tierschutz",
 }
 
+#: Ersatz-Links dieser Runde, die selbst gestorben und spaeter durch die
+#: Nachfolgeseite DESSELBEN Herausgebers abgeloest wurden (Messung U, B5,
+#: test_tote_links_b5.py). Der Ersatz gilt dann ueber seinen Nachfolger.
+ERSATZ_ABGELOEST = {
+    # Die Wissenschaft wanderte vom BMWET ins BMFWF; dieselbe Seite.
+    "https://www.bmwet.gv.at/bmafjgvat/wissenschaft/hochschulsystem/"
+    "hochschulstatistik-unidata.html":
+    "https://www.bmfwf.gv.at/wissenschaft/hochschulsystem/"
+    "hochschulstatistik-unidata.html",
+}
+
+
+def _aktuell(neu):
+    return ERSATZ_ABGELOEST.get(neu, neu)
+
+
 NOCH_OFFEN = [u for u in TOT_12_10
               if u not in {a for _d, a, _n in ERSETZT}
               and u not in SPAETER_ERSETZT]
@@ -148,7 +164,7 @@ def test_toter_link_ist_weg(datei, alt, neu):
 
 @pytest.mark.parametrize("datei,alt,neu", ERSETZT)
 def test_ersatz_steht_drin(datei, alt, neu):
-    assert neu in _text(datei)
+    assert _aktuell(neu) in _text(datei)
 
 
 def test_kein_ersetzter_link_taucht_woanders_wieder_auf():
@@ -196,7 +212,7 @@ def test_die_ersetzten_sind_erreichbare_quellen_derselben_herkunft():
     Ministeriums-Seite, und wo der Beleg auf Literatur ausweicht, steht
     diese Literatur im `source_label` des Fakts."""
     erwartete_wirte = {
-        "eter.json": "bmwet.gv.at",
+        "eter.json": "bmfwf.gv.at",
         "inklusion_pack.json": "bmb.gv.at",
         "iqs_bildung.json": "bmb.gv.at",
         "sozialstaat_pack.json": "sozialministerium.gv.at",
@@ -206,7 +222,7 @@ def test_die_ersetzten_sind_erreichbare_quellen_derselben_herkunft():
         "wohnen_pack.json": "iwkoeln.de",
     }
     for datei, _alt, neu in ERSETZT:
-        assert erwartete_wirte[datei] in neu, (datei, neu)
+        assert erwartete_wirte[datei] in _aktuell(neu), (datei, _aktuell(neu))
 
 
 @pytest.mark.parametrize("fakt_id,autor", [
