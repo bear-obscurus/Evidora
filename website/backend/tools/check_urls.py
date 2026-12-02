@@ -38,9 +38,11 @@ import json
 import os
 import random
 import re
+import socket
 import sys
 from collections import Counter
 from typing import Any
+from urllib.parse import urlsplit
 
 import httpx
 
@@ -76,7 +78,12 @@ BEFUND_EXITS: tuple[int, ...] = (2,)
 TIER_2_FILES = ["abstimmungen.json", "volksbegehren.json", "wahlen.json"]
 TIER_3_FILES = ["claimreview_index.json", "euvsdisinfo_db.json"]
 
-TIER_2_SAMPLE_RATIO = 0.05   # 5 %
+# Bis 1.12.2026 eine Stichprobe von 5 % — und der Cron rief ohnehin nur
+# Tier 1 auf (kein --tier), Tier 2 lief also nie. Die 1.381 URLs sind
+# Abstimmungs-, Volksbegehrens- und Wahlseiten, die Evidora als Beleg
+# zeigt; Messung U fand 99,7 % abrufbar, aber das wusste vorher niemand.
+# Mit dem Limit je Host (JE_HOST) ist der Volllauf hoeflich.
+TIER_2_SAMPLE_RATIO = 1.0
 
 # Liste bekannter toter Links: nur NEU verrottete Links loesen Alarm aus.
 # Ohne sie wuerde der Waechter jede Woche dieselben 250 Links melden — und
@@ -242,10 +249,14 @@ def collect_urls(tier: str, data_dir: str, seed: int = 42) -> dict[str, set[str]
     out: dict[str, set[str]] = {}
 
     if tier in ("1", "all"):
-        urls = set()
-        for f in kuratierte_dateien(data_dir):
-            urls.update(extract_urls(os.path.join(data_dir, f)))
-        out["tier1"] = urls
+        orte = herkunft(data_dir)
+        # Was NUR in einem generierten Cache steht (MITRE-Quellenangaben,
+        # CORDIS-Projektseiten), zeigt Evidora nie an: die Dienste bauen
+        # ihre Links selbst (attack.mitre.org/…, cordis.europa.eu/project/
+        # id/…). Am 30.11.2026 waren 53 der 59 Toten im Alarm solche
+        # Referenzen — Rauschen, an dem niemand etwas tun kann (Messung U).
+        # Die Dateien werden weiter gelesen, damit die Herkunft stimmt.
+        out["tier1"] = {u for u in orte if not aus_generiertem_cache(u, orte)}
 
     if tier in ("2", "all"):
         urls = set()
@@ -269,6 +280,43 @@ def collect_urls(tier: str, data_dir: str, seed: int = 42) -> dict[str, set[str]
 
 
 # ---------------------------------------------------------------------------
+# Domain-Gesundheit fuer die grossen externen Dumps (Tier 3)
+# ---------------------------------------------------------------------------
+# Eine Stichprobe von 0,5 % findet eine tote Domain nur zufaellig. Am
+# 1.12.2026 lagen 2.914 von 10.738 ClaimReview-URLs (27 %) auf den beiden
+# Domains von Logically, die nicht mehr aufloesen bzw. nur noch 404
+# liefern — und eine davon stand live in einer Quellenliste (Messung U).
+# Ein DNS-Abruf je Host kostet nichts und findet genau diesen Fall.
+
+#: getaddrinfo-Fehler, die "gibt es nicht" heissen. EAI_AGAIN (voruebergehend)
+#: gehoert NICHT dazu — ein Netzschluckauf darf keine Domain beerdigen.
+_DNS_NICHT_DA = {getattr(socket, n) for n in ("EAI_NONAME", "EAI_NODATA")
+                 if hasattr(socket, n)}
+
+
+async def tote_domains(urls, aufloesen=None) -> dict[str, int]:
+    """Host -> Anzahl URLs, fuer jeden Host, der nicht aufloest."""
+    je_host: Counter = Counter(_host(u) for u in urls if _host(u))
+    loop = asyncio.get_running_loop()
+    aufloesen = aufloesen or (lambda h: loop.getaddrinfo(h, 443))
+    sem = asyncio.Semaphore(10)
+
+    async def lebt(h):
+        async with sem:
+            try:
+                await aufloesen(h)
+                return True
+            except socket.gaierror as e:
+                return e.errno not in _DNS_NICHT_DA
+            except Exception:
+                return True
+
+    hosts = sorted(je_host)
+    ergebnisse = await asyncio.gather(*(lebt(h) for h in hosts))
+    return {h: je_host[h] for h, ok in zip(hosts, ergebnisse) if not ok}
+
+
+# ---------------------------------------------------------------------------
 # Live-URL-Sammlung (optional)
 # ---------------------------------------------------------------------------
 
@@ -283,7 +331,8 @@ LIVE_CLAIM_FILES = [
 
 async def fetch_live_urls(backend: str, api_key: str | None,
                           n_claims: int) -> set[str]:
-    """Fire N claims at the backend, collect URLs from evidence."""
+    """Fire N claims at the backend, collect URLs from evidence and the
+    source list (``raw_sources``). Only URLs are kept, never claim text."""
     all_claims: list[dict] = []
     for f in LIVE_CLAIM_FILES:
         try:
@@ -296,8 +345,10 @@ async def fetch_live_urls(backend: str, api_key: str | None,
     if not all_claims:
         return set()
 
-    random.seed(42)
-    sample = random.sample(all_claims, min(n_claims, len(all_claims)))
+    # Bis 1.12.2026 fest Seed 42: jede Woche dieselben 30 Claims. Jetzt
+    # wechselt die Auswahl mit dem Datum, bleibt aber nachvollziehbar.
+    rng = random.Random(int(datetime.date.today().strftime("%Y%m%d")))
+    sample = rng.sample(all_claims, min(n_claims, len(all_claims)))
 
     headers = {"Accept": "text/event-stream", "User-Agent": USER_AGENT}
     if api_key:
@@ -325,6 +376,15 @@ async def fetch_live_urls(backend: str, api_key: str | None,
                                 for ev in d.get("evidence") or []:
                                     if ev.get("url"):
                                         urls.add(clean_url(ev["url"]))
+                                # Auch die Quellenliste unter dem Verdict.
+                                # In 20 Prod-Pruefungen (Messung U) waren
+                                # das 422 Links, die Belege nur 40 davon —
+                                # gut 90 % der angezeigten Links sah bisher
+                                # niemand.
+                                for gruppe in d.get("raw_sources") or []:
+                                    for treffer in (gruppe or {}).get("results") or []:
+                                        if isinstance(treffer, dict) and treffer.get("url"):
+                                            urls.add(clean_url(treffer["url"]))
                             except Exception:
                                 pass
                         elif cur == "done":
@@ -344,6 +404,43 @@ async def fetch_live_urls(backend: str, api_key: str | None,
 # URL-Check
 # ---------------------------------------------------------------------------
 
+def werte_seite_aus(ergebnis: dict, html: str | None) -> dict:
+    """Startseite, Soft-404 und Pruefseite aus Ziel-URL und <title>."""
+    titel = titel_aus(html)
+    if titel:
+        ergebnis["titel"] = titel[:150]
+    ergebnis["startseite"] = ist_startseite(ergebnis["url"], ergebnis.get("final_url"))
+    ergebnis["soft404"] = ist_soft404_titel(titel)
+    if ist_bot_titel(titel):
+        ergebnis["bot_wall"] = True
+    return ergebnis
+
+
+async def _seite_ansehen(client: httpx.AsyncClient, ergebnis: dict) -> dict:
+    """Nach einer Antwort < 400 die Seite selbst ansehen: wohin leitet sie,
+    und was steht im Titel? Der Status allein uebersah 12 von 28 toten
+    Belegen (Messung U). Gelesen werden hoechstens 64 KB, nur bei HTML."""
+    try:
+        async with client.stream("GET", ergebnis["url"], follow_redirects=True,
+                                 timeout=15.0,
+                                 headers={"User-Agent": BROWSER_UA}) as r:
+            if r.status_code >= 400:
+                return ergebnis          # HEAD/GET sagten 2xx — dabei bleiben
+            ergebnis["final_url"] = str(r.url)
+            art = r.headers.get("content-type", "")
+            html = ""
+            if "html" in art or not art:
+                puffer = b""
+                async for stueck in r.aiter_bytes():
+                    puffer += stueck
+                    if len(puffer) >= 65536:
+                        break
+                html = puffer[:65536].decode(r.encoding or "utf-8", errors="replace")
+            return werte_seite_aus(ergebnis, html)
+    except Exception:
+        return ergebnis
+
+
 async def check_one(client: httpx.AsyncClient, sem: asyncio.Semaphore,
                     url: str) -> dict[str, Any]:
     async with sem:
@@ -351,8 +448,9 @@ async def check_one(client: httpx.AsyncClient, sem: asyncio.Semaphore,
         try:
             r = await client.head(url, follow_redirects=True, timeout=10.0)
             if r.status_code < 400:
-                return {"url": url, "status": r.status_code,
-                        "final_url": str(r.url), "method": "HEAD"}
+                return await _seite_ansehen(client, {
+                    "url": url, "status": r.status_code,
+                    "final_url": str(r.url), "method": "HEAD"})
         except Exception:
             pass
 
@@ -360,8 +458,9 @@ async def check_one(client: httpx.AsyncClient, sem: asyncio.Semaphore,
         try:
             r = await client.get(url, follow_redirects=True, timeout=10.0)
             if r.status_code < 400:
-                return {"url": url, "status": r.status_code,
-                        "final_url": str(r.url), "method": "GET"}
+                return await _seite_ansehen(client, {
+                    "url": url, "status": r.status_code,
+                    "final_url": str(r.url), "method": "GET"})
             polite_status = r.status_code
         except Exception as e:
             polite_status = None
@@ -374,10 +473,16 @@ async def check_one(client: httpx.AsyncClient, sem: asyncio.Semaphore,
                 rumpf = r.text if r.status_code >= 400 else None
             except Exception:
                 rumpf = None          # Binaerantwort o. kaputtes Encoding
-            return {"url": url, "status": r.status_code,
-                    "final_url": str(r.url), "method": "GET-browser-ua",
-                    "polite_status": polite_status,
-                    "bot_wall": ist_bot_wall(rumpf)}
+            ergebnis = {"url": url, "status": r.status_code,
+                        "final_url": str(r.url), "method": "GET-browser-ua",
+                        "polite_status": polite_status,
+                        "bot_wall": ist_bot_wall(rumpf)}
+            if r.status_code < 400:
+                try:
+                    werte_seite_aus(ergebnis, r.text[:65536])
+                except Exception:
+                    pass
+            return ergebnis
         except Exception as e:
             return {"url": url, "status": None,
                     "error": f"{type(e).__name__}: {e}",
@@ -385,11 +490,32 @@ async def check_one(client: httpx.AsyncClient, sem: asyncio.Semaphore,
                     "polite_status": polite_status}
 
 
+#: Hoechstens so viele gleichzeitige Abrufe je Host. Tier 2 sind 1.381
+#: URLs auf parlament.gv.at und bmi.gv.at; mit 20 parallel gegen einen
+#: Host waere der Waechter selbst die Last. Und EUvsDisinfo drosselte in
+#: der Messung U nach einer Serie mit 429.
+JE_HOST = 2
+
+
+def _host(url: str) -> str:
+    try:
+        return (urlsplit(url).hostname or "").lower()
+    except ValueError:
+        return ""
+
+
 async def check_urls(urls: set[str], concurrency: int = 20) -> list[dict[str, Any]]:
     sem = asyncio.Semaphore(concurrency)
+    je_host: dict[str, asyncio.Semaphore] = {}
     headers = {"User-Agent": USER_AGENT}
+
+    async def eins(client, u):
+        h = je_host.setdefault(_host(u), asyncio.Semaphore(JE_HOST))
+        async with h:
+            return await check_one(client, sem, u)
+
     async with httpx.AsyncClient(headers=headers, http2=False) as client:
-        tasks = [check_one(client, sem, u) for u in sorted(urls)]
+        tasks = [eins(client, u) for u in sorted(urls)]
         return await asyncio.gather(*tasks)
 
 
@@ -425,10 +551,123 @@ _DNS_TOT = ("nodename nor servname", "name or service not known",
             "getaddrinfo failed", "no address associated")
 
 
+# --- Startseite und Soft-404 (Messung U, 1.12.2026) ------------------------
+# Von 28 toten kuratierten Belegen sah dieser Waechter 23 nicht. 12 davon
+# antworteten mit 200: auf die Startseite umgeleitet (BfR, BMSGPK,
+# history.com) oder eine Fehlerseite mit Status 200 (DIW, BMLV, PV). Fuer
+# den Status-Code lebten sie, im Browser waren sie weg.
+#
+# Soft-404 wird NUR am <title> erkannt. In der Handstichprobe trug die FTC
+# ein verstecktes <h1>Page Not Found</h1> im Seitengeruest einer lebenden
+# Seite — am <h1> waere das ein Fehlalarm gewesen. Und "404" in der URL
+# zaehlt nie: parlament.gv.at/gegenstand/XXVII/A/404 ist Antrag Nr. 404.
+_SOFT404_MARKER = (
+    "not found", "nicht gefunden", "page not found", "seite nicht gefunden",
+    "existiert nicht", "no longer available", "nicht mehr verfügbar",
+    "page introuvable", "pagina non trovata", "página no encontrada",
+)
+_STARTSEITEN_PFADE = frozenset({
+    "", "/index.html", "/index.htm", "/index.php", "/de", "/en", "/de/home",
+    "/en/home", "/de/index.html", "/en/index.html", "/home",
+})
+# Eine Pruefseite mit Status 200 ist weder tot noch abrufbar (Messung U:
+# Cloudflare "Just a moment...", Akamai "Access Denied").
+_BOT_TITEL = (
+    "just a moment", "nur einen moment", "access denied", "checking your browser",
+    "making sure you", "bot check", "attention required", "security check",
+    "sicherheitsüberprüfung", "dein browser wird geprüft", "pardon our interruption",
+)
+_TITEL_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.S | re.I)
+
+
+def titel_aus(html: str | None) -> str:
+    """Der <title> einer Seite, Leerraum zusammengezogen, klein."""
+    if not html:
+        return ""
+    m = _TITEL_RE.search(html[:65536])
+    if not m:
+        return ""
+    t = re.sub(r"<[^>]+>", " ", m.group(1))
+    return re.sub(r"\s+", " ", t).strip().lower()
+
+
+def ist_soft404_titel(titel: str | None) -> bool:
+    t = (titel or "").lower()
+    if not t:
+        return False
+    if any(m in t for m in _SOFT404_MARKER):
+        return True
+    # "404" nur am Titelrand oder neben einem Fehlerwort — "Antrag 404 |
+    # Parlament" ist ein Antrag, "Doctolib 404" eine Fehlerseite.
+    if re.search(r"^404\b|\b404$|\b(error|fehler|page|seite)\s*[-:]?\s*404\b"
+                 r"|\b404\s*[-:,]?\s*(error|page|seite|nichts|nicht)", t):
+        return True
+    # "Error" allein oder mit Code ist eine Fehlerseite, "Error handling in
+    # Python" nicht.
+    return bool(re.fullmatch(r"(error|fehler|oops)[ !.:|-]*", t)
+                or re.search(r"\b(error|fehler)\s*[45]\d\d\b", t))
+
+
+def ist_bot_titel(titel: str | None) -> bool:
+    t = (titel or "").lower()
+    return any(m in t for m in _BOT_TITEL)
+
+
+def _pfad(url: str) -> str:
+    try:
+        return (urlsplit(url).path or "").rstrip("/").lower()
+    except ValueError:
+        return ""
+
+
+def ist_startseite(url: str, ziel: str | None) -> bool:
+    """Zeigte die URL auf eine Unterseite und landet sie auf einer Startseite?
+
+    Eine Weiterleitung auf eine ANDERE Unterseite zaehlt nicht (Blick leitet
+    einen Artikel auf seine neue Adresse um — abrufbar). Hatte die URL selbst
+    keinen Pfad, ist die Startseite gemeint.
+    """
+    if not ziel:
+        return False
+    if _pfad(url) in _STARTSEITEN_PFADE:
+        return False
+    try:
+        if urlsplit(ziel).query:
+            return False
+    except ValueError:
+        return False
+    return _pfad(ziel) in _STARTSEITEN_PFADE
+
+
+def ist_abrufbar(r: dict) -> bool:
+    """Ein Browser zeigt die zitierte Seite: 2xx/3xx, keine Sperre, keine
+    Startseite, kein Soft-404. Sperre, Zeitueberschreitung und 5xx sind
+    NICHT abrufbar — aber auch nicht tot (siehe ``ist_tot``)."""
+    status = r.get("status")
+    if status is None or status >= 400:
+        return False
+    return not (r.get("bot_wall") or r.get("startseite") or r.get("soft404"))
+
+
+def ursache(r: dict) -> str:
+    """Kurzname des Befunds fuer Statusdatei und Alarm."""
+    if r.get("startseite"):
+        return "Startseite"
+    if r.get("soft404"):
+        return "Soft-404"
+    if r.get("status") in (404, 410):
+        return str(r["status"])
+    if r.get("status") is None:
+        return "Domain"
+    return str(r.get("status"))
+
+
 def ist_tot(r: dict) -> bool:
     status = r.get("status")
     if r.get("bot_wall"):
         return False
+    if r.get("startseite") or r.get("soft404"):
+        return True
     if status in (404, 410):
         return True
     if status is None:
@@ -503,6 +742,92 @@ def teile_nach_herkunft(urls, orte: dict) -> tuple[list[str], list[str]]:
     for u in urls:
         (fremd if aus_generiertem_cache(u, orte) else eigen).append(u)
     return eigen, fremd
+
+
+# --- Statusdatei (Messung U, Bauentwurf B1/B4) -------------------------
+# Eigene Datei neben url_tot_stand.json, dessen Format Tests und Alarm-
+# logik festhalten. Hier steht je totem Link, SEIT WANN er tot ist und ob
+# zwei Laeufe ihn bestaetigt haben. Der Laufzeit-Schutz (B1) blendet nur
+# bestaetigte Links aus; ein einzelner Schluckauf versteckt keinen Beleg.
+# Liegt in data/_wartung/ (gitignored) — kein Cron schreibt eine
+# getrackte Datei.
+STATUS_DATEI = "url_status.json"
+
+#: Ab so vielen Tagen meldet der Alarm einen offenen toten Beleg EINMAL
+#: als ueberfaellig. Gemessen: Reparaturen dauerten im Median 7 Tage
+#: (0–15), zwei Links standen 36 Tage offen (Messung U, M3).
+UEBERFAELLIG_TAGE = 7
+
+
+def lade_status(pfad: str) -> dict:
+    try:
+        with open(pfad, encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+
+
+def baue_status(tot, ergebnis_von, verdeckt, vorher, domains_tot, alt, orte,
+                geparkt, heute) -> dict:
+    """Neue Statusdatei aus diesem Lauf und dem letzten.
+
+    ``seit`` bleibt vom ersten Befund. ``bestaetigt`` heisst: auch im
+    vorigen Lauf tot. ``gemahnt`` traegt das Datum, an dem der Alarm den
+    Link als ueberfaellig nannte — einmal, nicht jede Woche (#128).
+    Geparkte Links mahnt er nie: Dort hat jemand schon entschieden.
+    """
+    alt_tot = alt.get("tot") or {}
+    tag = datetime.date.fromisoformat(heute)
+    neu: dict[str, dict] = {}
+    for u in sorted(tot):
+        a = alt_tot.get(u) or {}
+        r = ergebnis_von.get(u) or {}
+        e = {"seit": a.get("seit", heute),
+             "ursache": a.get("ursache") if u in verdeckt else ursache(r),
+             "dateien": orte.get(u) or ["live"],
+             "bestaetigt": u in vorher}
+        if u in verdeckt and not e["ursache"]:
+            e["ursache"] = "verdeckt"
+        if a.get("gemahnt"):
+            e["gemahnt"] = a["gemahnt"]
+        elif (u not in geparkt and e["dateien"] != ["live"]
+              and (tag - datetime.date.fromisoformat(e["seit"])).days >= UEBERFAELLIG_TAGE):
+            e["gemahnt"] = heute
+        neu[u] = e
+    alt_dom = alt.get("tote_domains") or {}
+    domains = {}
+    for h, n in sorted(domains_tot.items()):
+        a = alt_dom.get(h) or {}
+        domains[h] = {"seit": a.get("seit", heute), "urls": n,
+                      "bestaetigt": h in alt_dom}
+    return {"hinweis": "Maschinen-Gedaechtnis von check_urls.py: tote Links mit "
+                       "Alter und Bestaetigung. Liest der Laufzeit-Schutz. "
+                       "NICHT von Hand pflegen.",
+            "stand": heute, "tot": neu, "tote_domains": domains}
+
+
+def schreibe_status(pfad: str, status: dict) -> None:
+    os.makedirs(os.path.dirname(pfad) or ".", exist_ok=True)
+    tmp = pfad + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(status, f, ensure_ascii=False, indent=1)
+        f.write("\n")
+    os.replace(tmp, pfad)
+
+
+def alarm_zusatz(ueberfaellig, neue_domains, status) -> str:
+    """Tote Domains als EINE Zeile je Domain (Logically: 2.914 URLs waeren
+    sonst 2.914 Zeilen), danach die erstmals ueberfaelligen Belege mit
+    Alter."""
+    zeilen = []
+    for h in neue_domains:
+        zeilen.append(f"Domain tot: {h} ({status['tote_domains'][h]['urls']} URLs)")
+    for u in ueberfaellig[:10]:
+        e = status["tot"][u]
+        zeilen.append(f"offen seit {e['seit']} ({e['ursache']}): "
+                      f"{', '.join(e['dateien'])}: {u}")
+    return ("\n\n" + "\n".join(zeilen)) if zeilen else ""
 
 
 def alarm_text(neu_tot, wieder_da, tot, orte, stand_datum) -> str:
@@ -602,6 +927,16 @@ async def main_async(args: argparse.Namespace) -> int:
         results = await check_urls(urls, concurrency=args.concurrency)
         results_by_tier[tier_label] = results
 
+    # Tote Domains in den grossen externen Dumps (Tier 3)
+    domains_tot: dict[str, int] = {}
+    if args.tier in ("3", "all"):
+        dump_urls = set()
+        for f in TIER_3_FILES:
+            dump_urls |= extract_urls(os.path.join(data_dir, f))
+        domains_tot = await tote_domains(dump_urls)
+        print(f"[tier3] {len(domains_tot)} von "
+              f"{len({_host(u) for u in dump_urls})} Domains loesen nicht auf")
+
     # Live URLs (optional)
     if args.live > 0:
         live_urls = await fetch_live_urls(args.backend,
@@ -635,6 +970,17 @@ async def main_async(args: argparse.Namespace) -> int:
     # dieselben 60+ Links als "neu".
     stand = args.stand or stand_pfad(data_dir)
     vorher, stand_datum = lade_stand(stand)
+    # Tot bleibt tot, bis der Link wieder ABRUFBAR ist (Messung U,
+    # 1.12.2026). CDC, ACSM und NABU antworteten nach dem 404 mit einer
+    # Bot-Sperre (403) — der Waechter meldete sie als "wieder erreichbar",
+    # im Browser waren sie weiter weg. Eine Sperre, ein Timeout oder 5xx
+    # beweist nicht, dass ein toter Link lebt.
+    ergebnis_von = {r["url"]: r for ergebnisse in results_by_tier.values()
+                    for r in ergebnisse}
+    verdeckt = {u for u in vorher - tot
+                if u in ergebnis_von and not ist_abrufbar(ergebnis_von[u])}
+    tot = tot | verdeckt
+    neu, weiter, erledigt = vergleiche(tot, bekannt)
     neu_tot = sorted(tot - vorher) if stand_datum else []
     # "Wieder erreichbar" nur, wo diesmal tatsaechlich nachgesehen wurde.
     # Am 12.10.2026 meldete der Waechter die zehn Links, die #244 ERSETZT
@@ -696,10 +1042,38 @@ async def main_async(args: argparse.Namespace) -> int:
 
     schreibe_stand(stand, tot, heute)
 
-    if neu_tot:
-        post_alert(args.alert_webhook,
-                   f"Evidora: {len(neu_tot)} neu tote Beleg-Links",
-                   alarm_text(neu_tot, wieder_da, tot, orte, stand_datum))
+    # Statusdatei fuer den Laufzeit-Schutz und das Alter im Alarm.
+    status_pfad = getattr(args, "status", None) or os.path.join(
+        os.path.dirname(stand) or ".", STATUS_DATEI)
+    alt = lade_status(status_pfad)
+    status = baue_status(tot, ergebnis_von, verdeckt, vorher, domains_tot,
+                         alt, orte, set(bekannt), heute)
+    alt_tot = alt.get("tot") or {}
+    ueberfaellig = [u for u, e in status["tot"].items()
+                    if e.get("gemahnt") and not (alt_tot.get(u) or {}).get("gemahnt")]
+    neue_domains = (sorted(h for h in status["tote_domains"]
+                           if h not in alt.get("tote_domains", {}))
+                    if stand_datum else [])
+    schreibe_status(status_pfad, status)
+    if verdeckt:
+        print(f"    Weiter tot hinter Sperre/Stoerung (nicht 'wieder da'): "
+              f"{len(verdeckt)}")
+    for h in sorted(status["tote_domains"]):
+        print(f"  TOTE DOMAIN {h}  ({status['tote_domains'][h]['urls']} URLs)")
+    for u in ueberfaellig:
+        print(f"  UEBERFAELLIG seit {status['tot'][u]['seit']}  {u}")
+
+    if neu_tot or ueberfaellig or neue_domains:
+        teile = []
+        if neu_tot:
+            teile.append(f"{len(neu_tot)} neu tote Beleg-Links")
+        if neue_domains:
+            teile.append(f"{len(neue_domains)} tote Domain(s)")
+        if ueberfaellig:
+            teile.append(f"{len(ueberfaellig)} seit {UEBERFAELLIG_TAGE}+ Tagen offen")
+        text = (alarm_text(neu_tot, wieder_da, tot, orte, stand_datum)
+                + alarm_zusatz(ueberfaellig, neue_domains, status))[:3800]
+        post_alert(args.alert_webhook, "Evidora: " + ", ".join(teile), text)
         return 2
     return 0
 
@@ -723,6 +1097,9 @@ def main() -> None:
                          "<data-dir>/_wartung/url_tot_stand.json). Daraus "
                          "wird die VERAENDERUNG seit dem letzten Lauf "
                          "berechnet — nicht aus der Parkliste.")
+    ap.add_argument("--status", default=None,
+                    help="Statusdatei mit Alter je totem Link (Default: neben "
+                         "der Stand-Datei, <data-dir>/_wartung/url_status.json)")
     ap.add_argument("--schreibe-bekannt", action="store_true",
                     help="Liste bekannter toter Links aus diesem Lauf neu schreiben")
     ap.add_argument("--alert-webhook", default=os.getenv("EVIDORA_ALERT_WEBHOOK", ""))
