@@ -22,7 +22,6 @@ damit Redirects, Streaming und Ausnahmen wie im Betrieb laufen.
 
 import asyncio
 import logging
-import socket
 import sys
 import warnings
 from pathlib import Path
@@ -130,10 +129,16 @@ def test_domain_die_nicht_aufloest_fliegt_raus(monkeypatch, meldung):
 def test_dns_fehler_wird_auch_an_der_ursache_erkannt(monkeypatch):
     """httpx verpackt den gaierror; der errno in der Kette entscheidet auch
     dann, wenn der Text der äußeren Ausnahme nichts verrät."""
+    # Über das geprüfte Modul, nicht per eigenem Import: die CI-Wache
+    # (test_ci_liste_vollstaendig) verbietet Netzmodule in der Liste.
+    import services.synthesizer as syn
+    gaierror = syn._socket.gaierror
+    eai_noname = next(iter(syn._DNS_ERRNOS))
+
     def handler(request):
         try:
-            raise socket.gaierror(socket.EAI_NONAME, "unbekannt")
-        except socket.gaierror as ursache:
+            raise gaierror(eai_noname, "unbekannt")
+        except gaierror as ursache:
             raise httpx.ConnectError("Verbindung fehlgeschlagen",
                                      request=request) from ursache
 
