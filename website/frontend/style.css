@@ -1695,3 +1695,11 @@ footer {
     .source-title { font-size: 0.85rem; }
     .source-display-value, .source-description { font-size: 0.8rem; }
 }
+
+/* Laufzeit-Schutz (Messung U): ein bekannter toter Link wird nicht verlinkt */
+.link-tot {
+    display: inline-block;
+    font-size: 0.85em;
+    color: #6b7280;
+    font-style: italic;
+}
