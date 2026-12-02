@@ -674,6 +674,12 @@ jobs:
     #                                  verlangt jetzt einen Scope-Anker:
     #                                  Welt, IWF, Deutschlands Wirtschaft,
     #                                  die Laender des Fakts)
+    #   - test_url_waechter_angezeigt (Messung U: der URL-Waechter sah 23
+    #                                  von 28 toten Belegen nicht —
+    #                                  Startseite/Soft-404, 404 hinter 403
+    #                                  als "wieder da"; prueft jetzt, was
+    #                                  angezeigt wird, Tier 2 voll, tote
+    #                                  Domains, Alter im Alarm)
     # Together these pin the trigger logic AND the verdict pipeline —
     # a regression in either breaks many claims at once, so this is
     # the highest-value coverage a PR check can buy at this cost.
@@ -900,7 +906,8 @@ jobs:
             tests/test_arbeitsmarkt_zweiter_beleg.py \
             tests/test_eu_netto_zahler_trigger.py \
             tests/test_lesende_freigaben.py \
-            tests/test_imf_weltwirtschaft_trigger.py
+            tests/test_imf_weltwirtschaft_trigger.py \
+            tests/test_url_waechter_angezeigt.py
 
   check-new-urls:
     name: New URLs in data/*.json must work
