@@ -680,6 +680,11 @@ jobs:
     #                                  als "wieder da"; prueft jetzt, was
     #                                  angezeigt wird, Tier 2 voll, tote
     #                                  Domains, Alter im Alarm)
+    #   - test_url_laufzeitschutz     (Messung U: geparkte tote Belege
+    #                                  standen 36 Tage als Link im Verdict,
+    #                                  die Quellenliste prueft zur Laufzeit
+    #                                  niemand; bestaetigte Tote verlieren
+    #                                  jetzt ihr url-Feld, ohne HTTP)
     # Together these pin the trigger logic AND the verdict pipeline —
     # a regression in either breaks many claims at once, so this is
     # the highest-value coverage a PR check can buy at this cost.
@@ -907,7 +912,8 @@ jobs:
             tests/test_eu_netto_zahler_trigger.py \
             tests/test_lesende_freigaben.py \
             tests/test_imf_weltwirtschaft_trigger.py \
-            tests/test_url_waechter_angezeigt.py
+            tests/test_url_waechter_angezeigt.py \
+            tests/test_url_laufzeitschutz.py
 
   check-new-urls:
     name: New URLs in data/*.json must work

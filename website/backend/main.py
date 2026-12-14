@@ -11,6 +11,7 @@ import unicodedata
 
 from services.ratelimit import get_client_ip, RateLimiter, raeume_regelmaessig
 from services.claim_analyzer import analyze_claim
+from services._url_status import schuetze as _url_schutz
 from services.pubmed import search_pubmed
 from services.who import search_who
 from services.ema import search_ema
@@ -375,6 +376,9 @@ async def check_claim(request: Request):
         from services import verdict_cache as _vc
         cached_result = _vc.get(claim, lang)
         if cached_result is not None:
+            # Auch ein Treffer aus dem Cache darf keinen inzwischen als tot
+            # bestaetigten Link zeigen (Laufzeit-Schutz, Messung U).
+            await _url_schutz(cached_result)
             yield {"event": "step", "data": json.dumps({"step": "analyze"})}
             yield {"event": "step", "data": json.dumps({"step": "cache_hit"})}
             yield {"event": "result",
@@ -1858,6 +1862,12 @@ async def check_claim(request: Request):
             apply_vage_menge_cap(synthesis, claim, lang)
         except Exception as e:
             logger.warning(f"analysis_fallback_cap failed (non-blocking): {e}")
+
+        # Laufzeit-Schutz (Messung U, Bauentwurf B1): bekannte tote Links in
+        # Belegen UND Quellenliste verlieren ihr url-Feld. Liest nur die
+        # Statusdatei des Waechters (im Thread, mtime-gecacht) — kein HTTP
+        # im Request. Vor dem Cache, damit auch der Cache sauber ist.
+        await _url_schutz(synthesis)
 
         # Hebel #4: Verdict in den Semantic-Cache schreiben (TTL 30 Min,
         # nur wenn Confidence ≥ 0.8 + Verdict != unverifiable). Filtert

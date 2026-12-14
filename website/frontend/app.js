@@ -489,7 +489,7 @@ function renderEvidence(evidence) {
                     </span>
                 </div>
                 <p class="evidence-finding">${renderInlineMarkdown(e.finding || "")}</p>
-                ${e.url && sanitizeUrl(e.url) ? `<a class="evidence-link" href="${sanitizeUrl(e.url)}" target="_blank" rel="noopener">${escapeHtml(e.url)}</a>` : ""}
+                ${e.url && sanitizeUrl(e.url) ? `<a class="evidence-link" href="${sanitizeUrl(e.url)}" target="_blank" rel="noopener">${escapeHtml(e.url)}</a>` : (e.url_tot ? `<span class="link-tot">${escapeHtml(t("link_tot"))}</span>` : "")}
             </div>
         `;
             })
@@ -522,6 +522,7 @@ function renderSources(sources) {
                         (r) => `
                     <div class="source-item">
                         ${r.url && sanitizeUrl(r.url) ? `<a class="source-title" href="${sanitizeUrl(r.url)}" target="_blank" rel="noopener">${escapeHtml(r.title || r.name || r.indicator_name || t("source_fallback"))}</a>` : `<span class="source-title">${escapeHtml(r.title || r.name || r.indicator_name || t("source_fallback"))}</span>`}
+                        ${!r.url && r.url_tot ? `<span class="link-tot">${escapeHtml(t("link_tot"))}</span>` : ""}
                         ${r.display_value && r.display_value !== r.indicator_name ? `<p class="source-display-value">${escapeHtml(r.display_value)}</p>` : ""}
                         <div class="source-meta">
                             ${r.authors ? escapeHtml(r.authors) + " | " : ""}

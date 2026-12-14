@@ -77,6 +77,7 @@ const TRANSLATIONS = {
         strength_weak: "Schwach",
         sources_title: "Quellen im Detail",
         source_fallback: "Quelle",
+        link_tot: "Link nicht mehr abrufbar",
 
         // Error
         error_title: "Fehler",
@@ -505,6 +506,7 @@ const TRANSLATIONS = {
         strength_weak: "Weak",
         sources_title: "Sources in Detail",
         source_fallback: "Source",
+        link_tot: "Link no longer available",
 
         // Error
         error_title: "Error",
@@ -928,6 +930,7 @@ const TRANSLATIONS = {
         strength_weak: "Faible",
         sources_title: "Sources en détail",
         source_fallback: "Source",
+        link_tot: "Lien plus accessible",
 
         // Erreurs
         error_title: "Erreur",
@@ -1077,6 +1080,7 @@ const TRANSLATIONS = {
         strength_weak: "Debole",
         sources_title: "Fonti in dettaglio",
         source_fallback: "Fonte",
+        link_tot: "Link non più raggiungibile",
 
         // Errori
         error_title: "Errore",
