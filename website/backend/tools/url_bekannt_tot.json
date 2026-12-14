@@ -47,6 +47,102 @@
    "seit": "2026-11-02",
    "geprueft": "2026-11-02",
    "grund": "BMF hat die Inflationsausgleichsgesetz-FAQ ohne Nachfolger entfernt. KORREKTUR meiner eigenen Diagnose vom selben Tag: von meinem Arbeitsrechner aus antwortete die Seite dreimal 503 mit einer Myra-Cloud-Bot-Sperre, was ich fuer die Erklaerung der Tot-Meldung hielt. Vom Prod-Host aus — von dem der Waechter laeuft — kommt dreimal HTTP 404 mit der BMF-eigenen Fehlerseite ('Nicht gefunden - not found', 172 KB, kein Sperr-Marker), waehrend die BMF-Startseite 200 liefert. Die Seite ist also wirklich weg; der Waechter hatte recht. Kein Ersatz gefunden: die Pressemitteilung zur Einkommensteuerreform (2.9.2026), die Lohnsteuer-Themenseite und der FAQ-Pfad ohne Datum nennen 'kalte Progression' kein einziges Mal. Der zweite Beleg des Fakts (ifo) lebt. Wieder aufnehmen, wenn das BMF eine Seite zur jaehrlichen Tarifanpassung hat."
+  },
+  "https://www.iab.de/publikationen/publikation/?id=12693935": {
+   "dateien": [
+    "arbeitsmarkt_pack.json"
+   ],
+   "seit": "2026-12-01",
+   "grund": "IAB-Publikationsseite liefert 404 'Der angeforderte Eintrag wurde nicht gefunden' (Browser, 2.12.2026). Einen IAB-Forschungsbericht 'Fachkraefte-Engpass Deutschland' 2024, wie ihn das source_label nennt, findet die IAB-Suche nicht; die Zahlen zur Unterscheidung Arbeitsluecke/Arbeitsmangel im Fakt lassen sich keiner IAB-Seite zuordnen. Kein Ersatz eintragen, der die Aussage nur annaehernd belegt. Der zweite Beleg (WIFO) lebt.",
+   "geprueft": "2026-12-02"
+  },
+  "https://www.history.com/news/columbus-flat-earth-myth": {
+   "dateien": [
+    "geschichte_pack.json"
+   ],
+   "seit": "2026-12-01",
+   "grund": "history.com leitet aus Oesterreich und Deutschland per Geo-Weiterleitung auf die Startseite von history.de um (Browser und curl, 2.12.2026). Der Artikel liegt jetzt unter /articles/columbus-flat-earth-myth, ist aber aus DACH ebenfalls nur als Startseite erreichbar, also fuer unsere Nutzer tot. Achtung: Der zweite Beleg (blog.gwup.net/themen/verschwoerung/flache-erde/) leitet seit dem Relaunch auf einen einzelnen GWUP-Beitrag von 2016 ueber heutige Flache-Erde-Anhaenger um und traegt die Mittelalter-Aussage nicht.",
+   "geprueft": "2026-12-02"
+  },
+  "https://www.bfr.bund.de/de/oekologische_lebensmittel-3787.html": {
+   "dateien": [
+    "ernaehrungs_pack.json"
+   ],
+   "seit": "2026-12-01",
+   "grund": "bfr.bund.de leitet nach dem Relaunch auf die Startseite um (Browser, 2.12.2026). In der Sitemap (7.158 URLs) gibt es keine BfR-Seite zu Pflanzenschutzmitteln im Oekolandbau; die Stellungnahme 25/2019 'Schuetzen Bio-Nahrungsmittel vor Krebs?' traegt die Aussage nicht. Der Hauptbeleg (EFSA Pesticides) lebt.",
+   "geprueft": "2026-12-02"
+  },
+  "https://www.bmsgpk.gv.at/themen/gesundheit/psychische-gesundheit/adhs.html": {
+   "dateien": [
+    "inklusion_pack.json"
+   ],
+   "seit": "2026-12-01",
+   "grund": "Leitet auf die Startseite von sozialministerium.gv.at um (Browser, 2.12.2026). Die Sitemap des Sozialministeriums (1.123 URLs) hat keine Seite zu ADHS. Die im Fakt genannte BMSGPK-Diagnosequote ist damit ohne Beleg. Der Hauptbeleg (Cochrane CD009885) lebt.",
+   "geprueft": "2026-12-02"
+  },
+  "https://www.diw.de/de/diw_01.c.598389.de/publikationen/wochenberichte/2018_31_4/airbnb-und-die-wohnungsknappheit-in-berlin.html": {
+   "dateien": [
+    "wohnen_pack.json"
+   ],
+   "seit": "2026-12-01",
+   "grund": "DIW-Fehlerseite '404 - Page not found' mit HTTP 200 (Browser, 2.12.2026). Einen DIW-Wochenbericht 31/2018 'Airbnb und die Wohnungsknappheit in Berlin' findet die Suche auf diw.de nicht. Die DIW-Arbeit zum Thema ist Wochenbericht 7/2021 ('Durch Airbnb-Vermietungen steigen in Berlin die Mieten'), mit anderen Zahlen als der Fakt. Kein Ersatz, der die Aussage nur annaehernd belegt. Der zweite Beleg (TU Wien repositum) lebt.",
+   "geprueft": "2026-12-02"
+  },
+  "https://www.diw.de/de/diw_01.c.871832.de/publikationen/wochenberichte/2024_18_2/mietpreisbremse_in_deutschland.html": {
+   "dateien": [
+    "wohnen_pack.json"
+   ],
+   "seit": "2026-12-01",
+   "grund": "DIW-Fehlerseite '404 - Page not found' mit HTTP 200 (Browser und curl, 2.12.2026). Einen DIW-Wochenbericht 18/2024 zur Mietpreisbremse findet die Suche auf diw.de nicht; Wochenbericht 41/2024 sagt, ob und wie stark die Bremse gewirkt hat, lasse sich mit den Daten nicht beantworten. Kein Ersatz. Der zweite Beleg (BVerfG-Pressemitteilung 28/2021) lebt.",
+   "geprueft": "2026-12-02"
+  },
+  "https://www.diw.de/de/diw_01.c.617858.de/publikationen/wochenberichte/2018_29_4/erbschaft_und_schenkungsteuer__erhebliches_aufkommenspotential_trotz_eines_freibetrag-_und_verguenstigungssystems.html": {
+   "dateien": [
+    "wirtschaftspolitik_pack.json"
+   ],
+   "seit": "2026-12-01",
+   "grund": "DIW-Fehlerseite '404 - Page not found' mit HTTP 200 (Browser, 1.12.2026). Der Titel ist auf diw.de nicht auffindbar; der naechste DIW-Text (Kommentar Bach, Wochenbericht 49/2018) traegt die Aussage zum Mittelstand nicht. Der Hauptbeleg (DESTATIS Steuereinnahmen) lebt.",
+   "geprueft": "2026-12-02"
+  },
+  "https://www.apa.org/topics/cognitive-neuroscience/mozart-effect": {
+   "dateien": [
+    "bildung_pack.json"
+   ],
+   "seit": "2026-12-01",
+   "grund": "apa.org liefert 'Page Not Found' mit HTTP 404 (Browser, 2.12.2026; curl sieht nur die Incapsula-Sperre mit 200). apa.org hat keine Themenseite zum Mozart-Effekt mehr. Der Hauptbeleg (Pietschnig 2010, ScienceDirect) lebt.",
+   "geprueft": "2026-12-02"
+  },
+  "https://www.sem.admin.ch/sem/de/home/asyl.html": {
+   "dateien": [
+    "dach_factbook.json"
+   ],
+   "seit": "2026-12-01",
+   "grund": "SEM-Relaunch: 404 'Willkommen auf der neuen SEM-Website' (Browser, 2.12.2026). Die Nachfolgeseite Asylstatistik Maerz 2026 (sem.admin.ch/de/asylstatistik-maerz-2026) nennt in Tabelle 7-21 4.743 Asylgesuche fuer Januar bis Maerz 2026; der Fakt nennt rund 5.800. Sie traegt die Zahl des Fakts also nicht, deshalb kein Ersatz, bevor der Fakt korrigiert ist. Der Hauptbeleg (BAMF) lebt.",
+   "geprueft": "2026-12-02"
+  },
+  "https://digital-strategy.ec.europa.eu/en/library/broadband-coverage-europe-2023": {
+   "dateien": [
+    "tech_ki_pack.json"
+   ],
+   "seit": "2026-12-01",
+   "grund": "Leitet auf /en/page-not-found (Browser, 1.12.2026; curl 2.12.2026). Dieselbe Studie liegt unter /en/library/digital-decade-2024-broadband-coverage-europe-2023. Ihre Executive Summary nennt 89,3 % der EU-Haushalte mit 5G (Mitte 2023), 73,7 % nur fuer laendliche Haushalte; der Fakt nennt ~73 % der EU-Bevoelkerung. Kein Ersatz, bevor der Fakt korrigiert ist. Der Hauptbeleg (BEREC) lebt.",
+   "geprueft": "2026-12-02"
+  },
+  "https://www.reuters.com/article/uk-factcheck-coronavirus-bill-gates-micr-idUSKBN23J2L1": {
+   "dateien": [
+    "verschwoerungen_pack.json"
+   ],
+   "seit": "2026-12-01",
+   "grund": "Zeigt nach der DataDome-Pruefung einen fremden Reuters-Artikel ('Poland and U.S. deny that Fort Trump proposal is bogged down'), nicht den zitierten Faktencheck (Browser, 2.12.2026). Die Reuters-Suche verlangt ein CAPTCHA; ein Ersatz-Link ist deshalb nicht pruefbar. Der Hauptbeleg (Wikipedia COVID-19 misinformation) lebt.",
+   "geprueft": "2026-12-02"
+  },
+  "https://www.ehima.com/eurotrak/": {
+   "dateien": [
+    "who_hearing.json"
+   ],
+   "seit": "2026-12-01",
+   "grund": "ehima.com/eurotrak leitet auf die Startseite von hearingyou.org um, den neuen Daten-Hub der EHIMA (Browser, 2.12.2026). Die EuroTrak-Zahlen stehen dort nur in einer interaktiven Karte; die Seite 'EuroTrak Germany 2025' nennt keine Versorgungsquote, Oesterreich fehlt ganz. Kein Ersatz, der die DACH-Quote traegt. Der Hauptbeleg (WHO World Report on Hearing) lebt.",
+   "geprueft": "2026-12-02"
   }
  }
 }
