@@ -2,6 +2,8 @@ import asyncio
 import json
 import logging
 import re
+import socket as _socket
+from urllib.parse import urlsplit
 
 import httpx
 
@@ -1107,6 +1109,149 @@ def _extract_json(content: str) -> dict | None:
 # sagt etwas ueber UNSEREN Zugriff — und wirft einen gueltigen Beleg weg.
 _TOT = frozenset({404, 410})
 
+# Fuer den <title> reichen die ersten 16 KB (Messung U, 1.12.2026).
+_ANFANG_BYTES = 16384
+
+# Getaddrinfo-Fehler, die sagen: diesen Namen gibt es nicht. EAI_AGAIN
+# ("Temporary failure in name resolution") gehoert NICHT dazu — das ist ein
+# Schluckauf des Resolvers, keine Aussage ueber die Domain.
+_DNS_ERRNOS = frozenset(
+    n for n in (getattr(_socket, "EAI_NONAME", None),
+                getattr(_socket, "EAI_NODATA", None)) if n is not None
+)
+_DNS_TEXTE = (
+    "name or service not known",          # Linux/glibc, EAI_NONAME
+    "nodename nor servname provided",     # macOS, EAI_NONAME
+    "no address associated with hostname",  # EAI_NODATA
+    "could not resolve host",
+    "getaddrinfo failed",                 # Windows
+)
+
+# Fehlerseiten mit Status 200: Marker aus Messung U (abrufen.py, SOFT).
+# Geprueft wird NUR der <title>, nie das <h1>: FTC hat ein verstecktes
+# "<h1>Page Not Found</h1>" im Seitengeruest jeder gueltigen Seite.
+_SOFT404_MARKER = (
+    "not found", "nicht gefunden", "page not found", "seite nicht gefunden",
+    "existiert nicht", "no longer available", "nicht mehr verfügbar",
+    "page introuvable", "pagina non trovata", "página no encontrada",
+    "seite wurde nicht gefunden",
+)
+# "404" allein ist zu breit: Parlamentsgegenstaende heissen "(404/A)".
+# Es zaehlt nur am Titelanfang ("404 - Not Found") oder als Titelende nach
+# einem Trenner ("Seite | 404"); mit "error/fehler" davor faengt es die
+# Code-Regel darunter.
+_SOFT404_404 = re.compile(r"^404(?![\d/])|[|\-–:]\s*404\s*$")
+_SOFT404_ERROR_GANZ = re.compile(r"(error|fehler|oops)[ !.:|-]*")
+_SOFT404_ERROR_CODE = re.compile(r"\b(error|fehler)\s*[45]\d\d\b")
+_TITEL_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.S | re.I)
+_TAG_RE = re.compile(r"<[^>]+>")
+
+# Pfade einer Startseite (abrufen.py, HOME_PFADE).
+_STARTSEITEN_PFADE = frozenset(p.rstrip("/") for p in (
+    "", "/", "/index.html", "/index.htm", "/index.php", "/de", "/en",
+    "/de/home", "/en/home", "/de/index.html", "/en/index.html", "/home",
+))
+
+
+def _ist_dns_fehler(exc: BaseException) -> bool:
+    """True nur, wenn der Name nicht aufgeloest werden konnte.
+
+    httpx verpackt die Ursache zweimal (httpx.ConnectError <- httpcore
+    <- socket.gaierror). Erst die Kette nach dem errno absuchen, dann den
+    Text. TLS-Fehler, abgewiesene oder zurueckgesetzte Verbindungen sind
+    auch ``ConnectError`` — sie sagen nichts ueber den Link (Messung U:
+    presseportal.de zweimal mit TLS-Fehler entfernt, Zertifikat heute
+    gueltig; rki.de)."""
+    gesehen = set()
+    e: BaseException | None = exc
+    while e is not None and id(e) not in gesehen:
+        gesehen.add(id(e))
+        if isinstance(e, _socket.gaierror) and e.errno in _DNS_ERRNOS:
+            return True
+        text = str(e).lower()
+        if any(t in text for t in _DNS_TEXTE):
+            return True
+        e = e.__cause__ or e.__context__
+    return False
+
+
+def _ist_startseite(urspruenglich: str, final: str) -> bool:
+    """Ursprung mit Pfad, Ziel nach den Weiterleitungen ohne Pfad: der
+    Server hat den Artikel nicht mehr und schickt auf die Startseite."""
+    try:
+        o, f = urlsplit(urspruenglich), urlsplit(final)
+    except ValueError:
+        return False
+    if o.path.rstrip("/").lower() in _STARTSEITEN_PFADE:
+        return False          # war schon eine Startseite
+    if f.path.rstrip("/").lower() in _STARTSEITEN_PFADE:
+        return not f.query    # Startseite ohne Suchparameter
+    return False
+
+
+def _fehlerseite_im_titel(html: str) -> str | None:
+    """Titel einer Fehlerseite mit Status 200, sonst None.
+
+    Nur der Titel entscheidet, nie die URL: ``…/gegenstand/XXVII/A/404`` ist
+    ein Parlamentsgegenstand, keine Fehlerseite."""
+    m = _TITEL_RE.search(html)
+    if not m:
+        return None
+    t = re.sub(r"\s+", " ", _TAG_RE.sub(" ", m.group(1))).strip().lower()
+    if not t:
+        return None
+    if _SOFT404_404.search(t) or any(x in t for x in _SOFT404_MARKER):
+        return t[:120]
+    if _SOFT404_ERROR_GANZ.fullmatch(t) or _SOFT404_ERROR_CODE.search(t):
+        return t[:120]
+    return None
+
+
+async def _anfang_holen(client, url: str) -> tuple[int, str, str]:
+    """GET der ersten 16 KB: (Status, Ziel nach Redirects, Text).
+
+    Gestreamt und nach 16 KB abgebrochen, damit ein Server, der den
+    Range-Header ignoriert, uns kein ganzes PDF schickt."""
+    async with client.stream(
+        "GET", url, headers={"Range": f"bytes=0-{_ANFANG_BYTES - 1}"}
+    ) as resp:
+        final = str(getattr(resp, "url", "") or url)
+        ctype = (getattr(resp, "headers", None) or {}).get("content-type", "")
+        if resp.status_code >= 400 or (ctype and "html" not in ctype.lower()):
+            return resp.status_code, final, ""
+        stuecke, n = [], 0
+        async for stueck in resp.aiter_bytes():
+            stuecke.append(stueck)
+            n += len(stueck)
+            if n >= _ANFANG_BYTES:
+                break
+        roh = b"".join(stuecke)[:_ANFANG_BYTES]
+        text = roh.decode(getattr(resp, "encoding", None) or "utf-8",
+                          errors="replace")
+        return resp.status_code, final, text
+
+
+def _braucht_blick(url: str, head) -> bool:
+    """Nach einem HEAD < 400: lohnt der GET? Nur fuer HTML (Fehlerseite im
+    Titel) oder wenn HEAD schon auf eine Startseite gelandet ist."""
+    final = str(getattr(head, "url", "") or url)
+    if _ist_startseite(url, final):
+        return True
+    ctype = (getattr(head, "headers", None) or {}).get("content-type", "")
+    return not ctype or "html" in ctype.lower()
+
+
+def _urteil_aus_get(url: str, status: int, final: str, text: str,
+                    grund: str) -> tuple[bool, str]:
+    if status >= 400:
+        return status not in _TOT, grund
+    if _ist_startseite(url, final):
+        return False, f"{grund}, Startseite {final}"
+    fehler = _fehlerseite_im_titel(text)
+    if fehler:
+        return False, f"{grund}, Fehlerseite: {fehler}"
+    return True, grund
+
 
 async def _validate_urls(evidence: list[dict]) -> list[dict]:
     """Evidenz-URLs pruefen und kaputte Eintraege entfernen.
@@ -1143,6 +1288,16 @@ async def _validate_urls(evidence: list[dict]) -> list[dict]:
     UNSEREN Zugriff. Wer die Quelle im Browser oeffnet, bekommt sie zu
     sehen — und ein Faktencheck ohne Beleg ist schlechter als einer mit
     einem Beleg, den wir selbst nicht abrufen durften.
+
+    Messung U (1.12.2026) hat die Regel ein drittes Mal geschaerft. "Nicht
+    erreichbar" war jeder ``ConnectError`` — auch ein TLS-Fehler: 3 von 4
+    Entfernungen in 28 Tagen waren gueltige Belege (presseportal.de zweimal,
+    Zertifikat heute gueltig; rki.de). Jetzt entfernt nur, was etwas ueber
+    den Link sagt: 404/410, ein Name, der nicht aufloest, eine Fehlerseite
+    mit Status 200 (am ``<title>``, nie am ``<h1>``) und eine Weiterleitung
+    von einer Unterseite auf die Startseite. TLS-Fehler, abgewiesene oder
+    zurueckgesetzte Verbindungen und Zeitueberschreitungen behalten den
+    Beleg und stehen im Log.
     """
     if not evidence:
         return evidence
@@ -1166,23 +1321,39 @@ async def _validate_urls(evidence: list[dict]) -> list[dict]:
             async with polite_client(timeout=8.0, follow_redirects=True) as client:
                 resp = await client.head(url)
                 if resp.status_code < 400:
-                    return True, f"HEAD {resp.status_code}"
+                    kurz = f"HEAD {resp.status_code}"
+                    if not _braucht_blick(url, resp):
+                        return True, kurz
+                    # HEAD ok, aber Status 200 sagt nichts ueber Fehlerseiten
+                    # und Weiterleitungen auf die Startseite (Messung U). Der
+                    # Blick in den Titel. Scheitert er, zaehlt der HEAD.
+                    try:
+                        status, final, text = await _anfang_holen(client, url)
+                    except Exception:
+                        return True, kurz
+                    ok, grund = _urteil_aus_get(
+                        url, status, final, text, f"{kurz}, GET {status}")
+                    # Sauberer Treffer: Grund "HEAD 2xx", damit keine Logzeile.
+                    return ok, (kurz if ok and status < 400 else grund)
                 # HEAD ist nur die schnelle Abkuerzung, nie das Urteil. Viele
                 # Server verweigern HEAD (405/501) oder blocken es (403) — und
                 # manche antworten auf HEAD sogar mit 404, liefern die Seite
                 # per GET aber aus: Our World in Data, gemessen 2026-09-22 an
                 # drei in Prod verworfenen Grapher-Belegen (HEAD 404, GET 200).
                 # Deshalb entscheidet bei JEDEM HEAD-Fehler der GET.
-                # Range-Header, damit ein GET nicht die ganze Seite zieht.
-                nach = await client.get(url, headers={"Range": "bytes=0-0"})
-                grund = f"HEAD {resp.status_code}, GET {nach.status_code}"
-                if nach.status_code < 400:
-                    return True, grund
-                return nach.status_code not in _TOT, grund
+                # Nur die ersten 16 KB, fuer den Titel.
+                status, final, text = await _anfang_holen(client, url)
+                return _urteil_aus_get(
+                    url, status, final, text,
+                    f"HEAD {resp.status_code}, GET {status}")
         except httpx.ConnectError as exc:
-            # Der Host selbst antwortet nicht — das ist das Signal, fuer das
-            # dieser Filter gebaut wurde: eine erfundene Domain.
-            return False, f"ConnectError: {str(exc)[:120]}"
+            # Nur eine Domain, die nicht aufloest, ist das Signal, fuer das
+            # dieser Filter gebaut wurde: eine erfundene Domain. TLS-Fehler,
+            # abgewiesene oder zurueckgesetzte Verbindung: Beleg behalten.
+            grund = f"ConnectError: {str(exc)[:120]}"
+            if _ist_dns_fehler(exc):
+                return False, f"DNS {grund}"
+            return True, grund
         except Exception as exc:
             # Zeitueberschreitung, abgebrochene Verbindung: sagt nichts ueber
             # den Link. Beleg behalten.

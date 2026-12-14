@@ -913,7 +913,8 @@ jobs:
             tests/test_lesende_freigaben.py \
             tests/test_imf_weltwirtschaft_trigger.py \
             tests/test_url_waechter_angezeigt.py \
-            tests/test_url_laufzeitschutz.py
+            tests/test_url_laufzeitschutz.py \
+            tests/test_validate_urls_praezise.py
 
   check-new-urls:
     name: New URLs in data/*.json must work
