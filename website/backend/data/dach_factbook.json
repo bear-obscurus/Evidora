@@ -347,8 +347,9 @@
       "data": {
         "antraege_de_q1_2026_gesamt": 32833,
         "antraege_at_q1_2026_gesamt": 2598,
-        "antraege_ch_q1_2026_gesamt_approx": 5800,
-        "antraege_at_plus_ch_q1_2026_summe": 8398,
+        "asylgesuche_ch_q1_2026": 4743,
+        "asylgesuche_ch_q1_2026_hinweis": "SEM-Asylstatistik Maerz 2026, Tabelle 7-21 (1.1. bis 31.3.2026): 4.743 Asylgesuche, davon 3.600 Primaergesuche und 1.143 Sekundaergesuche (726 Geburten, 196 Familiennachzug, 221 Mehrfachgesuche). Hier stand frueher geschaetzt rund 5.800; korrigiert am 21.12.2026 nach der Tabelle.",
+        "antraege_at_plus_ch_q1_2026_summe": 7341,
         "KEIN_EINZELNES_VERHAELTNIS": "Ein einzelnes DE-zu-AT-plus-CH-Verhaeltnis ist aus den amtlichen Zahlen fuer 2026 NICHT berechenbar, und das hat drei Gruende. (1) Die Zeitfenster: Deutschland veroeffentlicht bis September, Oesterreich bis Juli, die Schweiz bis August. (2) Die Kategorien: Deutschland zaehlt 'Neuzugaenge in das Asylsystem', Oesterreich 'Erst- und Mehrfachantragsteller', die Schweiz 'Asylgesuche'. (3) Der Methodenbruch in Deutschland am 12.06.2026. Das frueher hier gefuehrte '3,9-mal' verglich schon damals ungleiche Kategorien, nur ohne es zu sagen; der Bruch hat es sichtbar gemacht.",
         "de_jan_sep_2026_neuzugaenge": 55366,
         "at_jan_jul_2026_gesamt": 5743,
@@ -364,8 +365,8 @@
         "quellen": "BAMF (DE), BMI (AT), SEM (CH); Stand 19.10.2026: BAMF bis September, BMI bis Juli, SEM bis August"
       },
       "context_notes": [
-        "Q1 2026: Deutschland 32.833 Asylanträge gesamt (BAMF), Österreich 2.598 (BMI), Schweiz ca. 5.800 (SEM-Trend Januar–März).",
-        "DE-Anträge sind in Q1 2026 rund 3,9-mal höher als AT + CH zusammen — die Behauptung 'DE-Asylanträge höher als AT + CH zusammen' ist deutlich faktisch korrekt.",
+        "Q1 2026: Deutschland 32.833 Asylanträge gesamt (BAMF), Österreich 2.598 (BMI), Schweiz 4.743 Asylgesuche (SEM, Tabelle 7-21, Januar–März).",
+        "AT + CH zusammen kamen in Q1 2026 auf 7.341, Deutschland auf 32.833 — Deutschland liegt also deutlich über AT + CH zusammen. Einen festen Faktor daraus abzuleiten ist nicht sauber, weil die drei Länder verschiedene Kategorien zählen (siehe KEIN_EINZELNES_VERHAELTNIS).",
         "2025-Vergleich: DE 168.543 vs. AT ~8.014 + CH ~28.000 = AT+CH 36.014 → DE ist 4,7-mal höher als die Summe.",
         "Eine Behauptung 'DE-Asylanträge höher als AT + CH zusammen' ist mostly_true bis true mit Confidence 0.9–0.95."
       ],
@@ -377,7 +378,7 @@
       ],
       "source_label": "BAMF (DE) + BMI (AT) + SEM (CH) Q1 2026",
       "source_url": "https://www.bamf.de/SharedDocs/Meldungen/DE/2026/260407-asylzahlen-maerz-2026.html",
-      "secondary_url": "https://www.sem.admin.ch/sem/de/home/asyl.html",
+      "secondary_url": "https://www.sem.admin.ch/de/asylstatistik-maerz-2026",
       "fetched_at_iso": "2026-10-19"
     },
     {

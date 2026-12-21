@@ -460,10 +460,10 @@
       "year": 2024,
       "headline": "BEREC: 5G in EU mit guter Latenz + Value-for-Money, aber Download-Speeds unter US/Asien-Niveau",
       "data": {
-        "kernsatz_fuer_synthesizer": "WICHTIG: 5G-Aussagen sollten zwischen Speed/Latenz/Coverage/Value differenzieren. BEREC (EU-Regulator-Verband) Telecom-Reality-Check 2024: EU-Performance MIXED. Latenz: EU führend; Upload: moderat; Download-Speeds: hinter USA/Asien; Value-for-Money: deutlich besser als USA. 5G-Coverage 2023: ~73 % der EU-Bevölkerung. Pauschale Aussagen 'EU hängt bei 5G hinterher' sind je nach Metrik korrekt oder falsch.",
+        "kernsatz_fuer_synthesizer": "WICHTIG: 5G-Aussagen sollten zwischen Speed/Latenz/Coverage/Value differenzieren. BEREC (EU-Regulator-Verband) Telecom-Reality-Check 2024: EU-Performance MIXED. Latenz: EU führend; Upload: moderat; Download-Speeds: hinter USA/Asien; Value-for-Money: deutlich besser als USA. 5G-Abdeckung Mitte 2023: 89,3 % der EU-Haushalte, auf dem Land 73,7 %. Pauschale Aussagen 'EU hängt bei 5G hinterher' sind je nach Metrik korrekt oder falsch.",
         "berec_position": "BEREC Telecom-Reality-Check (2024) + Broadband Coverage in Europe 2023: 'evidence of the networks' performance is mixed, with the EU trailing on download speeds, moderate performance in upload, but leading in latency, and consumers benefit from a clear strength in value for money.'",
         "5g_speed_4g_vergleich": "5G-Download-Spitze (mmWave, ideal): 1–10 Gbit/s. 4G-LTE-Spitze: ~300 Mbit/s–1 Gbit/s. Real-World 5G in EU 2024: ~150–500 Mbit/s typischer Download. Latenz 5G: 10–20 ms (vs 30–50 ms bei 4G). Aussage '5G ist langsamer als 4G' ist FALSE — sowohl bei Speed als auch Latenz.",
-        "5g_coverage_eu_2023": "EU-Kommission Broadband Coverage Europe 2023: 5G-Coverage erreichte ~73 % der EU-Bevölkerung Ende 2023 (Variation MS: AT ~95 %, DE ~91 %, IT ~99 %, vs RO ~57 %, EL ~73 %). Ziel EU Digital Decade: 100 % 5G-Coverage bis 2030.",
+        "5g_coverage_eu_2023": "EU-Kommission, Broadband Coverage in Europe 2023 (Omdia/Point Topic, Stand Ende Juni 2023, Executive Summary): 5G stand 89,3 % der EU-Haushalte zur Verfuegung (Mitte 2022: 81,3 %), in laendlichen Gebieten 73,7 % (Mitte 2022: 51,0 %). 5G im 3,4-3,8-GHz-Band: 50,6 % der Haushalte. 18 der 31 Studienlaender lagen ueber 90 %. Laut Laendergrafik (abgelesen, keine Tabellenwerte) liegen IT, DE und EL bei rund 98-100 %, AT bei rund 96 %; am niedrigsten RO (rund 33 %), BE und IS (je rund 40 %). Ziel Digital Decade: mindestens 5G in allen besiedelten Gebieten bis 2030. Frueher stand hier ~73 % der Bevoelkerung; das war der laendliche Wert.",
         "value_money_us_vergleich": "Mobilfunk-Konsumentenpreise EU 2024: ~12–18 EUR/Monat unlimited Daten typisch (DE/AT/FR). USA: ~50–80 USD/Monat unlimited. EU-Konsumentenvorteil dokumentiert in BEREC-Report 2024.",
         "private_5g_networks": "Trend 2024: private 5G-Netze (Industrie, Logistik, Krankenhäuser). BEREC Report 2024 zur Evolution privater + öffentlicher 5G-Netze: ~280 private 5G-Networks EU-weit (Stand Q3 2024).",
         "context": "5G-Diskurs ist oft polarisiert: 'EU hängt zurück' (Marketing-Narrativ aus Industrie) vs 'EU hat günstige Tarife' (BEREC-Befund). Beides ist je nach Metrik korrekt — sauberer Faktencheck differenziert nach Speed/Latenz/Coverage/Preis."
@@ -522,7 +522,7 @@
       ],
       "source_label": "BEREC Telecom Reality Check 2024 + EU Broadband Coverage Report",
       "source_url": "https://www.berec.europa.eu/en/document-categories/berec/reports/berec-report-on-the-5g-ecosystem",
-      "secondary_url": "https://digital-strategy.ec.europa.eu/en/library/broadband-coverage-europe-2023"
+      "secondary_url": "https://digital-strategy.ec.europa.eu/en/library/digital-decade-2024-broadband-coverage-europe-2023"
     },
     {
       "id": "apple_android_2026",

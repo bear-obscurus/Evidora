@@ -21,7 +21,7 @@ Topics (12):
   - massenueberwachung_at_konsens (BVT-U-Ausschuss-Endbericht 2020 +
     DSN-Reform 1.12.2021 + StPO §§ 134/135a)
   - pegasus_spyware_konsens (Citizen Lab + Amnesty Tech 2021-2024 +
-    EU PEGA-Endbericht 22.5.2023 + 45+ Länder)
+    EU PEGA-Endbericht 8.5.2023 + 45+ Länder)
   - klarnamen_pflicht_konsens (Süd-Korea 2007-2012 Cho/Kim 2012 +
     Verfassungs-Urteil 23.8.2012 + NetzDG 2018-Vergleich)
   - anonymitaet_im_netz_recht_konsens (Art. 8 EMRK + BVerfG 1 BvR 1873/13

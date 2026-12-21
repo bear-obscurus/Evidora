@@ -1105,7 +1105,7 @@
       "headline": "Mittelalter wusste um die Erdkugel — Mythos stammt aus 19. Jh.",
       "data": {
         "kernsatz_fuer_synthesizer": "Die Behauptung 'im Mittelalter glaubte man an eine flache Erde' IST FALSCH UND WISSENSCHAFTLICH WIDERLEGT — Russell 1991 ('Inventing the Flat Earth') entlarvt sie als Washington-Irving-1828-Fälschung; Sacrobosco's 'De sphaera mundi' (~1230) war universitäres Standardlehrbuch, Dante setzt Erdkugel voraus. VERDICT-LEITLINIE: MOSTLY_FALSE bei jeder Mittelalter-Erdscheibe-These.",
-        "russell_1991": "Jeffrey Burton Russell ('Inventing the Flat Earth: Columbus and Modern Historians', 1991) — die Behauptung, mittelalterliche Menschen hätten an eine flache Erde geglaubt, ist eine Fälschung des 19. Jahrhunderts (Washington Irving 'Columbus' 1828, Andrew Dickson White 'Warfare of Science with Theology' 1896).",
+        "russell_1991": "Jeffrey Burton Russell ('Inventing the Flat Earth: Columbus and Modern Historians', 1991) — die Behauptung, mittelalterliche Menschen hätten an eine flache Erde geglaubt, ist eine Erfindung des 19. Jahrhunderts: Washington Irving (Columbus-Biografie 1828) und Antoine-Jean Letronne (1834) setzten sie in die Welt, John William Draper und Andrew Dickson White ('Warfare of Science with Theology' 1896) machten sie populär. Russell: 'with extraordinary few exceptions no educated person' im Westen hielt die Erde seit dem 3. Jh. v. Chr. für flach.",
         "mittelalterliche_quellen": "Die Erdkugel-Vorstellung war seit der Antike (Aristoteles, Ptolemäus) Standard und im Mittelalter nie verloren: Beda Venerabilis (8. Jh.) lehrte Erdkugel; Sacrobosco 'De sphaera mundi' (~1230) war Standard-Lehrbuch an Universitäten; Dantes 'Divina Commedia' (1320) setzt sphärische Erde voraus.",
         "columbus_mythos": "Columbus hatte 1492 keinen Streit über Erde-flach-vs-rund — sein Streit mit den Beratern der spanischen Krone war über die FALSCHE GRÖSSE der Erdkugel (Columbus glaubte sie sei ~25 % kleiner; die Berater hatten näher an der Realität liegende Schätzungen, weshalb sie die Asien-Westroute als zu lang ablehnten).",
         "context": "Die 'Flache-Erde-im-Mittelalter'-Behauptung wurde im 19. Jahrhundert zur Diskreditierung des Mittelalters und der Kirche konstruiert — als Teil der Aufklärungs-Narrative ('dunkles Mittelalter'). Sie ist historiografisch widerlegt."
@@ -1113,7 +1113,7 @@
       "context_notes": [
         "Die heutige Flat-Earth-Bewegung ist ein 19./20.-Jh.-Phänomen (Samuel Rowbotham, Modern Flat Earth Society 1956), kein mittelalterliches Erbe.",
         "Mittelalterliche Karten (T-O-Karten) wirken auf modernes Auge 'flach' — sie sind aber kosmologisch-symbolisch, nicht geografisch wörtlich.",
-        "Russell schätzte: nur 5 namentlich bekannte mittelalterliche Autoren vertraten flache Erde (z.B. Kosmas Indikopleustes, 6. Jh.) — eine Minderheit, die nie Mainstream war."
+        "Russell: mindestens zwei, höchstens fünf frühchristliche Autoren bestritten die Kugelgestalt (z.B. Kosmas Indikopleustes, 6. Jh.), weil sie Bibelstellen geografisch lasen — eine Minderheit gegen Zehntausende Gelehrte, die die Kugel vertraten."
       ],
       "claim_phrasings_handled": [
         "Im Mittelalter glaubte man an flache Erde",
@@ -1142,9 +1142,9 @@
           "kugel"
         ]
       ],
-      "source_label": "Russell 'Inventing the Flat Earth' 1991 + Sacrobosco-Tradition",
-      "source_url": "https://www.history.com/news/columbus-flat-earth-myth",
-      "secondary_url": "https://blog.gwup.net/themen/verschwoerung/flache-erde/"
+      "source_label": "Russell 'The Myth of the Flat Earth' (1997, Zusammenfassung von 'Inventing the Flat Earth' 1991) + Wikipedia 'Myth of the flat Earth' + Sacrobosco-Tradition",
+      "source_url": "https://www.asa3.org/ASA/topics/history/1997Russell.html",
+      "secondary_url": "https://en.wikipedia.org/wiki/Myth_of_the_flat_Earth"
     }
   ]
 }
