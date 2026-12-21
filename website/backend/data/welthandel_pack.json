@@ -473,7 +473,14 @@
         "Cecchini-Prognose ist eingetreten",
         "AT hat von EU-Beitritt profitiert",
         "Brexit kostet UK 4 % BIP",
-        "Dienstleistungs-Markt ist nicht integriert"
+        "Dienstleistungs-Markt ist nicht integriert",
+        "Der gemeinsame Markt in Europa hat die Wirtschaft um 5 Prozent wachsen lassen",
+        "Hat uns der gemeinsame Markt überhaupt was gebracht?",
+        "Hat da Binnenmarkt echt was bracht?",
+        "Ohne Binnenmarkt wäre die Wirtschaft 5 Prozent kleiner",
+        "Der Binnenmarkt hat uns alle reich gemacht",
+        "Muss man sich Sorgen machen, dass der Binnenmarkt nicht so viel gebracht hat wie versprochen?",
+        "Hat der EU-Beitritt Österreich wirtschaftlich was gebracht?"
       ],
       "trigger_keywords": [],
       "trigger_composite": [
@@ -484,13 +491,13 @@
           "single market",
           "cecchini",
           "cecchini-bericht",
-          "at-beitritt",
-          "eu-beitritt",
-          "eu beitritt",
-          "ost-erweiterung",
-          "osterweiterung",
-          "bolkenstein",
-          "dienstleistungs-richtlinie"
+          "gemeinsamer markt",
+          "gemeinsame markt",
+          "gemeinsamen markt",
+          "gemeinsamer europäischer markt",
+          "gemeinsame europäische markt",
+          "gemeinsamen europäischen markt",
+          "common market"
         ],
         [
           "brachte",
@@ -506,7 +513,28 @@
           "1995",
           "2004",
           "integriert",
-          "1992"
+          "1992",
+          "bracht",
+          "bringt",
+          "effekt",
+          "wachsen",
+          "gewachsen",
+          "bruttoinlandsprodukt",
+          "wirtschaftsleistung",
+          "wirtschaft",
+          "wohlstand",
+          "reich gemacht",
+          "reicher",
+          "reichtum",
+          "nutzen",
+          "vorteil",
+          "kleiner",
+          "prozent",
+          "versprochen",
+          "versprechen",
+          "erwartungen",
+          "umsatz",
+          "handelsvolumen"
         ]
       ],
       "trigger_all": [
@@ -532,6 +560,32 @@
           ],
           [
             "integriert"
+          ]
+        ],
+        [
+          [
+            "at-beitritt",
+            "eu-beitritt",
+            "eu beitritt",
+            "ost-erweiterung",
+            "osterweiterung",
+            "bolkenstein",
+            "dienstleistungs-richtlinie"
+          ],
+          [
+            "brachte",
+            "wirkung",
+            "wachstum",
+            "bip",
+            "5 %",
+            "4 %",
+            "0,6 %",
+            "profitiert",
+            "verdient",
+            "verloren",
+            "integriert",
+            "1992",
+            "bracht"
           ]
         ]
       ]

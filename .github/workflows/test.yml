@@ -696,6 +696,12 @@ jobs:
     #                                  nachgeprueft und bestaetigt, bekannte
     #                                  tote Domain ohne Einzelmeldung, Live
     #                                  je Host, Startseite hinter 403)
+    #   - test_binnenmarkt_wahlbeteiligung_trigger (Binnenmarkt kannte
+    #                                  „gemeinsamer Markt" und „gebracht"
+    #                                  nicht; Wahlbeteiligung zog jede
+    #                                  Europawahl. Jede Beteiligungs-Regel
+    #                                  verlangt jetzt einen Beteiligungs-
+    #                                  Anker, Wahlnamen allein reichen nicht)
     # Together these pin the trigger logic AND the verdict pipeline —
     # a regression in either breaks many claims at once, so this is
     # the highest-value coverage a PR check can buy at this cost.
@@ -928,7 +934,8 @@ jobs:
             tests/test_validate_urls_praezise.py \
             tests/test_tote_links_b5.py \
             tests/test_inhalt_b5_zahlen.py \
-            tests/test_waechter_gedaechtnis.py
+            tests/test_waechter_gedaechtnis.py \
+            tests/test_binnenmarkt_wahlbeteiligung_trigger.py
 
   check-new-urls:
     name: New URLs in data/*.json must work
