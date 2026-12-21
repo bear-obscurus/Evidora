@@ -10,8 +10,8 @@ Mietendeckel-Berlin, Wohnungs-Mangel, Wohngeld, Spekulation,
 Wohnkosten-Belastung, Leerstandsabgabe).
 
 Topics (14):
-  - mietregulierung_investitionseffekt_konsens (DIW 2024 + BVerfG
-    Berlin Mietendeckel 2021 — DIFFERENZIERT)
+  - mietregulierung_investitionseffekt_konsens (DIW 2018 + DIW-DP 2026
+    + BVerfG Berlin Mietendeckel 2021 — UMSTRITTEN)
   - leerstand_umverteilung_mythos (DESTATIS Zensus 2022: 1,9 Mio
     Leerstand, davon 70 % friktionell + Sanierung; geografisch
     nicht umverteilbar)
@@ -19,8 +19,8 @@ Topics (14):
     -72 %; AT Wiener Modell stabil 60 %)
   - wohnungsmarkt_freier_markt_mythos (Glaeser/Gyourko 2018 +
     Hilber LSE — Bauleit-Planung 36-50 % Mietpreis-Beitrag)
-  - airbnb_wohnungsmarkt_konsens (DIW Berlin 2018 + WIFO Wien 2024
-    — Top-Lagen 3-5 %, Gesamt-Stadt 0,5-1,5 %)
+  - airbnb_wohnungsmarkt_konsens (DIW Berlin 2021 + WIFO Wien 2024
+    — Berlin 0,5 % der Wohnungen, +13 Cent/m² je Daueranzeige)
   - migration_wohnungspreis_mythos (IAB + Bundesbank 2024 — 10-20 %
     Beitrag, NICHT primär)
   - eigentumsquote_dach_eu_konsens (Eurostat: DE 49 % EU-Schluss,

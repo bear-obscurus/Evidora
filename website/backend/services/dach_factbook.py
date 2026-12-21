@@ -939,10 +939,10 @@ def _build_dach_asyl_vergleich_results(fact: dict, claim_lc: str) -> list[dict]:
     headline = (
         f"DACH-Asyl-Vergleich Q1 2026: DE {_de_int(data.get('antraege_de_q1_2026_gesamt'))}, "
         f"AT {_de_int(data.get('antraege_at_q1_2026_gesamt'))}, "
-        f"CH ~{_de_int(data.get('antraege_ch_q1_2026_gesamt_approx'))}. "
+        f"CH {_de_int(data.get('asylgesuche_ch_q1_2026'))} Asylgesuche. "
         f"AT + CH zusammen = {_de_int(data.get('antraege_at_plus_ch_q1_2026_summe'))}. "
-        f"DE ist rund 3,9-mal höher als AT + CH zusammen → Behauptung "
-        f"'DE höher als AT + CH zusammen' ist FAKTISCH KORREKT."
+        f"DE liegt deutlich über AT + CH zusammen; einen festen Faktor ergibt das "
+        f"nicht, weil die drei Länder verschiedene Kategorien zählen."
     )
 
     return [{

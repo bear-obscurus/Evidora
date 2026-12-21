@@ -50,7 +50,7 @@ ERSETZT = [
     ("alltags_mythen_pack.json",
      "https://www.cdc.gov/dotw/common-cold/index.html",
      "https://www.cdc.gov/common-cold/about/index.html"),
-    # ADDM-Tabelle: 2020 27,6 pro 1.000 = 1 in 36 (die 2,8 % im Fakt).
+    # ADDM-Tabelle: 2020 27,6 pro 1.000 = 1 in 36; 2022 1 in 31 (3,2 %, seit B).
     ("inklusion_pack.json",
      "https://www.cdc.gov/ncbddd/autism/data.html",
      "https://www.cdc.gov/autism/data-research/index.html"),
@@ -156,6 +156,28 @@ GEPARKT_ALT = [
 ]
 
 GEPARKT = GEPARKT_NEU + GEPARKT_ALT
+
+#: Nach B5 mit korrigiertem Fakt ersetzt (B, 21.12.2026, Leitstand-Issue #10,
+#: ``test_inhalt_b5_zahlen.py``). Für diese gilt nicht mehr "geparkt",
+#: sondern "aus den Daten und aus der Parkliste verschwunden".
+SPAETER_ERSETZT = {
+    "https://www.iab.de/publikationen/publikation/?id=12693935",
+    "https://www.history.com/news/columbus-flat-earth-myth",
+    "https://www.diw.de/de/diw_01.c.598389.de/publikationen/wochenberichte/"
+    "2018_31_4/airbnb-und-die-wohnungsknappheit-in-berlin.html",
+    "https://www.diw.de/de/diw_01.c.871832.de/publikationen/wochenberichte/"
+    "2024_18_2/mietpreisbremse_in_deutschland.html",
+    "https://www.diw.de/de/diw_01.c.617858.de/publikationen/wochenberichte/"
+    "2018_29_4/erbschaft_und_schenkungsteuer__erhebliches_aufkommenspotential"
+    "_trotz_eines_freibetrag-_und_verguenstigungssystems.html",
+    "https://www.sem.admin.ch/sem/de/home/asyl.html",
+    "https://digital-strategy.ec.europa.eu/en/library/"
+    "broadband-coverage-europe-2023",
+    "https://www.reuters.com/article/"
+    "uk-factcheck-coronavirus-bill-gates-micr-idUSKBN23J2L1",
+}
+GEPARKT_OFFEN = [(d, u) for d, u in GEPARKT if u not in SPAETER_ERSETZT]
+GEPARKT_NEU_OFFEN = [(d, u) for d, u in GEPARKT_NEU if u not in SPAETER_ERSETZT]
 ALLE_TOTEN = [(d, a) for d, a, _n in ERSETZT] + GEPARKT
 
 BEKANNT = json.loads((BACKEND / "tools" / "url_bekannt_tot.json")
@@ -251,7 +273,7 @@ def test_ersetzte_links_stehen_nicht_mehr_in_der_parkliste():
 # Das Geparkte
 # --------------------------------------------------------------------------
 
-@pytest.mark.parametrize("datei,url", GEPARKT)
+@pytest.mark.parametrize("datei,url", GEPARKT_OFFEN)
 def test_geparkter_link_ist_begruendet(datei, url):
     assert url in BEKANNT, url
     eintrag = BEKANNT[url]
@@ -259,20 +281,20 @@ def test_geparkter_link_ist_begruendet(datei, url):
     assert datei in eintrag.get("dateien", []), (url, eintrag.get("dateien"))
 
 
-@pytest.mark.parametrize("datei,url", GEPARKT_NEU)
+@pytest.mark.parametrize("datei,url", GEPARKT_NEU_OFFEN)
 def test_neuer_parkplatz_traegt_pruefdatum_und_beginn(datei, url):
     eintrag = BEKANNT[url]
     assert eintrag.get("geprueft") == "2026-12-02", url
     assert eintrag.get("seit") == "2026-12-01", url
 
 
-@pytest.mark.parametrize("datei,url", GEPARKT)
+@pytest.mark.parametrize("datei,url", GEPARKT_OFFEN)
 def test_geparkter_link_steht_noch_in_den_daten(datei, url):
     """Geparkt heißt: sichtbar offen, nicht still entfernt."""
     assert datei in ANGEZEIGTE.get(url, set()), url
 
 
-@pytest.mark.parametrize("datei,url", GEPARKT)
+@pytest.mark.parametrize("datei,url", GEPARKT_OFFEN)
 def test_geparkter_fakt_hat_einen_zweiten_beleg_ausserhalb_der_parkliste(
         datei, url):
     fakt = _fakt_mit(datei, url)
@@ -282,15 +304,10 @@ def test_geparkter_fakt_hat_einen_zweiten_beleg_ausserhalb_der_parkliste(
     assert andere - set(BEKANNT), f"{url}: alle Belege des Fakts sind geparkt"
 
 
-@pytest.mark.parametrize("url", ["https://www.sem.admin.ch/sem/de/home/asyl.html",
-                                 "https://digital-strategy.ec.europa.eu/en/"
-                                 "library/broadband-coverage-europe-2023"])
-def test_inhaltskonflikt_ist_im_grund_mit_beiden_zahlen_benannt(url):
-    """Ein Parkplatz, der eine falsche Zahl im Fakt verdeckt, muss die
-    richtige Zahl nennen, sonst geht der Befund mit dem Link verloren."""
-    grund = BEKANNT[url]["grund"]
-    zahlen = {"sem.admin.ch": ("4.743", "5.800"),
-              "digital-strategy": ("89,3 %", "73")}
-    for schluessel, (quelle, fakt) in zahlen.items():
-        if schluessel in url:
-            assert quelle in grund and fakt in grund, grund
+def test_spaeter_ersetzte_sind_aus_daten_und_parkliste_verschwunden():
+    """Die Inhaltskonflikte, die B5 hier geparkt hatte (SEM, EU-5G, DIW,
+    IAB, Reuters, history.com), sind seit B mit korrigiertem Fakt ersetzt;
+    die Zahlen prüft ``test_inhalt_b5_zahlen.py``."""
+    assert SPAETER_ERSETZT <= {u for _d, u in GEPARKT_NEU}
+    assert not SPAETER_ERSETZT & set(ANGEZEIGTE)
+    assert not SPAETER_ERSETZT & set(BEKANNT)
