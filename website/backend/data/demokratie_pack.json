@@ -11,17 +11,17 @@
       "source_url": "https://www.bmi.gv.at/412/Nationalratswahlen/start.aspx",
       "secondary_url": "https://www.idea.int/data-tools/data/voter-turnout",
       "source_label": "BMI Statistik Nationalratswahlen 1945-2024 + Statistik Austria + IDEA Voter Turnout Database",
-      "headline": "AT NR-Wahl-Beteiligung 96 % (1949) → 77.5 % (2024); EU-Wahl 2024 ~57 %; AT EU-Mittelfeld",
+      "headline": "AT NR-Wahl-Beteiligung 96 % (1949) → 77.7 % (2024); EU-Wahl 2024 56.3 % (Tief 2004: 42.4 %); AT EU-Mittelfeld",
       "data": {
-        "kernsatz_fuer_synthesizer": "WICHTIG: Die These 'AT-Wahlbeteiligung sinkt dramatisch' ist DIFFERENZIERT. Empirische Lage: (1) AT-NR-WAHL-BETEILIGUNG (BMI 1945-2024): 1949 96.0 %, 1959 94.2 %, 1979 92.2 %, 1990 86.1 %, 2002 84.3 %, 2013 74.9 %, 2017 80.0 %, 2019 75.6 %, 2024 77.5 %. Trend: leichter Rückgang seit 1980er, aber Stabilisierung bei ~75-80 %. (2) EU-WAHL-BETEILIGUNG AT: 1996 67.7 % → 2014 45.4 % → 2019 59.8 % → 2024 ~57 %. Niedriger als NR-Wahl, aber im EU-Mittelfeld (EU-Schnitt 51 % 2024). (3) INTERNATIONALER VERGLEICH 2024 (IDEA Voter Turnout): AT 77 % NR-Wahl im OECD-Vergleich überdurchschnittlich. CH 45 % (Direkt-Demokratie reduziert wahlmotivation), DE 76 %, USA 66 % (Präsidentschaftswahl 2020), Skandinavien 80-87 %. (4) Faktencheck: 'Wahlbeteiligung sinkt dramatisch' überzeichnet — Stabilisierung bei 75-80 % seit 2010. 'AT-Wahlbeteiligung schlecht' verkennt OECD-Vergleich. Pack distanziert sich von normativer Wertung.",
-        "at_nr_wahl_zeitreihe": "BMI Statistik AT-Nationalratswahl-Beteiligung: 1949 96.0 %, 1959 94.2 %, 1970 91.8 %, 1979 92.2 %, 1986 90.5 %, 1990 86.1 %, 1995 86.0 %, 2002 84.3 %, 2008 78.8 %, 2013 74.9 %, 2017 80.0 %, 2019 75.6 %, 2024 77.5 %. Median seit 2010: ~77 %.",
-        "eu_wahl_at": "AT-EU-Wahl-Beteiligung: 1996 (Erste EU-Wahl AT) 67.7 %, 1999 49.4 %, 2004 42.4 %, 2009 46.0 %, 2014 45.4 %, 2019 59.8 %, 2024 56.5 %. EU-Schnitt 2024: 51 %. AT-EU-Wahl-Beteiligung im EU-Mittelfeld.",
+        "kernsatz_fuer_synthesizer": "WICHTIG: Die These 'AT-Wahlbeteiligung sinkt dramatisch' ist DIFFERENZIERT. Empirische Lage: (1) AT-NR-WAHL-BETEILIGUNG (BMI 1945-2024): 1949 96.0 %, 1959 94.2 %, 1979 92.2 %, 1990 86.1 %, 2002 84.3 %, 2013 74.9 %, 2017 80.0 %, 2019 75.6 %, 2024 77.7 %. Trend: leichter Rückgang seit 1980er, aber Stabilisierung bei ~75-80 %. (2) EU-WAHL-BETEILIGUNG AT: 1996 67.7 %, 1999 49.4 %, 2004 42.4 % (niedrigster Wert), 2009 46.0 %, 2014 45.4 %, 2019 59.8 %, 2024 56.3 %. Niedriger als NR-Wahl, aber im EU-Mittelfeld (EU-Schnitt 51 % 2024). (3) INTERNATIONALER VERGLEICH 2024 (IDEA Voter Turnout): AT 77 % NR-Wahl im OECD-Vergleich überdurchschnittlich. CH 45 % (Direkt-Demokratie reduziert wahlmotivation), DE 76 %, USA 66 % (Präsidentschaftswahl 2020), Skandinavien 80-87 %. (4) Faktencheck: 'Wahlbeteiligung sinkt dramatisch' überzeichnet — Stabilisierung bei 75-80 % seit 2010. 'AT-Wahlbeteiligung schlecht' verkennt OECD-Vergleich. Pack distanziert sich von normativer Wertung.",
+        "at_nr_wahl_zeitreihe": "BMI Statistik AT-Nationalratswahl-Beteiligung: 1949 96.0 %, 1959 94.2 %, 1970 91.8 %, 1979 92.2 %, 1986 90.5 %, 1990 86.1 %, 1995 86.0 %, 2002 84.3 %, 2008 78.8 %, 2013 74.9 %, 2017 80.0 %, 2019 75.6 %, 2024 77.7 %. Median seit 2010: ~77 %.",
+        "eu_wahl_at": "AT-EU-Wahl-Beteiligung: 1996 (Erste EU-Wahl AT) 67.7 %, 1999 49.4 %, 2004 42.4 % (niedrigster Wert), 2009 46.0 %, 2014 45.4 %, 2019 59.8 %, 2024 56.3 %. EU-Schnitt 2024: 51 %. AT-EU-Wahl-Beteiligung im EU-Mittelfeld.",
         "international_idea": "IDEA Voter Turnout Database 2024 (OECD-Schnitt nationaler Wahlen): AT 77 %, DE 76 %, FR 67 %, NL 78 %, SE 87 %, NO 80 %, DK 84 %, CH 45 % (Direkt-Demokratie-Effekt), USA 66 %, AU 90 % (Wahlpflicht).",
         "context": "Pack ist empirisch-deskriptiv. Pack distanziert sich von normativer Wertung."
       },
       "context_notes": [
         "AT-NR-Wahl-Beteiligung 75-80 % seit 2010 stabil — sinkt nicht weiter dramatisch.",
-        "EU-Wahl deutlich niedriger (~57 %) — EU-Mittelfeld-Wert.",
+        "EU-Wahl deutlich niedriger (2024: 56.3 %, Tief 2004: 42.4 %) — EU-Mittelfeld-Wert.",
         "OECD-Vergleich: AT überdurchschnittlich, vergleichbar mit DE + Niederlande."
       ],
       "claim_phrasings_handled": [

@@ -8,8 +8,8 @@ Wahlsysteme, Demokratie-Verfall, Pressefreiheit, Korruption, Demokratie-
 Zufriedenheit. AT-/EU-/Welt-Vergleichs-Empirie.
 
 Topics (12):
-  - wahlbeteiligung_at_trends_konsens (BMI 1949 96 % → 2024 77.5 % NR;
-    EU-Wahl 2024 ~57 %; OECD-Mittelfeld)
+  - wahlbeteiligung_at_trends_konsens (BMI 1949 96 % → 2024 77.7 % NR;
+    EU-Wahl 2024 56.3 %, Tief 2004 42.4 %; OECD-Mittelfeld)
   - briefwahl_manipulation_mythen (VfGH W I 6/2016 BPräs-Stichwahl
     aufgehoben wegen FORMFEHLER, kein Manipulations-Beweis;
     US-2020-Big-Lie 60+ Court Cases abgelehnt + FBI/DOJ/CISA)
