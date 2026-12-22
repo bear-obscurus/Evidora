@@ -939,7 +939,8 @@ jobs:
             tests/test_inhalt_b5_zahlen.py \
             tests/test_waechter_gedaechtnis.py \
             tests/test_binnenmarkt_wahlbeteiligung_trigger.py \
-            tests/test_wahlbeteiligung_werte.py
+            tests/test_wahlbeteiligung_werte.py \
+            tests/test_fakten_primaerquellen_2026_12.py
 
   check-new-urls:
     name: New URLs in data/*.json must work

@@ -11,7 +11,7 @@ Pack-Snapshot 2026-05-23 enthält 10 Kern-Facts:
   - pisa_2022_at_konsens (Mathematik 487 / Lesen 480 / Naturwiss 491)
   - lehrkraefte_pensionierung_at_konsens (132.000 VAE + 32.000 Pension
     bis 2030, -34 % Studienanfänger Lehramt 2014-2024)
-  - bildungsausgaben_at_konsens (~5,2 % BIP, OECD-Top-5 pro Schüler:in)
+  - bildungsausgaben_at_konsens (4,7 % BIP Primar bis Tertiär = OECD-Schnitt)
   - ganztagsschule_at_konsens (33 % Pflichtschüler, Wien-Spread)
   - klassengroesse_dach_konsens (AT 19/22 Schüler:innen, OECD 21/23)
   - migrant_leistungs_spread_at_konsens (PISA-Spread 50-75 Punkte,
@@ -20,7 +20,7 @@ Pack-Snapshot 2026-05-23 enthält 10 Kern-Facts:
     Lehre erklärt Strukturunterschied)
   - lehrplan_reform_2023_at_konsens (kompetenzorientierte Curricula
     + 8 übergreifende Themen seit 2023/24)
-  - spf_bestand_at_konsens (5,0 % SPF-Quote, 62 % Inklusion AT-intern;
+  - spf_bestand_at_konsens (4,8 % SPF-Quote, 60,9 % Inklusion AT-intern;
     komplementär zu services/easie.py EU-Cross-Country)
 
 Komplementär zu existierenden Quellen:

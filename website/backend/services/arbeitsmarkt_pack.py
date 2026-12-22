@@ -34,7 +34,7 @@ Topics (17):
   - generation_z_arbeit_mythos (Pew Research + Deloitte Gen Z Survey
     + Eurostat 87-91 % Gen Z arbeiten oder studieren)
   - ams_quote_realitaet_konsens (AMS-registriert 7-8 % vs. Eurostat
-    ILO 4-5 % — Methodik-Differenz erklaert ~80 %)
+    ILO 5,2 % — Methodik-Differenz erklaert ~80 %)
   - gender_pay_gap_konsens (Eurostat unadjusted AT 18,4 % vs.
     adjusted ~5-7 % — Branchen-Konzentration + Teilzeit + Karenz)
   - pflegekraeftemangel_konsens (AT 75-100k 2030, DE 500k 2030 —

@@ -2252,26 +2252,30 @@ def _build_eu_pakt_results(fact: dict, claim_lc: str) -> list[dict]:
     # AT-Solidaritätsausnahme — spezifischer Eintrag
     if is_solidaritaet or not (is_austritt or is_aussengrenz):
         results.append({
-            "indicator_name": "EU-Solidaritätsausnahme für Österreich (April 2026)",
+            "indicator_name": "EU-Solidaritätsausnahme für Österreich (Pooljahr 2026)",
             "indicator": "factbook_eu_pakt_solidaritaet",
             "country": "AUT", "country_name": "Österreich",
             "year": "2026",
             "display_value": (
-                f"Österreich hat eine Solidaritätsausnahme nach Art. 58 "
-                f"Verordnung 2024/1351 erhalten. EU-Kommissions-Beschluss "
-                f"April 2026: AT war im 5-Jahres-Zeitraum 2019-2024 "
-                f"'erheblich gefordert' (195.000 Asylanträge — höchste "
-                f"pro-Kopf-Belastung im EU-Vergleichszeitraum). "
-                f"Dauer: vorerst 12 Monate, Verlängerung möglich."
+                "Österreich leistet 2026 keinen Beitrag zum EU-"
+                "Solidaritätspool (Abzug nach Art. 62 Verordnung 2024/1351). "
+                "Die EU-Kommission stellte am 11. November 2025 fest, dass "
+                "Österreich wegen der Belastung der vergangenen fünf Jahre "
+                "erheblich gefordert ist (Durchführungsbeschluss "
+                "2025/2323); der Rat beschloss den Pool am 22. Dezember 2025 "
+                "(2025/2642). Der Kommissionsbericht 2026 nennt 242.100 "
+                "Asylanträge von Juli 2021 bis Juni 2026. Die Ausnahme gilt "
+                "je Pooljahr; für 2027 gibt es seit Anfang Dezember 2026 "
+                "eine politische Einigung auf eine weitere Ausnahme."
             ),
             "description": (
-                "Die EU-Asyl- und Migrationsmanagement-Verordnung 2024/1351 "
-                "sieht in Art. 58 vor, dass Mitgliedstaaten unter bestimmten "
-                "Bedingungen von der Solidaritäts-Verpflichtung (30.000 "
-                "Relocations/Jahr EU-weit ODER 20.000 EUR pro nicht-"
-                "übernommener Person) ausgenommen werden können. AT hat "
-                "den Antrag erfolgreich gestellt; die EU-Kommission hat "
-                "im April 2026 die Ausnahme bestätigt."
+                "Pro Kopf lag Österreich 2020 bis 2024 bei den Asylanträgen "
+                "in der EU an zweiter Stelle hinter Zypern (Eurostat: rund "
+                "28 gegenüber 69 Anträgen je 1.000 Einwohner:innen). Die "
+                "Verordnung sieht mindestens 30.000 Übernahmen pro Jahr "
+                "EU-weit vor ODER 20.000 EUR pro nicht übernommener Person; "
+                "für 2026 wurde der Pool auf 21.000 Übernahmen bzw. "
+                "420 Mio. EUR festgelegt."
             ),
             "url": src, "source": label,
         })
