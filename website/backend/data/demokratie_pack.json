@@ -29,7 +29,13 @@
         "Bei EU-Wahlen geht kaum noch jemand wählen",
         "AT hat hohe Wahlbeteiligung",
         "Demokratie-Müdigkeit in Österreich",
-        "Wahlbeteiligung war früher viel höher"
+        "Wahlbeteiligung war früher viel höher",
+        "Immer weniger Leute gehen wählen",
+        "Muss man sich Sorgen machen, dass bei uns immer weniger wählen gehen?",
+        "Bei der Europawahl war die Beteiligung so niedrig wie nie",
+        "Die Nichtwähler sind die stärkste Partei in Österreich",
+        "Die Wahllokale sind bei uns immer leerer",
+        "Geht bei der EU-Wahl überhaupt noch die Hälfte wählen?"
       ],
       "trigger_keywords": [],
       "trigger_composite": [
@@ -39,19 +45,8 @@
           "wahlteilnahme",
           "wahl-teilnahme",
           "voter turnout",
-          "nationalratswahl",
-          "nationalrats-wahl",
-          "nrw",
-          "eu-wahl",
-          "europawahl",
-          "europa-wahl",
-          "bundespraesidentenwahl",
-          "bundespräsidentenwahl",
-          "stimmabgabe",
-          "wählen",
-          "waehlen",
-          "wahlurne",
-          "wahllokal"
+          "wahlmüdigkeit",
+          "nichtwähler"
         ],
         [
           "sinkt",
@@ -80,7 +75,8 @@
           "57 %",
           "eu-mittel",
           "demokratie-müdigkeit",
-          "demokratie-muedigkeit"
+          "demokratie-muedigkeit",
+          "partei"
         ]
       ],
       "trigger_all": [
@@ -120,6 +116,88 @@
           [
             "hoeher",
             "höher"
+          ]
+        ],
+        [
+          [
+            "gehen",
+            "geht",
+            "ging",
+            "gegangen"
+          ],
+          [
+            "wählen",
+            "waehlen",
+            "wahlurne",
+            "an die urne",
+            "zur urne",
+            "zur wahl"
+          ],
+          [
+            "weniger",
+            "mehr leute",
+            "mehr menschen",
+            "kaum",
+            "niemand",
+            "keiner",
+            "nur noch",
+            "hälfte",
+            "prozent",
+            "%",
+            "immer mehr"
+          ]
+        ],
+        [
+          [
+            "wahllokal"
+          ],
+          [
+            "voll",
+            "leer",
+            "auslastung",
+            "andrang",
+            "schlange"
+          ]
+        ],
+        [
+          [
+            "europawahl",
+            "europa-wahl",
+            "eu-wahl",
+            "nationalratswahl",
+            "nationalrats-wahl",
+            "bundespräsidentenwahl",
+            "landtagswahl",
+            "gemeinderatswahl"
+          ],
+          [
+            " beteiligung"
+          ],
+          [
+            "niedrig",
+            "hoch",
+            "sinkt",
+            "gesunken",
+            "steigt",
+            "gestiegen",
+            "prozent",
+            "%",
+            "rekord",
+            "wie nie"
+          ]
+        ],
+        [
+          [
+            "europawahl",
+            "europa-wahl",
+            "eu-wahl",
+            "nationalratswahl",
+            "nationalrats-wahl"
+          ],
+          [
+            "57 %",
+            "77 %",
+            "eu-mittelfeld"
           ]
         ]
       ]
