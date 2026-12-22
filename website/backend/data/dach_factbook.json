@@ -485,7 +485,7 @@
             "name": "EU-Taxonomie für nachhaltige Investitionen",
             "verordnung": "Delegierte Verordnung 2022/1214",
             "in_kraft": "2023-01-01",
-            "kerninhalt": "Atomkraft + Erdgas unter strengen Bedingungen als 'nachhaltig' klassifiziert. AT hatte gegen die Verordnung geklagt — EuGH-Urteil C-647/22 hat Klage abgewiesen (Oktober 2024)."
+            "kerninhalt": "Atomkraft + Erdgas unter strengen Bedingungen als 'nachhaltig' klassifiziert. AT hatte gegen die Verordnung geklagt — das Gericht der EU hat die Klage am 10. September 2025 abgewiesen (Rechtssache T-625/22). Österreich hat dagegen am 18. November 2025 Rechtsmittel beim EuGH eingelegt (C-739/25 P)."
           },
           {
             "id": "eu_co2_flottengrenz_pkw_2023",
@@ -499,7 +499,7 @@
             "name": "EU-Asyl- und Migrationspakt",
             "verordnung": "VO 2024/1351 + 1348 + 7 weitere Rechtsakte",
             "in_kraft": "2026-06-12",
-            "kerninhalt": "Außengrenzverfahren verpflichtend für niedrige Anerkennungsquoten, Solidaritätsmechanismus mit Relocations oder Ausgleichszahlungen, Crisis-Verordnung. AT hat Solidaritätsausnahme nach Art. 58 erhalten."
+            "kerninhalt": "Außengrenzverfahren verpflichtend für niedrige Anerkennungsquoten, Solidaritätsmechanismus mit Relocations oder Ausgleichszahlungen, Crisis-Verordnung. AT leistet 2026 keinen Beitrag zum Solidaritätspool (Abzug nach Art. 62)."
           },
           {
             "id": "eu_csrd_lieferketten_2024",
@@ -547,7 +547,7 @@
       },
       "context_notes": [
         "EU AI Act ist seit August 2024 in Kraft, volle Anwendung ab August 2026 — Behauptungen 'KI ist in der EU jetzt verboten' sind FALSCH (nur risiko-basierter Ansatz).",
-        "EU-Taxonomie hat Atomstrom + Erdgas als 'nachhaltig' klassifiziert — EuGH hat AT-Klage 2024 abgewiesen. Behauptung 'Atomstrom ist EU-grün' ist mostly_true mit Bedingungen.",
+        "EU-Taxonomie hat Atomstrom + Erdgas als 'nachhaltig' klassifiziert — das Gericht der EU hat die AT-Klage am 10.9.2025 abgewiesen (T-625/22), das Rechtsmittel C-739/25 P liegt beim EuGH. Behauptung 'Atomstrom ist EU-grün' ist mostly_true mit Bedingungen.",
         "Recht auf Reparatur ab Juli 2026 in nationales Recht umgesetzt — Hersteller müssen reparieren statt austauschen.",
         "Lieferkettengesetz CSDDD gilt erst ab 2027 für Unternehmen > 1.000 MA — frühere Behauptungen 'Lieferketten-Gesetz greift schon 2025' sind FALSCH."
       ],

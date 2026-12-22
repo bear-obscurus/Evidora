@@ -147,21 +147,21 @@
       "year": 2024,
       "source_url": "https://www.oecd.org/education/education-at-a-glance/",
       "secondary_url": "https://www.iqs.gv.at/nbb2024",
-      "source_label": "OECD Education at a Glance 2024 + IQS Nationaler Bildungsbericht 2024 (Band Indikatoren) + Statistik Austria Bildungsfinanzstatistik",
-      "headline": "AT öffentliche Bildungs-Ausgaben 2024 ~5,2 % BIP, OECD-Schnitt ~4,9 % — AT etwas über OECD-Mittel; pro Schüler:in Primar/Sek-I AT ~14.000 USD KKP (OECD-Top-5)",
+      "source_label": "OECD Education at a Glance 2025 (Zusammenfassung des Bundesministeriums) + Eurostat gov_10a_exp (COFOG) und educ_uoe_fini04 + IQS Nationaler Bildungsbericht 2024",
+      "headline": "AT-Bildungsausgaben: 4,7 % des BIP von Primar- bis Tertiärbereich, gleich dem OECD-Schnitt (4,7 %); mit Elementarbildung 5,4 % (OECD 5,8 %, EU 5,3 %). Staatsausgaben für Bildung 2024: 5,3 % des BIP",
       "data": {
-        "kernsatz_fuer_synthesizer": "Deskriptive Bildungs-Ausgaben-Eckwerte AT (OECD Education at a Glance 2024 + Statistik Austria Bildungsfinanzstatistik 2023, NBB-Bezug): öffentliche Bildungs-Ausgaben ca. 5,2 % des BIP (OECD-Schnitt 4,9 %, AT leicht über Mittel). Ausgaben pro Schüler:in Primarstufe + Sek-I: ca. 14.000 USD KKP (OECD-Top-5, OECD-Schnitt ~11.000 USD). Pro Tertiär-Student:in: ca. 19.000 USD KKP (OECD-Schnitt ~17.000). AT ist im OECD-Vergleich HOCH-Bildungs-Ausgaben-Land. Pack vermeidet Wertung 'zu viel/zu wenig' — präsentiert nur OECD-konforme Werte.",
-        "ausgaben_bip_at_2024": "AT öffentliche Bildungs-Ausgaben %BIP 2023 (Statistik Austria Bildungsfinanzstatistik): ~5,2 %. Inkl. private Anteile (Schulgeld + Stipendien-Refundierung): ~5,6 %. OECD-Vergleich: AT-Wert über OECD-Schnitt 4,9 %.",
-        "pro_schueler_primar_sek_i": "Ausgaben pro Schüler:in Primar + Sek-I AT 2023 (OECD KKP-bereinigt): ~14.000 USD. OECD-Schnitt ~11.000 USD. AT ist in der OECD-Top-5 (vor DE ~13.500, hinter Norwegen + Luxemburg + Schweiz + Island).",
-        "pro_student_tertiaer": "Ausgaben pro Tertiär-Student:in AT 2023: ~19.000 USD KKP. OECD-Schnitt ~17.000 USD. AT etwas über OECD-Mittel.",
+        "kernsatz_fuer_synthesizer": "Deskriptive Bildungs-Ausgaben-Eckwerte AT. Anteil am BIP laut OECD Education at a Glance 2025: 4,7 % von der Primarstufe bis zum Tertiärbereich (OECD 4,7 %, EU 4,2 %); einschließlich Elementarbildung 5,4 % (OECD 5,8 %, EU 5,3 %). Gemessen am BIP liegt AT damit im OECD-Mittel, nicht darüber. Staatsausgaben für Bildung nach Eurostat (COFOG) 2024: 5,3 % des BIP und 9,6 % aller Staatsausgaben. Ausgaben pro Schüler:in 2023 (Eurostat, Vollzeitäquivalent): Primarstufe rund 12.500 Euro, Sekundarstufe I rund 14.500 Euro, Tertiärbereich rund 19.500 Euro. Die Werte messen Verschiedenes und dürfen nicht vermischt werden. Pack vermeidet Wertung 'zu viel/zu wenig'.",
+        "ausgaben_bip_at_2024": "Staatsausgaben für Bildung AT nach Eurostat (COFOG, gov_10a_exp): 2022 4,7 %, 2023 4,9 %, 2024 5,3 % des BIP. OECD Education at a Glance 2025, andere Abgrenzung: 4,7 % von Primar bis Tertiär (OECD 4,7 %), 5,4 % mit Elementarbildung (OECD 5,8 %).",
+        "pro_schueler_primar_sek_i": "Ausgaben pro Schüler:in AT 2023 (Eurostat educ_uoe_fini04, Vollzeitäquivalent, öffentliche und private Einrichtungen): Primarstufe 12.529 Euro, Sekundarstufe I 14.534 Euro.",
+        "pro_student_tertiaer": "Ausgaben pro Tertiär-Student:in AT 2023 (Eurostat educ_uoe_fini04, Vollzeitäquivalent, öffentliche und private Einrichtungen): 19.529 Euro.",
         "anteil_lehrkraefte_gehaelter": "Anteil Lehrkräfte-Gehälter an Bildungs-Ausgaben AT: ~75-80 % (Primar/Sek). OECD-Schnitt ~70-75 %. Strukturell viel Personal-Ausgaben + relativ wenig für Infrastruktur/Material.",
         "lehrer_gehalt_durchschnitt_at": "Durchschnittliches Bruttogehalt Pflichtschullehrer:in nach 15 Jahren Dienstzeit AT 2023 (OECD): ca. 65.000 USD KKP. OECD-Schnitt ~52.000 USD. AT-Lehrkräfte gehören zu OECD-Höher-Verdienenden.",
         "context": "Pack referenziert OECD-Education-at-a-Glance-Standardisierung (KKP-bereinigt) + NBB-Band-Indikatoren-Aggregation. Detailtabellen pro Schultyp im Original-Band."
       },
       "context_notes": [
-        "Methodik: OECD bereinigt USD-Werte für Kaufkraftparität (KKP). Direkte Euro-Werte AT-spezifisch ohne KKP wären verzerrt.",
-        "Boulevard-Behauptungen 'AT gibt zu wenig für Bildung aus' sind im OECD-Vergleich statistisch nicht haltbar — AT ist im oberen Drittel.",
-        "Anteil Bildungs-Ausgaben am Gesamt-Budget AT 2024: ~10,5 % aller staatlichen Ausgaben (4,9 % Sozial-Schutz, 5,3 % Verteidigung, 7,1 % Gesundheit, 10,5 % Bildung — laut COFOG-Klassifikation)."
+        "Methodik: Die Euro-Werte pro Schüler:in sind nicht kaufkraftbereinigt und taugen deshalb nicht für einen Ländervergleich. Die OECD weist kaufkraftbereinigte USD-Werte (KKP) aus.",
+        "Ob AT 'zu wenig' oder 'zu viel' für Bildung ausgibt, ist eine Wertung. Belegt ist nur: Gemessen am BIP liegt AT von Primar bis Tertiär gleichauf mit dem OECD-Schnitt (je 4,7 %).",
+        "Anteil Bildungs-Ausgaben am Gesamt-Budget AT 2024: 9,6 % aller staatlichen Ausgaben (zum Vergleich: 41,3 % Sozialschutz, 17,2 % Gesundheit, 1,2 % Verteidigung; Eurostat gov_10a_exp, COFOG)."
       ],
       "claim_phrasings_handled": [
         "Wie viel gibt Österreich für Bildung aus",
@@ -411,18 +411,18 @@
     {
       "id": "nbb_2024_spf_bestand_at",
       "topic": "spf_bestand_at_konsens",
-      "scope": "Sonderpädagogischer Förderbedarf (SPF) AT Bestand 2023/24 — komplementär zu EASIE-Cross-Country-Daten",
+      "scope": "Sonderpädagogischer Förderbedarf (SPF) AT Bestand 2022/23 und 2023/24 — komplementär zu EASIE-Cross-Country-Daten",
       "year": 2024,
       "source_url": "https://www.iqs.gv.at/nbb2024",
-      "secondary_url": "https://www.statistik.at/statistiken/bevoelkerung-und-soziales/bildung",
-      "source_label": "IQS Nationaler Bildungsbericht 2024 (Band Indikatoren) + Statistik Austria Bildung in Zahlen 2023/24 + BMBWF Inklusions-Statistik",
-      "headline": "AT-SPF-Quote 2023/24: ~5,0 % aller Pflichtschüler:innen (~33.500 Schüler:innen mit SPF-Bescheid); Inklusions-Anteil ~62 % (in Regelklasse), Sonderschule ~38 %",
+      "secondary_url": "https://www.parlament.gv.at/dokument/XXVII/AB/16879/imfname_1611850.pdf",
+      "source_label": "Bildungsministerium, Anfragebeantwortungen 16879/AB (2024) und 3668/AB (Datenbasis Nationaler Bildungsbericht 2024) + Statistik Austria 2023/24",
+      "headline": "AT-SPF-Bestand 2023/24: rund 29.700 Schüler:innen mit SPF-Bescheid, 4,8 % aller Pflichtschüler:innen (Statistik Austria); Inklusions-Anteil 2022/23 60,9 %, Sonderschule oder Sonderschulklasse 39,1 % (Nationaler Bildungsbericht)",
       "data": {
-        "kernsatz_fuer_synthesizer": "Deskriptive Sonderpädagogischer-Förderbedarf-Eckwerte AT 2023/24 (NBB-Band-Indikatoren + Statistik Austria + BMBWF): SPF-Quote ~5,0 % aller Pflichtschüler:innen, entspricht ca. 33.500 Schüler:innen mit formalem SPF-Bescheid. Inklusions-Anteil: ~62 % in Regelklasse, ~38 % in Sonderschule oder Sonderklasse. Bundesländer-Spread groß: Steiermark Inklusion ~85 %, Niederösterreich ~45 %. Komplementär zu EASIE-Cross-Country-Daten (Europäische Agentur Inklusive Bildung) — dort ist AT mit 60,8 % Inklusion im Referenzjahr 2018/19 dokumentiert; NBB 2024 zeigt leichten Anstieg auf ~62 %. Pack vermeidet Wertung 'Inklusion gut/schlecht' — referenziert deskriptive Quoten + verweist auf systemtypische Variabilität.",
-        "spf_quote_at_pflicht": "SPF-Quote AT 2023/24 (Pflichtschule): ~5,0 % der Pflichtschüler:innen mit formalem SPF-Bescheid (ca. 33.500 von ~670.000 Pflichtschüler:innen). Trend stabil seit 2018.",
-        "inklusions_anteil_at": "Inklusions-Anteil AT 2023/24 (SPF-Schüler:innen in Regelklasse, >50 % der Schulwoche): ~62 %. NBB-2024-Update gegenüber EASIE 2018/19 (60,8 %).",
-        "sonderschul_anteil_at": "Sonderschul-Anteil AT 2023/24 (SPF-Schüler:innen in Sonderschule oder Sonderklasse): ~38 %. AT hat ein zweigleisiges System Regelklasse + Sonderschule.",
-        "bundeslaender_inklusions_spread": "Bundesländer-Spread Inklusions-Anteil 2023/24 (NBB + Bildungsdirektionen): Steiermark ~85 %, Burgenland ~75 %, Tirol ~70 %, Wien ~65 %, Salzburg ~60 %, Oberösterreich ~55 %, Vorarlberg ~50 %, Niederösterreich ~45 %, Kärnten ~50 %. Spread ~40 Punkte zwischen Steiermark und Niederösterreich.",
+        "kernsatz_fuer_synthesizer": "Deskriptive Eckwerte zum Sonderpädagogischen Förderbedarf (SPF) in AT. Bestand 2023/24: rund 29.700 Schüler:innen mit formalem SPF-Bescheid, 4,8 % aller Schüler:innen an Pflichtschulen (Statistik Austria). Das Bildungsministerium zählt für dasselbe Schuljahr 27.539 an allgemein bildenden Pflichtschulen, davon 9.876 an Sonderschulen und 17.663 (64,1 %) an Volks-, Mittel- und Polytechnischen Schulen. Der Nationale Bildungsbericht 2024 zählt für 2022/23 29.096 Schüler:innen mit SPF, das sind 3,6 % aller Schüler:innen der Schulstufen 0 bis 9 einschließlich AHS-Unterstufe; 17.718 (60,9 %) davon in regulären Klassen, 11.378 (39,1 %) in Sonderschulen oder Sonderschulklassen. Die Zahlen unterscheiden sich, weil Grundgesamtheit und Definition verschieden sind; Quote und Bezugsgröße gehören immer zusammen genannt. Bundesländer 2023/24, Anteil an Volks-, Mittel- und Polytechnischen Schulen: von 52,5 % in Niederösterreich bis 82,8 % in Kärnten. EASIE nennt für 2018/19 60,8 % Inklusion. Pack vermeidet Wertung 'Inklusion gut/schlecht' und nennt nur Quoten.",
+        "spf_quote_at_pflicht": "SPF-Quote AT 2023/24: 4,8 % der Schüler:innen an Pflichtschulen, rund 29.700 mit formalem SPF-Bescheid (Statistik Austria). Bezogen auf alle Schüler:innen der Schulstufen 0 bis 9 waren es 2022/23 3,6 % (29.096 von 807.352, Nationaler Bildungsbericht 2024).",
+        "inklusions_anteil_at": "Inklusions-Anteil AT 2022/23 (Schüler:innen mit SPF in regulären Klassen): 60,9 % (17.718 von 29.096, Nationaler Bildungsbericht 2024). EASIE 2018/19: 60,8 %.",
+        "sonderschul_anteil_at": "Sonderschul-Anteil AT 2022/23 (Schüler:innen mit SPF in Sonderschule oder Sonderschulklasse): 39,1 % (11.378 von 29.096). Nur an Sonderschulen: 9.876 im Schuljahr 2023/24 (Bildungsministerium). AT hat ein zweigleisiges System Regelklasse + Sonderschule.",
+        "bundeslaender_inklusions_spread": "Anteil der Schüler:innen mit SPF an Volks-, Mittel- und Polytechnischen Schulen 2023/24 (Bildungsministerium, 16879/AB): Kärnten 82,8 %, Steiermark 80,9 %, Oberösterreich 76,6 %, Salzburg 60,8 %, Tirol 59,2 %, Vorarlberg 56,3 %, Wien 54,0 %, Burgenland 52,7 %, Niederösterreich 52,5 %; Österreich 64,1 %. Sonderschulklassen an diesen Schulen sind darin enthalten.",
         "spf_kategorien": "SPF-Kategorien AT (BMBWF-Erlass): Lernen, Verhalten, Sprache, geistige Behinderung, körperliche/motorische Behinderung, Sinnesbehinderung (Sehen + Hören), Autismus-Spektrum, schwerste Behinderung, mehrfache Behinderung. Kategorie 'Lernen' am häufigsten (~60 % aller SPF-Bescheide).",
         "lehrkraefte_sonderpaed": "Sonderpädagog:innen + Beratungs-Lehrer:innen AT 2023/24: ca. 6.500 in spezifischen Funktionen (Statistik Austria). Plus integrative Stunden in Regelklassen.",
         "context": "Pack ist komplementär zu EASIE (services/easie.py): EASIE liefert Cross-Country-Quotient AT vs. DE/IT/SE, NBB 2024 liefert AT-Detail (Bundesländer + SPF-Kategorien). Pack distanziert sich von Wertung 'Inklusion ist gut/schlecht' — präsentiert nur Quoten + Bundesländer-Variabilität-Faktum."

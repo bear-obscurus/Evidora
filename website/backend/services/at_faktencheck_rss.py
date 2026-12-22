@@ -227,8 +227,8 @@ _CURATED_AT_CLASSICS = (
                         "(20.000 € pro nicht aufgenommener Person). Die genaue "
                         "Quote für Österreich richtet sich nach BIP- und "
                         "Bevölkerungsanteil und liegt bei ~2.000–3.000 Personen "
-                        "pro Jahr — nicht bei zehntausenden. AT hat zudem nach "
-                        "Art. 58 die Solidaritätsausnahme erhalten."),
+                        "pro Jahr — nicht bei zehntausenden. AT ist 2026 zudem "
+                        "nach Art. 62 vom Beitrag ausgenommen."),
         "rating": "Irreführend / Größenordnung um Faktor 10 verzerrt",
         "url": "https://apa.at/faktencheck/?s=eu+pakt+migration",
     },
