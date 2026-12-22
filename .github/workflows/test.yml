@@ -702,6 +702,9 @@ jobs:
     #                                  Europawahl. Jede Beteiligungs-Regel
     #                                  verlangt jetzt einen Beteiligungs-
     #                                  Anker, Wahlnamen allein reichen nicht)
+    #   - test_wahlbeteiligung_werte  (F: Prod nannte 2014 als Tief der
+    #                                  EU-Wahl-Beteiligung, es war 2004;
+    #                                  Werte 2024 laut BMI)
     # Together these pin the trigger logic AND the verdict pipeline —
     # a regression in either breaks many claims at once, so this is
     # the highest-value coverage a PR check can buy at this cost.
@@ -935,7 +938,8 @@ jobs:
             tests/test_tote_links_b5.py \
             tests/test_inhalt_b5_zahlen.py \
             tests/test_waechter_gedaechtnis.py \
-            tests/test_binnenmarkt_wahlbeteiligung_trigger.py
+            tests/test_binnenmarkt_wahlbeteiligung_trigger.py \
+            tests/test_wahlbeteiligung_werte.py
 
   check-new-urls:
     name: New URLs in data/*.json must work
