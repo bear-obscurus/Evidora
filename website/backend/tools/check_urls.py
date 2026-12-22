@@ -420,6 +420,12 @@ async def _seite_ansehen(client: httpx.AsyncClient, ergebnis: dict) -> dict:
     """Nach einer Antwort < 400 die Seite selbst ansehen: wohin leitet sie,
     und was steht im Titel? Der Status allein uebersah 12 von 28 toten
     Belegen (Messung U). Gelesen werden hoechstens 64 KB, nur bei HTML."""
+    # Die Umleitung kennt der erste Abruf schon. Sie wird bewertet, auch wenn
+    # der Seitenblick scheitert (Messung W, 21.12.2026): Das Sozial- und das
+    # Bildungsministerium leiten tote Unterseiten auf die Startseite um und
+    # antworten dem Browser-UA zufaellig 200 oder 403. Bei 403 blieb die
+    # Umleitung unbewertet — zwei falsche "wieder da" am 14.12.
+    ergebnis["startseite"] = ist_startseite(ergebnis["url"], ergebnis.get("final_url"))
     try:
         async with client.stream("GET", ergebnis["url"], follow_redirects=True,
                                  timeout=15.0,
@@ -476,7 +482,12 @@ async def check_one(client: httpx.AsyncClient, sem: asyncio.Semaphore,
             ergebnis = {"url": url, "status": r.status_code,
                         "final_url": str(r.url), "method": "GET-browser-ua",
                         "polite_status": polite_status,
-                        "bot_wall": ist_bot_wall(rumpf)}
+                        "bot_wall": ist_bot_wall(rumpf),
+                        # Auch hinter 403: eine Unterseite, die auf die
+                        # Startseite umleitet, ist weg — der Browser landet
+                        # dort auch (Messung W). Eine Bot-Pruefung schlaegt
+                        # das weiterhin (ist_tot).
+                        "startseite": ist_startseite(url, str(r.url))}
             if r.status_code < 400:
                 try:
                     werte_seite_aus(ergebnis, r.text[:65536])
@@ -758,6 +769,46 @@ STATUS_DATEI = "url_status.json"
 #: (0–15), zwei Links standen 36 Tage offen (Messung U, M3).
 UEBERFAELLIG_TAGE = 7
 
+#: So lange behaelt der Waechter eine tote LIVE-URL im Gedaechtnis und prueft
+#: sie jeden Lauf nach, auch wenn die Live-Stichprobe sie nicht mehr zieht.
+#: Danach verlaesst sie den Stand, damit er nicht unbegrenzt waechst. Acht
+#: woechentliche Laeufe. Kuratierte URLs brauchen keine Grenze: Sie bleiben,
+#: solange sie in data/ stehen.
+LIVE_GEDAECHTNIS_TAGE = 56
+
+
+def nachzupruefen(vorher, geprueft, orte, alt_tot, heute) -> set[str]:
+    """Tote URLs des letzten Laufs, die diesmal nicht ausgewaehlt wurden, aber
+    weiter angezeigt werden koennen (Messung W, 21.12.2026).
+
+    Die Live-Stichprobe wechselt mit dem Datum. 51 von 56 Live-Meldungen
+    wurden im Folgelauf nicht wieder geprueft — damit fielen sie aus dem
+    Stand, wurden nie ``bestaetigt`` (B1 blendete sie nie aus) und waren
+    "neu", sobald die Stichprobe sie wieder traf.
+
+    - steht die URL noch in data/: nachpruefen (Tier-3-Stichprobe, Tier 2)
+    - war sie laut Statusdatei live und ist juenger als
+      ``LIVE_GEDAECHTNIS_TAGE``: nachpruefen
+    - sonst (ersetzt, geloescht, oder unbekannt): nicht — wie bisher
+      "nicht mehr geprueft".
+    """
+    tag = datetime.date.fromisoformat(heute)
+    raus = set()
+    for u in vorher - geprueft:
+        if orte.get(u):
+            raus.add(u)
+            continue
+        e = alt_tot.get(u) or {}
+        if e.get("dateien") != ["live"]:
+            continue
+        try:
+            alter = (tag - datetime.date.fromisoformat(e.get("seit") or heute)).days
+        except ValueError:
+            continue
+        if alter <= LIVE_GEDAECHTNIS_TAGE:
+            raus.add(u)
+    return raus
+
 
 def lade_status(pfad: str) -> dict:
     try:
@@ -840,18 +891,30 @@ def alarm_text(neu_tot, wieder_da, tot, orte, stand_datum) -> str:
     """
     neu_eigen, neu_fremd = teile_nach_herkunft(neu_tot, orte)
     best_eigen, best_fremd = teile_nach_herkunft(sorted(tot), orte)
+    # Live-Links (kein Fundort in data/) stehen als EINE Zeile je Host nach
+    # den kuratierten Belegen. Am 21.12.2026 waren 21 von 23 Zeilen live —
+    # 7 CDC-Links aus einem RSS-Feed in 7 Zeilen, die zwei Belege, an denen
+    # jemand arbeiten kann, gingen darin unter (Messung W).
+    neu_live = [u for u in neu_eigen if not orte.get(u)]
+    neu_kur = [u for u in neu_eigen if orte.get(u)]
     seit = f" seit {stand_datum}" if stand_datum else ""
+    davon = f" (davon {len(neu_live)} live)" if neu_live else ""
     zeilen = [
         f"{len(neu_tot)} neu tot{seit}: "
-        f"{len(neu_eigen)} in Belegen, {len(neu_fremd)} in generierten Caches",
+        f"{len(neu_eigen)} in Belegen, {len(neu_fremd)} in generierten Caches{davon}",
         f"Bestand: {len(tot)} tot — {len(best_eigen)} in Belegen, "
         f"{len(best_fremd)} in generierten Caches",
     ]
     if wieder_da:
         zeilen.append(f"{len(wieder_da)} wieder erreichbar")
     zeilen.append("")
-    for u in (neu_eigen + neu_fremd)[:10]:
-        zeilen.append(f"{', '.join(orte.get(u) or ['live'])}: {u}")
+    for u in (neu_kur + neu_fremd)[:10]:
+        zeilen.append(f"{', '.join(orte.get(u))}: {u}")
+    je_host: dict[str, list[str]] = {}
+    for u in neu_live:
+        je_host.setdefault(_host(u), []).append(u)
+    for h, us in sorted(je_host.items(), key=lambda x: (-len(x[1]), x[0]))[:10]:
+        zeilen.append(f"live: {h} {len(us)} neu tot (z. B. {us[0]})")
     return "\n".join(zeilen)[:3800]
 
 
@@ -947,6 +1010,22 @@ async def main_async(args: argparse.Namespace) -> int:
             results_by_tier["live"] = await check_urls(live_urls,
                                                        concurrency=args.concurrency)
 
+    # Gedaechtnis: was beim letzten Lauf tot war und diesmal nicht gezogen
+    # wurde, wird nachgeprueft (Messung W). Sonst wechselt die Live-Auswahl
+    # die toten Links weg, bevor sie jemand bestaetigt.
+    heute = datetime.date.today().isoformat()
+    stand = args.stand or stand_pfad(data_dir)
+    vorher, stand_datum = lade_stand(stand)
+    status_pfad = getattr(args, "status", None) or os.path.join(
+        os.path.dirname(stand) or ".", STATUS_DATEI)
+    alt = lade_status(status_pfad)
+    orte = herkunft(data_dir)
+    schon = {r["url"] for ergebnisse in results_by_tier.values() for r in ergebnisse}
+    nach = nachzupruefen(vorher, schon, orte, alt.get("tot") or {}, heute)
+    if nach:
+        print(f"[nachpruefung] checking {len(nach)} URLs, die beim letzten Lauf tot waren ...")
+        results_by_tier["nachpruefung"] = await check_urls(nach, concurrency=args.concurrency)
+
     report(results_by_tier)
 
     if args.out:
@@ -961,15 +1040,11 @@ async def main_async(args: argparse.Namespace) -> int:
     tot = {r["url"] for results in results_by_tier.values() for r in results if ist_tot(r)}
     bekannt = lade_bekannt(args.bekannt)
     neu, weiter, erledigt = vergleiche(tot, bekannt)
-    orte = herkunft(data_dir)
-    heute = datetime.date.today().isoformat()
 
     # Veraenderung gegen den LETZTEN LAUF — nicht gegen die handgepflegte
     # Parkliste. Die wird nur mit --schreibe-bekannt fortgeschrieben, und
     # der Cron tut das nicht; deshalb meldete dieser Waechter jede Woche
     # dieselben 60+ Links als "neu".
-    stand = args.stand or stand_pfad(data_dir)
-    vorher, stand_datum = lade_stand(stand)
     # Tot bleibt tot, bis der Link wieder ABRUFBAR ist (Messung U,
     # 1.12.2026). CDC, ACSM und NABU antworteten nach dem 404 mit einer
     # Bot-Sperre (403) — der Waechter meldete sie als "wieder erreichbar",
@@ -982,6 +1057,14 @@ async def main_async(args: argparse.Namespace) -> int:
     tot = tot | verdeckt
     neu, weiter, erledigt = vergleiche(tot, bekannt)
     neu_tot = sorted(tot - vorher) if stand_datum else []
+    # Eine URL auf einer schon gemeldeten toten Domain ist keine Neuigkeit:
+    # die Domain stand als EINE Zeile im Alarm, B1 blendet sie ueber den Host
+    # aus. 39 von 98 Meldungen (7.–21.12.2026) lagen auf
+    # www.logicallyfacts.com (Messung W). Im Stand und in der Statusdatei
+    # bleiben sie.
+    bekannte_domains = set(alt.get("tote_domains") or {})
+    auf_toter_domain = [u for u in neu_tot if _host(u) in bekannte_domains]
+    neu_tot = [u for u in neu_tot if _host(u) not in bekannte_domains]
     # "Wieder erreichbar" nur, wo diesmal tatsaechlich nachgesehen wurde.
     # Am 12.10.2026 meldete der Waechter die zehn Links, die #244 ERSETZT
     # hatte, als "wieder erreichbar" — `vorher - tot` verwechselt "lebt
@@ -1009,6 +1092,10 @@ async def main_async(args: argparse.Namespace) -> int:
         print(f"    Veraenderung seit {stand_datum}: {len(neu_tot)} neu tot, "
               f"{len(wieder_da)} wieder erreichbar, "
               f"{len(nicht_mehr_geprueft)} nicht mehr geprueft")
+        if auf_toter_domain:
+            print(f"    Dazu {len(auf_toter_domain)} auf bekannter toter Domain "
+                  f"(nicht einzeln gemeldet): "
+                  + ", ".join(sorted({_host(u) for u in auf_toter_domain})))
     else:
         print("    Keine Stand-Datei — dieser Lauf legt die Basislinie an, "
               "kein Alarm.")
@@ -1043,9 +1130,6 @@ async def main_async(args: argparse.Namespace) -> int:
     schreibe_stand(stand, tot, heute)
 
     # Statusdatei fuer den Laufzeit-Schutz und das Alter im Alarm.
-    status_pfad = getattr(args, "status", None) or os.path.join(
-        os.path.dirname(stand) or ".", STATUS_DATEI)
-    alt = lade_status(status_pfad)
     status = baue_status(tot, ergebnis_von, verdeckt, vorher, domains_tot,
                          alt, orte, set(bekannt), heute)
     alt_tot = alt.get("tot") or {}
@@ -1066,7 +1150,9 @@ async def main_async(args: argparse.Namespace) -> int:
     if neu_tot or ueberfaellig or neue_domains:
         teile = []
         if neu_tot:
-            teile.append(f"{len(neu_tot)} neu tote Beleg-Links")
+            n_live = sum(1 for u in neu_tot if not orte.get(u))
+            teile.append(f"{len(neu_tot)} neu tote Beleg-Links"
+                         + (f" (davon {n_live} live)" if n_live else ""))
         if neue_domains:
             teile.append(f"{len(neue_domains)} tote Domain(s)")
         if ueberfaellig:

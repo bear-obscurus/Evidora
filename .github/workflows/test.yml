@@ -692,6 +692,10 @@ jobs:
     #   - test_inhalt_b5_zahlen       (B: Zahlen hinter den B5-Parkplaetzen
     #                                  korrigiert -- SEM, EU-5G, DIW, IAB,
     #                                  PEGA, CDC; 8 Belege ersetzt)
+    #   - test_waechter_gedaechtnis   (Messung W: tote Live-URLs werden
+    #                                  nachgeprueft und bestaetigt, bekannte
+    #                                  tote Domain ohne Einzelmeldung, Live
+    #                                  je Host, Startseite hinter 403)
     # Together these pin the trigger logic AND the verdict pipeline —
     # a regression in either breaks many claims at once, so this is
     # the highest-value coverage a PR check can buy at this cost.
@@ -923,7 +927,8 @@ jobs:
             tests/test_url_laufzeitschutz.py \
             tests/test_validate_urls_praezise.py \
             tests/test_tote_links_b5.py \
-            tests/test_inhalt_b5_zahlen.py
+            tests/test_inhalt_b5_zahlen.py \
+            tests/test_waechter_gedaechtnis.py
 
   check-new-urls:
     name: New URLs in data/*.json must work
