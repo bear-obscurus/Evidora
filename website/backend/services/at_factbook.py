@@ -2252,21 +2252,21 @@ def _build_eu_pakt_results(fact: dict, claim_lc: str) -> list[dict]:
     # AT-Solidaritätsausnahme — spezifischer Eintrag
     if is_solidaritaet or not (is_austritt or is_aussengrenz):
         results.append({
-            "indicator_name": "EU-Solidaritätsausnahme für Österreich (Pooljahr 2026)",
+            "indicator_name": "EU-Solidaritätsausnahme für Österreich (Pooljahre 2026 und 2027)",
             "indicator": "factbook_eu_pakt_solidaritaet",
             "country": "AUT", "country_name": "Österreich",
             "year": "2026",
             "display_value": (
-                "Österreich leistet 2026 keinen Beitrag zum EU-"
+                "Österreich leistet 2026 und 2027 keinen Beitrag zum EU-"
                 "Solidaritätspool (Abzug nach Art. 62 Verordnung 2024/1351). "
-                "Die EU-Kommission stellte am 11. November 2025 fest, dass "
-                "Österreich wegen der Belastung der vergangenen fünf Jahre "
-                "erheblich gefordert ist (Durchführungsbeschluss "
-                "2025/2323); der Rat beschloss den Pool am 22. Dezember 2025 "
-                "(2025/2642). Die Ausnahme gilt je Pooljahr. "
-                "Für das Pooljahr 2027 stufte die Kommission Österreich am "
-                "6. November 2026 erneut so ein; seit Anfang Dezember 2026 "
-                "gibt es eine politische Einigung auf eine weitere Ausnahme."
+                "Die Ausnahme gilt je Pooljahr. Für 2026: Die EU-Kommission "
+                "stellte am 11. November 2025 fest, dass Österreich wegen der "
+                "Belastung der vergangenen fünf Jahre erheblich gefordert ist "
+                "(Durchführungsbeschluss 2025/2323); der Rat beschloss den "
+                "Pool am 22. Dezember 2025 (2025/2642). Für 2027: Die "
+                "Kommission stufte Österreich am 6. November 2026 erneut so "
+                "ein (2026/2522); der Rat nahm Pool und Ausnahmen am "
+                "15. Dezember 2026 an."
             ),
             "description": (
                 "Pro Kopf lag Österreich 2020 bis 2024 bei den Asylanträgen "

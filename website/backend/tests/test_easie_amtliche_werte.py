@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pytest
 
-from services import easie
+from services import easie, iqs_bildung
 
 ROH = (Path(__file__).resolve().parents[1] / "data" / "easie.json").read_text(encoding="utf-8")
 DATEN = json.loads(ROH)
@@ -342,3 +342,50 @@ def test_quelle_und_jahr_passen_zusammen():
     for r in _suche("Die Förderschulquote in Österreich ist eine der höchsten in Europa"):
         assert r["year"] == "2022/2023" and r["source"] == DATEN["source_label"]
         assert "2018" not in r["display_value"] + r["description"]
+
+
+# Live-Probe zu #338 (25.12.2026): Auf „Anteil der Kinder mit SPF in Österreich,
+# die in eine Sonderschule gehen" nannte das Verdict EASIE 2022/2023 (46,6 %
+# Primarstufe), obwohl die Schulstatistik 2025/26 (36,6 %) danebenstand.
+
+def _hat_schulstatistik(claim):
+    treffer = asyncio.run(iqs_bildung.search_iqs_bildung(
+        {"claim": claim, "original_claim": claim}))["results"]
+    return any("36,6 %" in r["display_value"] for r in treffer)
+
+
+@pytest.mark.parametrize("claim", [
+    "Wie hoch ist der Anteil der Kinder mit SPF in Österreich, die in eine Sonderschule gehen?",
+    "SPF-Quote Österreich",
+    "Inklusions-Quote Schule Österreich",
+    "Welcher Anteil der Kinder mit Förderbedarf besucht in Österreich die Sonderschule?",
+    "Inklusionsquote in der Steiermark, Österreich",
+])
+def test_reine_oesterreich_frage_bekommt_nur_die_schulstatistik(claim):
+    assert _hat_schulstatistik(claim)
+    assert _suche(claim) == []
+
+
+@pytest.mark.parametrize("claim", [
+    "Inklusionsquote Österreich und Deutschland",             # anderes Land
+    "Inklusionsquote Österreich und USA",                     # Land ohne EASIE-Daten
+    "Inklusionsquote Österreich im EU-Vergleich",
+    "Österreich hat eine der niedrigsten Inklusionsquoten",   # Rang
+    "Laut EASIE liegt die Inklusionsquote in Österreich niedrig",
+    "Inklusionsquote in Österreichs Volksschulen",            # Schulstufe
+    "In Österreich werden 53 Prozent der Kinder mit SPF inklusiv beschult",  # EASIE-Zahl
+    "Inklusionsquote Österreich 2022/23",
+    "In Österreich gehen viele Kinder in die Sonderschule",   # Schulstatistik greift nicht
+])
+def test_easie_bleibt_wenn_die_schulstatistik_nicht_reicht(claim):
+    assert any(r["country"] == "AT" for r in _suche(claim))
+
+
+def test_auswahl_kommt_ohne_modell_aus(monkeypatch):
+    """Der Seitenblick auf die Schulstatistik nimmt nur exakte Treffer."""
+    from services import _topic_match
+    def verboten(*a, **k):
+        raise AssertionError("Modell-Rueckfall aufgerufen")
+    monkeypatch.setattr(_topic_match, "_backup_best_matches", verboten)
+    assert iqs_bildung.spf_bestand_trifft("SPF-Quote Österreich")
+    assert not iqs_bildung.spf_bestand_trifft("Die Erde ist eine Scheibe")

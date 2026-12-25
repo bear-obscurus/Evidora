@@ -9,7 +9,8 @@ falsch waren; das Modell gab sie getreu weiter. Quellen je Fakt:
   EU-Vergleich EASIE Cross-Country Report 2022/23, Indikatoren 2A.2, 2A.5, 2B.1-4
   Taxonomie    Gericht der EU T-625/22, 10.9.2025; Rechtsmittel C-739/25 P
   Asylpakt     VO 2024/1351 Art. 62, Beschluesse 2025/2323 und 2025/2642,
-               Eurostat
+               Eurostat; 2027: Rat, Liste der angenommenen A-Punkte vom
+               15.12.2026 (CM 5505/26 zu 16923/26, Punkte 8 und 9)
   COFOG        Eurostat gov_10a_exp, AT 2024
   Arbeitslose  Eurostat une_rt_a / une_rt_q
   RDE          Konformitaetsfaktoren 2,1 und 1,43 (DieselNet, VO 2018/1832)
@@ -140,6 +141,26 @@ def test_asylpakt_beleg_ohne_antragszahl():
     for text in (json.dumps(e, ensure_ascii=False), json.dumps(PAKT, ensure_ascii=False)):
         assert "242.100" not in text and "Juni 2021" not in text
         assert "Juli 2021" not in text
+
+
+def test_asylpakt_ausnahme_2027_ist_beschlossen():
+    """Der Rat nahm Pool und Ausnahmen fuer 2027 am 15.12.2026 an. Der Beleg
+    sprach noch von einer politischen Einigung."""
+    e = _build_eu_pakt_results(PAKT, "eu-pakt erheblich gefordert")[0]
+    assert e["display_value"].startswith(
+        "Österreich leistet 2026 und 2027 keinen Beitrag zum EU-Solidaritätspool")
+    assert "15. Dezember 2026" in e["display_value"]
+    assert "2026 und 2027" in e["indicator_name"]
+    for text in (json.dumps(e, ensure_ascii=False), json.dumps(PAKT, ensure_ascii=False)):
+        assert "politische Einigung" not in text and "politisch erneut" not in text
+
+
+def test_asylpakt_jedes_datum_steht_bei_seinem_pooljahr():
+    text = _build_eu_pakt_results(PAKT, "eu-pakt erheblich gefordert")[0]["display_value"]
+    fuer_2026, fuer_2027 = text.split("Für 2026: ")[1].split("Für 2027: ")
+    assert "11. November 2025" in fuer_2026 and "22. Dezember 2025" in fuer_2026
+    assert "6. November 2026" in fuer_2027 and "15. Dezember 2026" in fuer_2027
+    assert "2025" not in fuer_2027 and "Dezember 2026" not in fuer_2026
 
 
 def test_spf_beleg_hat_nur_eine_zaehlung():
