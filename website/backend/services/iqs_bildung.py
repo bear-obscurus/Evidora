@@ -20,8 +20,8 @@ Pack-Snapshot 2026-05-23 enthält 10 Kern-Facts:
     Lehre erklärt Strukturunterschied)
   - lehrplan_reform_2023_at_konsens (kompetenzorientierte Curricula
     + 8 übergreifende Themen seit 2023/24)
-  - spf_bestand_at_konsens (4,8 % SPF-Quote, 60,9 % Inklusion AT-intern;
-    komplementär zu services/easie.py EU-Cross-Country)
+  - spf_bestand_at_konsens (Schulstatistik 2025/26: 5,3 % SPF-Quote, 63,4 %
+    integriert; bei reinen Österreich-Fragen statt services/easie.py)
 
 Komplementär zu existierenden Quellen:
   - services/education_dach.py (TIMSS/PIRLS/PISA-DACH/Lehrermangel/
@@ -76,6 +76,17 @@ def _claim_matches_facts(claim_lc: str, full_claim: str | None = None) -> list[d
         claim_lc=claim_lc, full_claim=full_claim,
         descriptor_fn=_descriptor,
     )
+
+
+def spf_bestand_trifft(claim: str) -> bool:
+    """Liefert dieser Dienst zum Claim die SPF-Zahlen der Schulstatistik?
+
+    Für ``easie.py``. Nur die exakten Trigger, ohne den Modell-Rückfall: Ein
+    zweiter Dienst soll sich auf einen sicheren Treffer stützen und keine
+    Rechenarbeit auslösen.
+    """
+    return any(f.get("topic") == "spf_bestand_at_konsens" for f in find_matching_items(
+        STATIC_JSON_PATH, "facts", claim_lc=claim.lower(), full_claim=claim))
 
 
 def claim_mentions_iqs_bildung_cached(claim: str) -> bool:

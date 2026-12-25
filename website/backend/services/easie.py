@@ -44,6 +44,8 @@ Trigger-Strategie:
   Claim enthält Inklusions-/SEN-Keyword UND mindestens ein Land-Alias
   ODER nur das EASIE-Vokabular ("inklusive bildung quote", "sen-quote
   europa", ...) — dann DACH-Default (AT/DE/CH).
+  Reine Österreich-Fragen beantwortet die Schulstatistik, siehe
+  ``_schulstatistik_reicht``.
 
 Result-Schema:
   {
@@ -80,6 +82,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from functools import lru_cache
 
@@ -87,6 +90,8 @@ from services import _laender as _LAENDER
 from services._static_cache import load_json_mtime_aware
 from services._schreibweise import normalisiere, norm_terme
 from services._flexion import trifft as _flexion_trifft
+from services._orte import orte
+from services.iqs_bildung import spf_bestand_trifft
 
 logger = logging.getLogger("evidora")
 
@@ -480,6 +485,33 @@ def _build_ranking_result(data: dict, nach_sonderschule: bool,
     }
 
 
+# Damit fragt ein Claim nach mehr, als die österreichische Schulstatistik sagt:
+# nach EASIE selbst, nach einem Vergleich oder nach einer Schulstufe. Andere
+# Orte erkennt ``orte``.
+_BRAUCHT_EASIE = re.compile(
+    r"\d|easie|european.agency|vergl[ei]|international|weltweit"
+    r"|durchschnitt|höchst|hoechst|niedrigst|höher|hoeher|niedriger|meisten|wenigst"
+    r"|\brang|ranking|spitze|andere[nr]? (?:länder|laender|staaten)"
+    r"|volksschul|grundschul|primar|mittelschul|unterstufe|sekundar|isced")
+
+
+def _schulstatistik_reicht(claim: str, requested: list[str]) -> bool:
+    """Reine Österreich-Frage, die die Schulstatistik schon beantwortet?
+
+    Beide Quellen zählen dasselbe verschieden: EASIE 2022/2023 meldet 46,6 %
+    (Primarstufe) und 33,7 % (Sekundarstufe I) außerhalb der Regelschule, die
+    Schulstatistik 2025/26 über alle Pflichtschulen 36,6 %. Standen beide im
+    Prompt, nahm das Modell in der Live-Probe vom 25.12.2026 die älteren Werte.
+    Ein Hinweis im Belegtext hält es davon nicht ab (Live-Probe zu #337).
+
+    Im Zweifel bleibt EASIE: Eine Zahl im Claim kann aus EASIE stammen.
+    """
+    return (requested == ["AUT"]
+            and all(o == "AUT" or o.startswith("AT-") for o in orte(claim))
+            and not _BRAUCHT_EASIE.search(claim.lower())
+            and spf_bestand_trifft(claim))
+
+
 async def search_easie(analysis: dict) -> dict:
     """Live-Lookup gegen den EASIE-Static-Cache.
 
@@ -539,6 +571,10 @@ async def search_easie(analysis: dict) -> dict:
             avg_result = _build_eu_average_result(data)
             return {**empty, "results": [avg_result]} if avg_result else empty
         logger.info("easie: nicht zustaendig fuer %s — kein Ersatzland", ohne_daten)
+        return empty
+
+    if _schulstatistik_reicht(original, requested):
+        logger.info("easie: reine Oesterreich-Frage, Schulstatistik antwortet")
         return empty
 
     # Wenn nichts erkannt → DACH-Default.

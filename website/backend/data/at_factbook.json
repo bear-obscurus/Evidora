@@ -434,14 +434,14 @@
         "aussengrenzverfahren_pflicht": "Asylverfahren an EU-Außengrenzen werden ab Juni 2026 für Drittstaatsangehörige aus Ländern mit Anerkennungsquote unter 20 % verpflichtend (Beschleunigtes Grenzverfahren).",
         "solidaritaetsmechanismus": "Die Verordnung sieht mindestens 30.000 Übernahmen (Relocations) pro Jahr EU-weit vor ODER 20.000 EUR pro nicht übernommener Person ODER operative Unterstützung. Für das erste Jahr 2026 hat der Rat den Pool auf 21.000 Übernahmen bzw. 420 Mio. EUR festgelegt.",
         "at_ausnahme_genehmigt": true,
-        "at_ausnahme_rechtsgrundlage": "Art. 62 Verordnung 2024/1351: Mitgliedstaaten in einer 'erheblichen Migrationssituation' können beim Rat einen vollen oder teilweisen Abzug ihres Beitrags beantragen. Die Kommission stellte diese Lage für AT am 11. November 2025 fest (Durchführungsbeschluss 2025/2323), der Rat setzte den Solidaritätspool 2026 am 22. Dezember 2025 fest (Durchführungsbeschluss 2025/2642), mit Beitrag 0 für AT. Begründung: hohe Zahl an Asylanträgen und positiven Entscheidungen über fünf Jahre. Für das Pooljahr 2027 stufte die Kommission AT am 6. November 2026 erneut so ein.",
-        "at_ausnahme_dauer": "Gilt für das Pooljahr 2026 und wird jährlich neu festgelegt. Für 2027 einigten sich die Innenminister:innen Anfang Dezember 2026 politisch erneut auf eine Ausnahme für AT.",
+        "at_ausnahme_rechtsgrundlage": "Art. 62 Verordnung 2024/1351: Mitgliedstaaten in einer 'erheblichen Migrationssituation' können beim Rat einen vollen oder teilweisen Abzug ihres Beitrags beantragen. Die Kommission stellte diese Lage für AT am 11. November 2025 fest (Durchführungsbeschluss 2025/2323), der Rat setzte den Solidaritätspool 2026 am 22. Dezember 2025 fest (Durchführungsbeschluss 2025/2642), mit Beitrag 0 für AT. Begründung: hohe Zahl an Asylanträgen und positiven Entscheidungen über fünf Jahre. Für das Pooljahr 2027 stufte die Kommission AT am 6. November 2026 erneut so ein (Durchführungsbeschluss 2026/2522); der Rat nahm den Pool 2027 und die Ausnahmen am 15. Dezember 2026 an.",
+        "at_ausnahme_dauer": "Gilt je Pooljahr und wird jährlich neu festgelegt. Für 2026 und für 2027 beschlossen.",
         "fpoe_eu_position": "FPÖ (Kickl) hat in Pressekonferenz Januar 2026 dezidiert dementiert, einen EU-Austritt anzustreben: 'Österreich bleibt in der Europäischen Union' (ZDF-Interview 2.1.2026). FPÖ-Wahlprogramm 2024 verlangt EU-Reformen, KEINEN Austritt.",
         "eu_austritt_mechanik": "Art. 50 EU-Vertrag: Austritt erfordert Notifizierung + 2-Jahres-Verhandlung. In Österreich wäre laut B-VG Art. 50 zusätzlich ein Volksabstimmungs-Referendum mit ≥ 50 % Zustimmung notwendig (Gesamtänderung der Bundesverfassung)."
       },
       "context_notes": [
         "EU-Asyl-Pakt tritt am 12.06.2026 in vollen Umfang in Kraft. Außengrenzverfahren werden für Asylsuchende aus Drittstaaten mit < 20 % Anerkennungsquote verpflichtend.",
-        "Österreich ist 2026 vom Beitrag zum Solidaritätspool ausgenommen. Die Kommission stellte dafür am 11. November 2025 eine 'erhebliche Migrationssituation' wegen der Belastung der letzten fünf Jahre fest, der Rat beschloss den Pool am 22. Dezember 2025.",
+        "Österreich ist 2026 und 2027 vom Beitrag zum Solidaritätspool ausgenommen. Für 2026 stellte die Kommission am 11. November 2025 eine 'erhebliche Migrationssituation' wegen der Belastung der letzten fünf Jahre fest, der Rat beschloss den Pool am 22. Dezember 2025. Für 2027 folgte die Einstufung am 6. November 2026, der Ratsbeschluss am 15. Dezember 2026.",
         "Eine Behauptung wie 'Österreich wurde EU-Solidaritätsausnahme zugestanden weil erheblich gefordert' ist faktisch korrekt.",
         "Eine Behauptung wie 'Mit der FPÖ als stärkste Partei droht der EU-Austritt' widerspricht der dezidierten FPÖ-Position (Kickl, Januar 2026: 'Österreich bleibt in der EU') UND der verfassungsrechtlichen Hürde (Volksabstimmungs-Referendum nach B-VG Art. 50). Solche Claims sind zu verneinen.",
         "Eine Behauptung wie 'Asylverfahren werden ab Juni 2026 an Außengrenzen durchgeführt' ist faktisch korrekt — aber differenziert: nur für Drittstaatsangehörige aus Ländern mit niedriger Anerkennungsquote, nicht für alle Asylsuchenden."
@@ -455,7 +455,7 @@
         "Kickl EU-Austritt",
         "Österreich EU verlassen"
       ],
-      "source_label": "EU-Verordnung 2024/1351 + 1348; Durchführungsbeschlüsse (EU) 2025/2323 (Kommission, 11.11.2025) und 2025/2642 (Rat, 22.12.2025); ZDF-Interview Kickl 2.1.2026",
+      "source_label": "EU-Verordnung 2024/1351 + 1348; Durchführungsbeschlüsse (EU) 2025/2323 (Kommission, 11.11.2025) und 2025/2642 (Rat, 22.12.2025); Rat, angenommene A-Punkte 15.12.2026 (CM 5505/26 zu 16923/26); ZDF-Interview Kickl 2.1.2026",
       "source_url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32024R1351",
       "secondary_url": "https://www.zdf.de/nachrichten/politik/ausland/kickl-fpoe-neujahrstreffen-oesterreich-eu-100.html",
       "fetched_at_iso": "2026-04-27"
