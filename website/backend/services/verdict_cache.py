@@ -44,6 +44,7 @@ from typing import Optional
 from services._reranker_backup import _get_model as _get_st_model
 from services._static_cache import get_data_version
 from services._log_redaktion import claim_kennung
+from services._orte import orte
 
 logger = logging.getLogger("evidora")
 
@@ -294,10 +295,27 @@ def _threshold_claims(text: str) -> set[str]:
     return out
 
 
+# --- Anderer Ort (Live-Fund 2026-12-25, 22:44 UTC) -----------------------
+#   cos=0.926  'Tschechien hat eine der höchsten Förderschulquoten in Europa.'
+#          ->  'die slowakei hat eine der höchsten förderschulquoten in europa.'
+# Ausgeliefert wurde wörtlich die Antwort zur Slowakei. Für den Ort gab es
+# keine Regel, und das Embedding trennt Nachbarn schlecht: derselbe Satz mit
+# getauschtem Bundesland lag in 240 von 952 Paaren über der Schwelle.
+def _place_mismatch(a: str, b: str) -> bool:
+    """True, wenn die Claims nicht genau dieselben Orte nennen.
+
+    Auch ein EINSEITIG genannter Ort zählt: „Die Armut sinkt weltweit" und
+    „Die Armut sinkt" (cos 0,921) sind zwei Fragen. Die Reihenfolge zählt
+    nicht; „A exportiert nach B" gegen „B nach A" erkennt diese Regel also
+    nicht.
+    """
+    return orte(a) != orte(b)
+
+
 def _polarity_mismatch(a: str, b: str) -> bool:
     """Heuristik gegen die Negations-Blindheit des semantischen Caches.
 
-    Returns True, wenn a und b wahrscheinlich GEGENTEILIGE Aussagen sind:
+    Returns True, wenn a und b wahrscheinlich VERSCHIEDENE Aussagen sind:
       (1) eine Negation steht nur auf EINER der beiden Seiten, ODER
       (2) beide nennen Zahlen, die disjunkt sind (z.B. Jahr 2018 vs. 2022,
           'über 1000' vs. 'über 2000'), ODER
@@ -310,7 +328,9 @@ def _polarity_mismatch(a: str, b: str) -> bool:
           dann bei der einen richtig und bei der anderen falsch.
       (6) die SCHWELLEN unterscheiden sich — eine Seite nennt eine
           ('mehr als 200'), die andere keine oder eine andere Zahl bzw.
-          die andere Richtung ('unter 300' vs. 'über 300').
+          die andere Richtung ('unter 300' vs. 'über 300'), ODER
+      (7) sie nennen nicht dieselben ORTE ('Tschechien' vs. 'die Slowakei',
+          'in Wien' vs. 'in Graz', 'in der EU' vs. 'in Europa').
 
     (3) und (4) kamen 2026-07-27 dazu, nachdem die Live-Verifikation der
     QA100-Fixes zeigte, dass Satz-Embeddings die Argument-Reihenfolge
@@ -337,6 +357,8 @@ def _polarity_mismatch(a: str, b: str) -> bool:
     if _measure_mismatch(ta, tb):
         return True
     if _threshold_claims(a) != _threshold_claims(b):
+        return True
+    if _place_mismatch(a, b):
         return True
     return False
 
