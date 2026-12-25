@@ -1,0 +1,285 @@
+"""EASIE: Die Länderwerte stehen so im Originalbericht.
+
+Anlass (25.12.2026): ``easie.json`` behauptete, die offiziell publizierten
+Werte aus dem EASIE-Bericht 2018/2019 zu enthalten. Beim Vergleich mit dem
+Bericht stimmte keine einzige Inklusionsquote: Österreich 60,8 statt 55,13 %,
+Finnland 84,7 statt 42,92 %, Dänemark 88,3 statt 6,11 %. Für Deutschland und
+Italien weist der Bericht gar keine Quote aus, Frankreich, Portugal, Irland,
+Luxemburg, Malta, Rumänien, Kroatien und Kosovo kommen in ihm nicht vor.
+
+Jetzt gilt der Bericht 2022/2023 (veröffentlicht 2025). ``BERICHT`` unten ist
+direkt aus seinen Word-Tabellen 12, 14, 16 und 23 bis 26 ausgelesen, nicht aus
+``easie.json``. ``None`` heißt NC (nicht berechenbar).
+
+Kein Netz, kein Modell.
+"""
+
+import asyncio
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from services import easie
+
+ROH = (Path(__file__).resolve().parents[1] / "data" / "easie.json").read_text(encoding="utf-8")
+DATEN = json.loads(ROH)
+LAENDER = DATEN["country_data"]
+
+FELDER = ("identified_sen_rate_pct", "inclusive_enrolment_pct", "mainstream_enrolment_pct",
+          "separate_classes_pct", "outside_mainstream_pct",
+          "inclusive_all_pupils_pct", "outside_mainstream_all_pupils_pct")
+STUFEN = ("primarstufe", "sekundarstufe_1")
+
+# Reihenfolge je Stufe: 2A.1, 2B.2, 2B.1, 2B.3, 2B.4, 2A.3, 2A.5
+BERICHT = {
+    "AUT": ((3.47, 53.40, 53.40, None, 46.60, 1.85, 1.62),
+            (4.26, 66.26, 66.26, None, 33.74, 2.82, 1.44)),
+    "DEU": ((None, None, None, None, None, 2.86, 2.90),
+            (None, None, None, None, None, 3.55, 3.06)),
+    "CHE": ((3.80, 46.76, 54.80, 8.03, 49.39, 1.78, 1.88),
+            (4.08, 29.83, 37.55, 7.72, 59.17, 1.22, 2.41)),
+    "ITA": ((None, None, None, None, None, 5.15, 0.03),
+            (None, None, None, None, None, 5.04, 0.01)),
+    "PRT": ((8.04, 88.95, 99.52, 10.57, 0.48, 7.15, 0.04),
+            (9.31, 83.62, 97.48, 13.86, 2.52, 7.79, 0.23)),
+    "ESP": ((4.21, 85.34, 85.34, None, 14.66, 3.59, 0.62),
+            (3.68, 83.61, 83.61, None, 16.39, 3.07, 0.60)),
+    "FRA": ((4.38, 67.95, 97.75, 29.80, 20.64, 2.98, 0.90),
+            (5.61, 51.49, 85.46, 33.98, 2.43, 2.89, 0.14)),
+    "SWE": ((6.96, None, 81.56, None, 18.42, None, 1.28),
+            (9.47, None, 79.23, None, 20.72, None, 1.96)),
+    "NOR": ((6.84, 92.16, 97.42, 5.26, 2.58, 6.30, 0.18),
+            (9.98, 88.85, 96.03, 7.18, 3.97, 8.87, 0.40)),
+    "DNK": ((6.66, 10.84, 59.09, 48.25, 30.71, 0.72, 2.05),
+            (9.53, 8.63, 63.67, 55.04, 28.33, 0.82, 2.70)),
+    "FIN": ((9.35, 35.42, 99.64, 64.22, 5.00, 3.31, 0.47),
+            (10.78, 35.71, 99.73, 64.02, 6.90, 3.85, 0.74)),
+    "NLD": ((2.66, None, None, None, 100.00, None, 2.66),
+            (5.05, None, None, None, 100.00, None, 5.05)),
+    "BEL": ((12.07, 51.69, 51.69, None, 48.31, 6.24, 5.83),
+            (16.99, 28.88, 28.88, None, 71.12, 4.91, 12.09)),
+    "IRL": ((None, None, None, None, None, None, 0.92),
+            (None, None, None, None, None, None, 1.56)),
+    "ISL": ((14.59, 90.86, 96.95, 6.09, 3.05, 13.26, 0.45),
+            (16.57, 85.56, 97.27, 11.70, 2.73, 14.17, 0.45)),
+    "LUX": ((2.13, 49.33, 49.33, None, 58.22, 1.05, 1.24),
+            (1.43, 71.35, 71.35, None, 44.99, 1.02, 0.64)),
+    "MLT": ((10.39, None, 96.37, None, 3.63, None, 0.38),
+            (12.74, None, 96.80, None, 3.20, None, 0.41)),
+    "GRC": ((6.73, 88.35, 88.52, 0.17, 11.48, 5.95, 0.77),
+            (9.19, 86.73, 87.72, 0.99, 12.28, 7.97, 1.13)),
+    "HUN": ((7.23, 65.83, 65.83, None, 34.17, 4.76, 2.47),
+            (9.56, 72.34, 72.34, None, 27.66, 6.92, 2.64)),
+    "POL": ((4.57, 69.45, 72.21, 2.76, 27.79, 3.17, 1.27),
+            (6.08, 58.16, 60.95, 2.79, 39.05, 3.54, 2.38)),
+    "CZE": ((None, None, None, None, None, 7.60, 2.28),
+            (None, None, None, None, None, 10.78, 2.85)),
+    "SVK": ((None, None, None, None, None, 9.74, 2.50),
+            (None, None, None, None, None, 14.15, 3.36)),
+    "SVN": ((9.43, 70.28, 74.00, 3.72, 26.00, 6.63, 2.45),
+            (11.89, 86.17, 88.50, 2.32, 11.50, 10.25, 1.37)),
+    "EST": ((7.61, 36.65, 71.18, 34.54, 28.82, 2.79, 2.19),
+            (9.03, 34.15, 66.76, 32.61, 33.24, 3.08, 3.00)),
+    "LVA": ((None, None, None, None, None, 4.51, 2.11),
+            (None, None, None, None, None, 1.32, 3.01)),
+    "LTU": ((20.23, 96.78, 99.04, 2.27, 4.30, 19.57, 0.87),
+            (9.95, 88.21, 92.27, 4.06, 10.90, 8.78, 1.08)),
+    "BGR": ((None, None, None, None, None, 3.49, 0.40),
+            (None, None, None, None, None, 3.33, 0.40)),
+    "HRV": ((6.32, 89.51, 89.51, 10.35, 10.49, 5.66, 0.66),
+            (11.00, 95.00, 95.00, 6.82, 5.00, 10.45, 0.55)),
+    "CYP": ((10.84, 88.96, 97.45, 8.49, 2.55, 9.64, 0.28),
+            (11.62, 96.33, 101.58, 5.25, 3.67, 11.20, 0.43)),
+    "SRB": ((3.47, None, 83.15, None, 16.85, None, 0.58),
+            (4.75, None, 85.72, None, 14.28, None, 0.68)),
+}
+
+
+def _suche(claim):
+    return asyncio.run(easie.search_easie({"claim": claim, "original_claim": claim}))["results"]
+
+
+def _karte(claim, land):
+    return next(r for r in _suche(claim) if r["country"] == land)
+
+
+# --------------------------------------------------------------------------
+# Die Werte
+# --------------------------------------------------------------------------
+
+def test_genau_die_laender_des_berichts():
+    """Rumänien und Kosovo standen mit Zahlen da, ohne im Bericht vorzukommen."""
+    assert set(LAENDER) == set(BERICHT)
+    assert set(DATEN["country_aliases"]) == set(BERICHT)
+
+
+@pytest.mark.parametrize("iso", sorted(BERICHT))
+def test_laenderwerte_wie_im_bericht(iso):
+    for stufe, soll in zip(STUFEN, BERICHT[iso]):
+        ist = LAENDER[iso][stufe]
+        for feld, wert in zip(FELDER, soll):
+            if iso == "NLD" and feld == "outside_mainstream_pct":
+                # Der Bericht sagt 100 %, weil Kinder an Regelschulen nicht
+                # erfasst sind. Der Wert steht nur im Hinweis, nicht als Zahl.
+                assert wert == 100.0 and ist[feld] is None and "100 %" in LAENDER[iso]["note"]
+                continue
+            assert ist[feld] == wert, (iso, stufe, feld)
+
+
+def test_abschrift_stimmt_mit_dem_bericht_in_sich():
+    """Der Bericht nennt dieselbe Quote zweimal: direkt (2B.2, 2B.4) und als
+    Verhältnis zweier Anteile an allen Kindern (2A.3 / 2A.1, 2A.5 / 2A.1).
+    Ein Ablesefehler in einer der Tabellen fiele hier auf."""
+    geprueft = 0
+    for iso, stufen in BERICHT.items():
+        for sen, inkl, _, _, aus, inkl_alle, aus_alle in stufen:
+            for quote, teil in ((inkl, inkl_alle), (aus, aus_alle)):
+                if None in (sen, quote, teil):
+                    continue
+                assert 100 * teil / sen == pytest.approx(quote, abs=0.6), (iso, quote, teil, sen)
+                geprueft += 1
+    assert geprueft > 70
+
+
+def test_durchschnitt_ist_die_zeile_des_berichts():
+    p, s = (DATEN["eu_average"][x] for x in STUFEN)
+    assert p["inclusive_enrolment_pct"] == {"wert": 70.18, "laender": 21}
+    assert p["identified_sen_rate_pct"] == {"wert": 5.34, "laender": 25}
+    assert p["outside_mainstream_all_pupils_pct"] == {"wert": 1.37, "laender": 35}
+    assert s["inclusive_enrolment_pct"] == {"wert": 61.93, "laender": 20}
+
+
+# --------------------------------------------------------------------------
+# Fehlende Werte und eigene Rechnungen
+# --------------------------------------------------------------------------
+
+def test_berechnet_nur_deutschland_und_italien():
+    mit = {iso for iso, cd in LAENDER.items() for st in STUFEN
+           if "inclusive_enrolment_berechnet_pct" in cd[st]}
+    assert mit == {"DEU", "ITA"}
+    for iso in mit:
+        for st in STUFEN:
+            v = LAENDER[iso][st]
+            a, b = v["inclusive_all_pupils_pct"], v["outside_mainstream_all_pupils_pct"]
+            assert v["inclusive_enrolment_pct"] is None
+            assert v["inclusive_enrolment_berechnet_pct"] == round(100 * a / (a + b), 1)
+
+
+@pytest.mark.parametrize("claim, land, wert", [
+    ("Die Inklusionsquote in Deutschland ist niedrig", "DE", "49,7%"),
+    ("Die Inklusionsquote in Italien ist hoch", "IT", "99,4%"),
+])
+def test_eigene_rechnung_ist_ueberall_als_solche_benannt(claim, land, wert):
+    karte = _karte(claim, land)
+    assert karte["value"] is None
+    for feld in ("indicator_name", "display_value"):
+        assert f"{wert} (berechnet, kein EASIE-Wert)" in karte[feld]
+        assert karte[feld].count(wert) == karte[feld].count(f"{wert} (berechnet")
+
+
+def test_vergleich_zweier_laender_kennzeichnet_die_rechnung():
+    at = _karte("In Österreich ist die Inklusionsquote höher als in Deutschland", "AT")
+    assert at["value"] == 53.40
+    assert "AT, Primarstufe 2022/2023: 53,4%" in at["display_value"]
+    assert "DE 49,7% (berechnet, kein EASIE-Wert)" in at["display_value"]
+
+
+@pytest.mark.parametrize("iso", sorted(BERICHT))
+def test_ausgabe_hat_keine_luecken_und_keine_none(iso):
+    name = re.sub(r" \(.*", "", LAENDER[iso]["country_name"])
+    res = _suche(f"Die Förderschulquote in {name} ist eine der höchsten in Europa")
+    assert res[0]["country_name"] == LAENDER[iso]["country_name"]
+    for r in res:
+        for feld in ("indicator_name", "display_value", "description", "source", "url", "year"):
+            assert r[feld] and not re.search(r"None|null|\?%|—%|— inkl|: ,", r[feld]), (iso, feld, r[feld])
+
+
+def test_schweden_ohne_quote_nennt_den_regelschulbesuch():
+    se = _karte("Die Inklusionsquote in Schweden liegt bei 99 %", "SE")
+    assert "nicht ausgewiesen" in se["display_value"] and "81,6%" in se["display_value"]
+    assert "99" not in se["display_value"]
+
+
+def test_niederlande_bekommen_keine_hundert_prozent():
+    nl = _karte("Die Inklusionsquote in den Niederlanden ist niedrig", "NL")
+    assert "100" not in nl["display_value"]
+    assert "nicht landesweit" in nl["description"]
+
+
+@pytest.mark.parametrize("land", ["Rumänien", "Kosovo"])
+def test_land_ohne_bericht_bekommt_nichts(land):
+    assert _suche(f"Die inklusive Bildung in {land} ist schlecht") == []
+
+
+def test_runden_kaufmaennisch_und_kleine_werte_nicht_auf_null():
+    assert easie._fmt_pct(67.95) == "68,0%"
+    assert easie._fmt_pct(0.03) == "0,03%"
+    assert easie._fmt_pct(None) is None
+
+
+# --------------------------------------------------------------------------
+# Rangliste
+# --------------------------------------------------------------------------
+
+def _rangliste(claim):
+    return next(r for r in _suche(claim) if r["indicator"].endswith("_ranking"))
+
+
+def test_foerderschulquote_rechnet_auf_alle_kinder():
+    """2A.5 hat für jedes Land einen Wert. Vorher sortierte die Liste nach einem
+    Feld, das der Bericht für Deutschland nicht ausweist, und hängte an jeden
+    Claim den festen Satz an, Deutschland habe eine der höchsten Raten."""
+    r = _rangliste("Deutschland hat eine der höchsten Förderschulquoten in Europa.")
+    assert r["indicator"] == "easie_separate_ranking"
+    assert r["display_value"].startswith("Deutschland 2,9%, Rang 2 von 30.")
+    r = _rangliste("Tschechien hat eine der höchsten Förderschulquoten in Europa.")
+    assert "Separationsraten" not in r["display_value"]
+    assert r["display_value"].startswith("Tschechien 2,3%, Rang 7 von 30.")
+
+
+def test_inklusionsquote_ohne_laender_die_keine_ausweisen():
+    r = _rangliste("Italien hat die höchste Inklusionsquote in Europa")
+    assert r["indicator"] == "easie_inclusive_ranking"
+    assert r["display_value"].startswith("Italien ohne Rang")
+    assert "Höchste: Litauen 96,8%, Norwegen 92,2%" in r["display_value"]
+    assert "Niedrigste: Estland 36,7%, Finnland 35,4%, Dänemark 10,8%" in r["display_value"]
+    assert r["description"].startswith("19 Länder mit Angaben")
+
+
+@pytest.mark.parametrize("claim", [
+    "Deutschland hat eine der höchsten Förderschulquoten in Europa.",
+    "Österreich, Deutschland und die Schweiz haben die niedrigste Inklusionsquote in Europa",
+])
+def test_nebenzeilen_passen_ins_prompt_budget(claim):
+    """Nur das erste Ergebnis hat 1.200 Zeichen, alle weiteren 400
+    (``synthesizer.PROMPT_MAX_STR``). Danach wird abgeschnitten."""
+    for r in _suche(claim)[1:]:
+        assert len(r["display_value"]) <= 400, (len(r["display_value"]), r["display_value"])
+
+
+# --------------------------------------------------------------------------
+# Texte
+# --------------------------------------------------------------------------
+
+def test_oesterreich_hinweis_ohne_falsche_bundeslaender():
+    for wort in ("Steiermark", "Tirol", "Kärnten", "OÖ", "Mittelfeld"):
+        assert wort not in LAENDER["AUT"]["note"]
+
+
+@pytest.mark.parametrize("wort", [
+    "konsequent", "vorbild", "problematisch", "Praktisch vollständig", "Stigma",
+    "unterdurchschnittlich", "Best-Effort", "Best-Practice", "TODO", "separate_settings_pct",
+])
+def test_keine_wertung_und_keine_platzhalter(wort):
+    assert wort.lower() not in ROH.lower()
+
+
+def test_quelle_und_jahr_passen_zusammen():
+    assert DATEN["reference_school_year"] == "2022/2023" and DATEN["report_published"] == 2025
+    assert "2022/2023" in DATEN["source_label"]
+    assert "NC" in DATEN["audit_flag"] and "berechnet" in DATEN["audit_flag"]
+    for r in _suche("Die Förderschulquote in Österreich ist eine der höchsten in Europa"):
+        assert r["year"] == "2022/2023" and r["source"] == DATEN["source_label"]
+        assert "2018" not in r["display_value"] + r["description"]
