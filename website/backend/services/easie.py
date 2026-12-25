@@ -253,23 +253,45 @@ def _stufe_text(stufe: dict) -> str:
     ausserhalb = _fmt_pct(stufe.get("outside_mainstream_pct"))
     if ausserhalb:
         teile.append(f"{ausserhalb} außerhalb der Regelschule")
-    return ", ".join(teile)
+    hinweis = " (im Bericht zusammen über 100 %)" if _ueber_hundert(stufe) else ""
+    return ", ".join(teile) + hinweis
+
+
+def _ueber_hundert(stufe: dict) -> bool:
+    """Ergeben die gezeigten Anteile zusammen mehr als 100 %?
+
+    Das kommt im Bericht vor, etwa bei Finnland und Litauen. Der
+    Länder-Hinweis erklärt es, steht aber in ``description`` und wird für den
+    Prompt auf 400 Zeichen gekürzt. Deshalb steht es auch bei den Zahlen.
+    """
+    inklusiv = stufe.get("inclusive_enrolment_pct")
+    teile = (
+        (stufe.get("mainstream_enrolment_pct"), stufe.get("outside_mainstream_pct"))
+        if inklusiv is None else
+        (inklusiv, stufe.get("separate_classes_pct"), stufe.get("outside_mainstream_pct"))
+    )
+    return sum(t for t in teile if t is not None) > 100.5
 
 
 def _alle_kinder_text(stufe: dict) -> str:
-    """Anteile an ALLEN Kindern der Stufe — andere Bezugsgröße, eigener Satz."""
+    """Anteile an ALLEN Kindern der Stufe — andere Bezugsgröße, eigener Satz.
+
+    „aller Kinder" steht bei jeder Zahl, nicht einmal vorweg: In Prod wurde aus
+    „Von allen Kindern der Stufe: … 2,9% lernen mit Förderbescheid außerhalb
+    der Regelschule" ein „2,9 % der Kinder mit Förderbescheid" (25.12.2026).
+    """
     teile: list[str] = []
     sen = _fmt_pct(stufe.get("identified_sen_rate_pct"))
     if sen:
-        teile.append(f"{sen} haben einen Förderbescheid")
+        teile.append(f"{sen} aller Kinder haben einen Förderbescheid")
     # Der amtliche Ersatz, wo der Bericht keine Inklusionsquote ausweist.
     inkl = _fmt_pct(stufe.get("inclusive_all_pupils_pct"))
     if inkl and stufe.get("inclusive_enrolment_pct") is None:
-        teile.append(f"{inkl} lernen mit Förderbescheid inklusiv")
+        teile.append(f"{inkl} aller Kinder lernen mit Förderbescheid inklusiv")
     aus = _fmt_pct(stufe.get("outside_mainstream_all_pupils_pct"))
     if aus:
-        teile.append(f"{aus} lernen mit Förderbescheid außerhalb der Regelschule")
-    return "Von allen Kindern der Stufe: " + ", ".join(teile) if teile else ""
+        teile.append(f"{aus} aller Kinder lernen mit Förderbescheid außerhalb der Regelschule")
+    return ", ".join(teile)
 
 
 def _select_display_countries(
@@ -310,11 +332,11 @@ def _build_country_result(
         if ref_quote:
             ref_iso2 = _ISO3_TO_ISO2.get(ref_iso3, ref_iso3[:2])
             ref_parts.append(f"{ref_iso2} {ref_quote}")
-    ref = " — inklusiv beschult im Vergleich: " + ", ".join(ref_parts) if ref_parts else ""
+    ref = " — inklusiv im Vergleich: " + ", ".join(ref_parts) if ref_parts else ""
 
     display_value = (
         f"{iso2}, Primarstufe {jahr}: {_stufe_text(primar)}. "
-        f"{_alle_kinder_text(primar)}{ref} (EASIE {jahr})"
+        f"{_alle_kinder_text(primar)}{ref} (EASIE)"
     )
 
     sek1 = rating.get("sekundarstufe_1") or {}
@@ -374,8 +396,8 @@ def _build_eu_average_result(data: dict) -> dict | None:
         "display_value": (
             f"Durchschnitt der EASIE-Länder, Primarstufe {jahr}: {incl} der Kinder mit "
             f"Förderbescheid inklusiv beschult ({n_incl} Länder und Landesteile mit Angaben). "
-            f"Von allen Kindern der Stufe lernen {aus} mit Förderbescheid außerhalb der "
-            f"Regelschule ({n_aus} mit Angaben) (EASIE {jahr})"
+            f"{aus} aller Kinder lernen mit Förderbescheid außerhalb der "
+            f"Regelschule ({n_aus} mit Angaben) (EASIE)"
         ),
         "description": " — ".join(p for p in (
             f"Sekundarstufe I {jahr}: {sek} inklusiv beschult ({n_sek} mit Angaben)" if sek else "",
@@ -397,11 +419,11 @@ def _build_ranking_result(data: dict, nach_sonderschule: bool,
     jedes Land ausweist. Sonst gilt die Inklusionsquote (2B.2). Die eigene
     Rechnung für Deutschland und Italien bekommt keinen Rang.
     """
-    feld, was = (
-        ("outside_mainstream_all_pupils_pct",
-         "Anteil aller Kinder, die mit Förderbescheid außerhalb der Regelschule lernen")
+    feld, bezug, was = (
+        ("outside_mainstream_all_pupils_pct", " aller Kinder",
+         "mit Förderbescheid außerhalb der Regelschule, Bezug: alle Kinder")
         if nach_sonderschule else
-        ("inclusive_enrolment_pct",
+        ("inclusive_enrolment_pct", "",
          "Anteil der Kinder mit Förderbescheid, die inklusiv beschult werden")
     )
     country_data = data.get("country_data") or {}
@@ -421,11 +443,14 @@ def _build_ranking_result(data: dict, nach_sonderschule: bool,
 
     plaetze = {iso3: (i, w) for i, (iso3, w) in enumerate(rang, 1)}
     genannte = [
-        f"{name(iso3)} {_fmt_pct(plaetze[iso3][1])}, Rang {plaetze[iso3][0]} von {len(rang)}"
+        f"{name(iso3)} {_fmt_pct(plaetze[iso3][1])}{bezug}, Rang {plaetze[iso3][0]} von {len(rang)}"
         if iso3 in plaetze else f"{name(iso3)} ohne Rang, weil EASIE die Quote nicht ausweist"
         for iso3 in genannt
     ]
     jahr = data.get("reference_school_year")
+    # Drei genannte Länder brauchen den Platz selbst: Ab dem zweiten Ergebnis
+    # schneidet der Prompt nach 400 Zeichen ab.
+    spitze = rang[:5 if len(genannt) < 3 else 3]
     return {
         "indicator_name": f"EASIE {jahr} — Rangliste Primarstufe: "
                           + ("außerhalb der Regelschule" if nach_sonderschule
@@ -440,7 +465,7 @@ def _build_ranking_result(data: dict, nach_sonderschule: bool,
         "display_value": (
             (f"{'; '.join(genannte)}. " if genannte else "")
             + f"Primarstufe {jahr}, {was}. "
-            f"Höchste: {liste(rang[:5])}. Niedrigste: {liste(rang[-3:])} (EASIE {jahr})"
+            f"Höchste: {liste(spitze)}. Niedrigste: {liste(rang[-3:])} (EASIE)"
         ),
         "description": " — ".join((
             f"{len(rang)} Länder mit Angaben, Rang 1 ist der höchste Wert. Für Belgien steht "
