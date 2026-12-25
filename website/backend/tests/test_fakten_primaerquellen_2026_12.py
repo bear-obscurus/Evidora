@@ -3,12 +3,13 @@
 Die Messung verglich Verdicts mit Belegen. Dabei fielen Belege auf, die selbst
 falsch waren; das Modell gab sie getreu weiter. Quellen je Fakt:
 
-  SPF          Statistik Austria 2023/24 (29.700, 4,8 %, laut ORF 14.6.2025);
-               Parlament 16879/AB XXVII. GP (27.539, Bundeslaender);
-               3668/AB XXVIII. GP (29.096, 60,9 %, 39,1 %)
+  SPF          Statistik Austria, Schulstatistik 2025/26, Tabelle 3 (16.12.2026):
+               33.179, 12.152 in Sonderschulklassen, 21.027 integriert
+  Sonderschule Statistik Austria, Schueler:innen-Zeitreihe 1923/24 bis 2025/26
+  EU-Vergleich EASIE Cross-Country Report 2022/23, Indikatoren 2A.2, 2A.5, 2B.1-4
   Taxonomie    Gericht der EU T-625/22, 10.9.2025; Rechtsmittel C-739/25 P
   Asylpakt     VO 2024/1351 Art. 62, Beschluesse 2025/2323 und 2025/2642,
-               Kommissionsbericht 2026 (242.100 Antraege), Eurostat
+               Eurostat
   COFOG        Eurostat gov_10a_exp, AT 2024
   Arbeitslose  Eurostat une_rt_a / une_rt_q
   RDE          Konformitaetsfaktoren 2,1 und 1,43 (DieselNet, VO 2018/1832)
@@ -60,28 +61,32 @@ def test_alte_angabe_ist_weg(datei, alt):
 
 def test_spf_zahlen_mit_bezugsgroesse():
     kern = SPF["data"]["kernsatz_fuer_synthesizer"]
-    for wert in ("29.700", "4,8 % aller Schüler:innen an Pflichtschulen",
-                 "27.539", "9.876", "29.096", "3,6 %", "60,9 %", "39,1 %"):
+    for wert in ("33.179", "5,3 % aller 629.252 Schüler:innen an allgemein bildenden",
+                 "12.152 (36,6 %)", "21.027 (63,4 %)"):
         assert wert in kern
-    assert "29.700" in SPF["headline"] and "4,8 %" in SPF["headline"]
+    assert "33.179" in SPF["headline"] and "5,3 %" in SPF["headline"]
 
 
 def test_spf_anteile_gehen_auf():
-    assert 9876 + 17663 == 27539
-    assert 17718 + 11378 == 29096
-    assert round(100 * 17663 / 27539, 1) == 64.1
-    assert round(100 * 17718 / 29096, 1) == 60.9
-    assert round(100 * 29096 / 807352, 1) == 3.6
+    assert 12152 + 21027 == 33179
+    assert round(100 * 12152 / 33179, 1) == 36.6
+    assert round(100 * 21027 / 33179, 1) == 63.4
+    assert round(100 * 33179 / 629252, 1) == 5.3
+
+
+LAENDER = {
+    "Steiermark": "84,4", "Kärnten": "79,5", "Oberösterreich": "75,9",
+    "Salzburg": "63,9", "Tirol": "58,4", "Vorarlberg": "55,9",
+    "Burgenland": "55,3", "Niederösterreich": "50,9", "Wien": "50,3"}
+
+
+def _laender(text):
+    paare = dict(re.findall(r"([A-ZÖ][a-zäöüß]+) (\d\d,\d) %", text))
+    return {k: v for k, v in paare.items() if k != "Österreich"}
 
 
 def test_spf_bundeslaender():
-    paare = re.findall(r"([A-ZÖ][a-zäöüß]+) (\d\d,\d) %",
-                       SPF["data"]["bundeslaender_inklusions_spread"])
-    assert dict(paare) == {
-        "Kärnten": "82,8", "Steiermark": "80,9", "Oberösterreich": "76,6",
-        "Salzburg": "60,8", "Tirol": "59,2", "Vorarlberg": "56,3",
-        "Wien": "54,0", "Burgenland": "52,7", "Niederösterreich": "52,5",
-        "Österreich": "64,1"}
+    assert _laender(SPF["data"]["bundeslaender_inklusions_spread"]) == LAENDER
 
 
 def test_taxonomie_urteil_kommt_beim_modell_an():
@@ -96,7 +101,7 @@ def test_asylpakt_ausnahme_kommt_beim_modell_an():
     e = _build_eu_pakt_results(PAKT, "eu-pakt erheblich gefordert")[0]
     text = e["display_value"] + e["description"] + e["indicator_name"]
     for soll in ("Art. 62", "2025/2323", "2025/2642", "11. November 2025",
-                 "242.100", "zweiter Stelle hinter Zypern", "21.000"):
+                 "6. November 2026", "zweiter Stelle hinter Zypern", "21.000"):
         assert soll in text
     for alt in ("Art. 58", "April 2026", "195.000", "höchste"):
         assert alt not in text
@@ -125,21 +130,58 @@ def test_rde_faktoren():
     assert round(80 * 2.1) == 168 and round(80 * 1.43) == 114
 
 
-# Live-Probe zu #336 (22.12.2026): Das Verdict stuetzte die Feststellung vom
-# 11.11.2025 auf Antraege bis Juni 2026 und rechnete 39,1 % (2022/23) auf die
-# 29.700 von 2023/24 um („ca. 11.600"). Jede Zahl steht jetzt bei ihrem Zeitraum.
+# Live-Proben zu #336 (22.12.2026) und #337 (25.12.2026): Das Verdict stuetzte die
+# Feststellung vom 11.11.2025 auf Antraege bis Juni 2026 und verband Anteile von
+# 2022/23 mit einem Bestand von 2023/24. Ein Hinweis im Belegtext half nicht
+# (4 von 6 Verdicts vermischten weiter). Darum steht je Beleg nur ein Zeitraum.
 
-def test_asylantraege_gehoeren_zur_einstufung_2026():
-    text = _build_eu_pakt_results(PAKT, "eu-pakt erheblich gefordert")[0]["display_value"]
-    pool_2026, pool_2027 = text.split("GETRENNT DAVON das Pooljahr 2027")
-    assert "11. November 2025" in pool_2026 and "242.100" not in pool_2026
-    assert "6. November 2026" in pool_2027 and "242.100" in pool_2027
-    recht = PAKT["data"]["at_ausnahme_rechtsgrundlage"]
-    assert recht.index("6. November 2026") < recht.index("242.100")
+def test_asylpakt_beleg_ohne_antragszahl():
+    e = _build_eu_pakt_results(PAKT, "eu-pakt erheblich gefordert")[0]
+    for text in (json.dumps(e, ensure_ascii=False), json.dumps(PAKT, ensure_ascii=False)):
+        assert "242.100" not in text and "Juni 2021" not in text
+        assert "Juli 2021" not in text
 
 
-def test_spf_anteil_steht_bei_seiner_grundzahl():
-    teil = SPF["headline"].split("2022/23")[1]
-    assert "29.096" in teil and "11.378 (39,1 %)" in teil and "17.718 (60,9 %)" in teil
-    assert "nicht auf die 29.700 von 2023/24 umgerechnet" in \
-        SPF["data"]["kernsatz_fuer_synthesizer"]
+def test_spf_beleg_hat_nur_eine_zaehlung():
+    text = json.dumps(SPF, ensure_ascii=False)
+    for andere in ("29.700", "29.096", "27.539", "39,1 %", "60,9 %", "60,8 %",
+                   "2022/23", "2018/19"):
+        assert andere not in text
+
+
+# Der zweite Fakt zum selben Thema (inklusion_pack.json) nannte 70 % Inklusion,
+# Steiermark 95 %, Kaernten 62 % und „~50.000 -> ~25.000 Sonderschüler".
+
+INKLUSION = [_fakt("inklusion_pack.json", i) for i in (
+    "inklusions_quoten_effekte_2026", "un_brk_konvention_2026",
+    "inklusion_schule_vs_sonderschule_2026")]
+
+
+@pytest.mark.parametrize("fakt", INKLUSION, ids=lambda f: f["id"])
+def test_inklusion_pack_nennt_dieselbe_quote(fakt):
+    # Nur was das Modell liest; „25.000" bleibt als Trigger fuer falsche Claims.
+    text = json.dumps([fakt["headline"], fakt["data"], fakt["context_notes"]],
+                      ensure_ascii=False)
+    assert "63,4 %" in text
+    for alt in ("70 %", "~30 % Sonderschulen", "95 %", "95-99 %", "25.000",
+                "50.000", "60-95 %", "kontinuierlich"):
+        assert alt not in text
+
+
+def test_inklusion_pack_bundeslaender_und_zeitreihe():
+    d = INKLUSION[2]["data"]
+    assert _laender(d["bundeslaender_variation"]) == LAENDER
+    reihe = ("1980/81 28.688, 1990/91 18.322, 2000/01 13.602, 2010/11 13.198, "
+             "2020/21 13.864, 2025/26 16.996")
+    assert reihe in d["at_zeitreihe_1980_2025"]
+    assert reihe in d["kernsatz_fuer_synthesizer"]
+
+
+def test_inklusion_pack_eu_vergleich_easie_2022_23():
+    text = INKLUSION[2]["data"]["eu_easi_vergleich"]
+    for wert in ("Norwegen 92,2 %", "Frankreich 68,0 %", "Finnland 35,4 %",
+                 "Italien rund 99 %", "Deutschland rund 50 %", "81,6 %"):
+        assert wert in text
+    # aus 2A.2 (Regelschule) und 2A.5 (ausserhalb), Primarstufe
+    assert round(100 * 5.15 / (5.15 + 0.03)) == 99
+    assert round(100 * 2.86 / (2.86 + 2.90)) == 50
