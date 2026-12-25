@@ -1,20 +1,26 @@
 {
   "schema_version": 1,
-  "fetched_at_iso": "2026-05-23",
-  "reference_school_year": "2018/2019",
-  "report_published": 2022,
-  "source_label": "EASIE — European Agency Statistics on Inclusive Education, Cross-Country Report 2018/2019 (European Agency for Special Needs and Inclusive Education, 2022). Reference data XLSX tables.",
-  "source_url": "https://www.european-agency.org/activities/data",
-  "secondary_url": "https://www.european-agency.org/data/cross-country-reports",
+  "fetched_at_iso": "2026-12-25",
+  "reference_school_year": "2022/2023",
+  "report_published": 2025,
+  "source_label": "EASIE Cross-Country Report 2022/2023 (European Agency for Special Needs and Inclusive Education, 2025)",
+  "source_url": "https://www.european-agency.org/activities/data/cross-country-reports",
+  "secondary_url": "https://www.european-agency.org/activities/data",
   "license": "CC BY-NC-ND 4.0 (European Agency for Special Needs and Inclusive Education). Quote with full source attribution, no derivatives, non-commercial reuse.",
-  "license_note_nc": "Lizenz-Status nicht zu 100 % verifiziert (WebFetch im Sandbox geblockt). Aktuelle Standard-Lizenz-Praxis der European Agency ist CC BY-NC-ND 4.0. Bei kommerzieller Nutzung im Zweifel direkt bei European Agency anfragen.",
-  "audit_flag": "STATIC SNAPSHOT, von Hand kuratiert aus dem EASIE-2018/2019-Cross-Country-Report. Werte sind die offiziell publizierten Länder-Indikatoren (gerundet auf 1 Nachkommastelle). Refresh-Workflow: neue EASIE-XLSX herunterladen, openpyxl-Parser laufen lassen (TODO), JSON regenerieren — mtime ändert sich, Hot-Reload greift automatisch.",
-  "methodology_note": "EASIE erhebt seit 2014 alle 2 Jahre standardisierte Daten zu Inklusiver Bildung in 35 EU/EFTA-Ländern. Drei Kern-Indikatoren auf ISCED-1+2-Ebene (Primar- + Sekundar-1, ca. 6-15 Jahre): (1) Identified SEN rate = % aller Pflicht-schul-Pflichtigen mit formaler SEN/SPF-Feststellung; (2) Inclusive enrolment rate = % der SEN-Schüler:innen, die >=80% der Schulzeit in einer Regelklasse unterrichtet werden; (3) Separate-settings enrolment rate = % der SEN-Schüler:innen in separaten Sonderschulen oder Sonderklassen. Vorsicht beim Vergleich: nationale SEN-Definitionen variieren stark (z.B. AT identifiziert breiter als IT/Schweden), daher Indikatoren (1) und (2)/(3) im Verbund lesen.",
+  "license_note_nc": "Lizenz steht im Bericht selbst (Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International), geprüft am 25.12.2026. Bei kommerzieller Nutzung direkt bei der European Agency anfragen.",
+  "audit_flag": "STATIC SNAPSHOT, am 25.12.2026 Wert für Wert aus den Tabellen 12, 14, 16 und 23 bis 26 des EASIE Cross-Country Report 2022/2023 übernommen, mit zwei Nachkommastellen wie im Bericht. null heißt: Der Bericht weist den Wert als NC (nicht berechenbar) aus. Einzige Ausnahme ist outside_mainstream_pct der Niederlande, siehe deren note. Felder mit „berechnet“ im Namen sind eigene Rechnungen. Rumänien und Kosovo sind entfernt, weil sie in den Berichten 2018/2019 und 2022/2023 nicht vorkommen. Das Vereinigte Königreich fehlt, weil EASIE nur seine Landesteile ausweist. Refresh: nächsten Cross-Country Report (.docx) laden und dieselben Tabellen übernehmen; ab 2023/2024 haben die Berichte ein neues Format.",
+  "methodology_note": "Inklusiv beschult heißt bei EASIE: Das Kind verbringt mindestens 80 % der Schulwoche in einer Regelklasse. Viele Länder messen das nicht und zählen stattdessen den Besuch einer Regelklasse. Wer einen Förderbescheid bekommt, ist je Land verschieden geregelt.",
+  "country_notes_source": "Länder-Hinweise (note): Hintergrundangaben der Länder auf https://www.european-agency.org/activities/data/data-tables-background-information, bei den meisten Ländern zuletzt für 2016/2017 aktualisiert, dazu Fußnote 23 des Berichts (Frankreich).",
   "indicators": {
-    "isced_levels_covered": "ISCED 1+2 (Primar + Untere Sekundarstufe, ca. 6-15 Jahre)",
-    "identified_sen_definition": "Formal als SEN (Special Educational Needs) / SPF (Sonderpädagogischer Förderbedarf) festgestellt — Schwellen-Definition variiert zwischen Ländern.",
-    "inclusive_threshold": "≥80 % der Schulwoche in einer Regelklasse mit nicht-SEN-Peers",
-    "separate_threshold": "<50 % der Schulwoche in einer Regelklasse (typischerweise eigene Sonderschule oder Sonderklasse)"
+    "levels": "primarstufe = ISCED 1 (in Österreich die Volksschule), sekundarstufe_1 = ISCED 2 (Mittelschule, AHS-Unterstufe). Der Bericht 2022/2023 fasst beide Stufen nicht zusammen.",
+    "identified_sen_rate_pct": "2A.1: Kinder mit Förderbescheid (official decision of SEN), Anteil an allen Kindern der Schulstufe",
+    "inclusive_enrolment_pct": "2B.2: inklusiv beschult, Anteil an den Kindern mit Förderbescheid",
+    "mainstream_enrolment_pct": "2B.1: an Regelschulen, eigene Klassen eingeschlossen, Anteil an den Kindern mit Förderbescheid",
+    "separate_classes_pct": "2B.3: in eigenen Klassen an Regelschulen, Anteil an den Kindern mit Förderbescheid",
+    "outside_mainstream_pct": "2B.4: außerhalb der Regelschule (Sonder- oder Förderschule, andere Einrichtung, Hausunterricht), Anteil an den Kindern mit Förderbescheid",
+    "inclusive_all_pupils_pct": "2A.3: Kinder mit Förderbescheid, die inklusiv beschult werden, Anteil an allen Kindern der Schulstufe",
+    "outside_mainstream_all_pupils_pct": "2A.5: Kinder mit Förderbescheid außerhalb der Regelschule, Anteil an allen Kindern der Schulstufe",
+    "inclusive_enrolment_berechnet_pct": "Eigene Rechnung, kein EASIE-Wert, nur für Deutschland und Italien: 2A.3 / (2A.3 + 2A.5)"
   },
   "country_aliases": {
     "AUT": ["österreich", "austria", "österreichisch", "austrian"],
@@ -43,255 +49,203 @@
     "EST": ["estland", "estonia", "estonian", "estnisch"],
     "LVA": ["lettland", "latvia", "latvian", "lettisch"],
     "LTU": ["litauen", "lithuania", "lithuanian", "litauisch"],
-    "ROU": ["rumänien", "romania", "romanian", "rumänisch"],
     "BGR": ["bulgarien", "bulgaria", "bulgarian", "bulgarisch"],
     "HRV": ["kroatien", "croatia", "croatian", "kroatisch"],
     "CYP": ["zypern", "cyprus", "cypriot", "zypriotisch"],
-    "SRB": ["serbien", "serbia", "serbian", "serbisch"],
-    "RKS": ["kosovo", "kosovarisch", "kosovan"]
+    "SRB": ["serbien", "serbia", "serbian", "serbisch"]
   },
   "country_data": {
     "AUT": {
       "country_name": "Österreich",
-      "identified_sen_rate_pct": 4.6,
-      "inclusive_enrolment_pct": 60.8,
-      "separate_settings_pct": 39.2,
-      "note": "Identifikations-Rate breit gefasst (Lernschwierigkeiten + Verhalten + körperliche/geistige Beeinträchtigung). Inklusionsquote im EU-Mittelfeld, hohes Bundesländer-Gefälle (Steiermark/Tirol mit höchsten Inklusions-Anteilen, Kärnten/OÖ niedriger). Datenstand 2018/19, EASIE-CC-Report."
+      "primarstufe": {"identified_sen_rate_pct": 3.47, "inclusive_enrolment_pct": 53.40, "mainstream_enrolment_pct": 53.40, "separate_classes_pct": null, "outside_mainstream_pct": 46.60, "inclusive_all_pupils_pct": 1.85, "outside_mainstream_all_pupils_pct": 1.62},
+      "sekundarstufe_1": {"identified_sen_rate_pct": 4.26, "inclusive_enrolment_pct": 66.26, "mainstream_enrolment_pct": 66.26, "separate_classes_pct": null, "outside_mainstream_pct": 33.74, "inclusive_all_pupils_pct": 2.82, "outside_mainstream_all_pupils_pct": 1.44},
+      "note": "Österreich misst die 80-%-Schwelle nicht. Das Ministerium geht davon aus, dass Kinder mit Förderbescheid in Regelklassen durchgehend dort lernen. Bundesländer weist EASIE nicht aus."
     },
     "DEU": {
       "country_name": "Deutschland",
-      "identified_sen_rate_pct": 7.1,
-      "inclusive_enrolment_pct": 44.3,
-      "separate_settings_pct": 55.7,
-      "note": "Höhere Identifikations-Rate als AT (breitere Förderschwerpunkt-Definition). Inklusionsquote unterdurchschnittlich — Föderal-Variation: Bremen/Schleswig-Holstein hoch, Sachsen-Anhalt/Hessen niedrig. KMK-Daten 2018/19."
+      "primarstufe": {"identified_sen_rate_pct": null, "inclusive_enrolment_pct": null, "mainstream_enrolment_pct": null, "separate_classes_pct": null, "outside_mainstream_pct": null, "inclusive_all_pupils_pct": 2.86, "outside_mainstream_all_pupils_pct": 2.90, "inclusive_enrolment_berechnet_pct": 49.7},
+      "sekundarstufe_1": {"identified_sen_rate_pct": null, "inclusive_enrolment_pct": null, "mainstream_enrolment_pct": null, "separate_classes_pct": null, "outside_mainstream_pct": null, "inclusive_all_pupils_pct": 3.55, "outside_mainstream_all_pupils_pct": 3.06, "inclusive_enrolment_berechnet_pct": 53.7},
+      "note": "EASIE weist die Inklusionsquote als nicht berechenbar aus, weil dafür Angaben fehlen. Der berechnete Wert teilt die Kinder in inklusivem Unterricht durch die Summe aus diesen und den Kindern außerhalb der Regelschule. Der Besuch einer Regelklasse gilt als inklusiv; die Stundenanteile werden nicht gemessen."
     },
     "CHE": {
       "country_name": "Schweiz",
-      "identified_sen_rate_pct": 3.5,
-      "inclusive_enrolment_pct": 51.5,
-      "separate_settings_pct": 48.5,
-      "note": "Kantonale Variation extrem hoch (TI/GE bei >85% inklusiv, AG/SO niedriger). Identifikations-Rate niedriger als AT/DE wegen engerer Definition."
+      "primarstufe": {"identified_sen_rate_pct": 3.80, "inclusive_enrolment_pct": 46.76, "mainstream_enrolment_pct": 54.80, "separate_classes_pct": 8.03, "outside_mainstream_pct": 49.39, "inclusive_all_pupils_pct": 1.78, "outside_mainstream_all_pupils_pct": 1.88},
+      "sekundarstufe_1": {"identified_sen_rate_pct": 4.08, "inclusive_enrolment_pct": 29.83, "mainstream_enrolment_pct": 37.55, "separate_classes_pct": 7.72, "outside_mainstream_pct": 59.17, "inclusive_all_pupils_pct": 1.22, "outside_mainstream_all_pupils_pct": 2.41},
+      "note": "Die Schweiz zählt Kinder dort, wo sie den größeren Teil der Schulzeit verbringen, also schon ab 50 % statt ab 80 %. In der Primarstufe ergeben die Anteile zusammen mehr als 100 %."
     },
     "ITA": {
       "country_name": "Italien",
-      "identified_sen_rate_pct": 3.5,
-      "inclusive_enrolment_pct": 99.7,
-      "separate_settings_pct": 0.3,
-      "note": "Vollintegrations-Modell seit Gesetz 517/1977 und 104/1992. Sonderschulen praktisch abgeschafft, alle Schüler:innen in Regelklassen mit Sonderlehrkraft-Begleitung."
+      "primarstufe": {"identified_sen_rate_pct": null, "inclusive_enrolment_pct": null, "mainstream_enrolment_pct": null, "separate_classes_pct": null, "outside_mainstream_pct": null, "inclusive_all_pupils_pct": 5.15, "outside_mainstream_all_pupils_pct": 0.03, "inclusive_enrolment_berechnet_pct": 99.4},
+      "sekundarstufe_1": {"identified_sen_rate_pct": null, "inclusive_enrolment_pct": null, "mainstream_enrolment_pct": null, "separate_classes_pct": null, "outside_mainstream_pct": null, "inclusive_all_pupils_pct": 5.04, "outside_mainstream_all_pupils_pct": 0.01, "inclusive_enrolment_berechnet_pct": 99.8},
+      "note": "EASIE weist die Inklusionsquote als nicht berechenbar aus, weil dafür Angaben fehlen. Der berechnete Wert teilt die Kinder in inklusivem Unterricht durch die Summe aus diesen und den Kindern außerhalb der Regelschule."
     },
     "PRT": {
       "country_name": "Portugal",
-      "identified_sen_rate_pct": 5.6,
-      "inclusive_enrolment_pct": 99.2,
-      "separate_settings_pct": 0.8,
-      "note": "Reform 2018 (Dekret 54/2018) eliminierte Sonderschul-System weitgehend, Schwerpunkt auf 'mehrstufige Unterstützung' in Regelschulen."
+      "primarstufe": {"identified_sen_rate_pct": 8.04, "inclusive_enrolment_pct": 88.95, "mainstream_enrolment_pct": 99.52, "separate_classes_pct": 10.57, "outside_mainstream_pct": 0.48, "inclusive_all_pupils_pct": 7.15, "outside_mainstream_all_pupils_pct": 0.04},
+      "sekundarstufe_1": {"identified_sen_rate_pct": 9.31, "inclusive_enrolment_pct": 83.62, "mainstream_enrolment_pct": 97.48, "separate_classes_pct": 13.86, "outside_mainstream_pct": 2.52, "inclusive_all_pupils_pct": 7.79, "outside_mainstream_all_pupils_pct": 0.23},
+      "note": "Portugal fragt bei den Schulen ab, wie viele Kinder weniger als 80 % der Zeit in der Regelklasse verbringen."
     },
     "ESP": {
       "country_name": "Spanien",
-      "identified_sen_rate_pct": 2.9,
-      "inclusive_enrolment_pct": 82.1,
-      "separate_settings_pct": 17.9,
-      "note": "Hohe Inklusionsquote, regionale Variation (Cataluña/Andalucía > 90%, andere Comunidades niedriger)."
+      "primarstufe": {"identified_sen_rate_pct": 4.21, "inclusive_enrolment_pct": 85.34, "mainstream_enrolment_pct": 85.34, "separate_classes_pct": null, "outside_mainstream_pct": 14.66, "inclusive_all_pupils_pct": 3.59, "outside_mainstream_all_pupils_pct": 0.62},
+      "sekundarstufe_1": {"identified_sen_rate_pct": 3.68, "inclusive_enrolment_pct": 83.61, "mainstream_enrolment_pct": 83.61, "separate_classes_pct": null, "outside_mainstream_pct": 16.39, "inclusive_all_pupils_pct": 3.07, "outside_mainstream_all_pupils_pct": 0.60},
+      "note": "Der Besuch einer Regelklasse gilt als inklusiv; die Stundenanteile werden nicht gemessen."
     },
     "FRA": {
       "country_name": "Frankreich",
-      "identified_sen_rate_pct": 3.2,
-      "inclusive_enrolment_pct": 70.5,
-      "separate_settings_pct": 29.5,
-      "note": "ULIS-Inklusionsklassen (Unités Localisées pour l'Inclusion Scolaire) seit 2010, Loi 2005 schuf rechtlichen Rahmen."
+      "primarstufe": {"identified_sen_rate_pct": 4.38, "inclusive_enrolment_pct": 67.95, "mainstream_enrolment_pct": 97.75, "separate_classes_pct": 29.80, "outside_mainstream_pct": 20.64, "inclusive_all_pupils_pct": 2.98, "outside_mainstream_all_pupils_pct": 0.90},
+      "sekundarstufe_1": {"identified_sen_rate_pct": 5.61, "inclusive_enrolment_pct": 51.49, "mainstream_enrolment_pct": 85.46, "separate_classes_pct": 33.98, "outside_mainstream_pct": 2.43, "inclusive_all_pupils_pct": 2.89, "outside_mainstream_all_pupils_pct": 0.14},
+      "note": "In der Primarstufe ergeben die Anteile zusammen mehr als 100 %, weil Frankreich die Gesamtzahl nach Alter, die Schulplätze aber nach Schulstufe zählt."
     },
     "SWE": {
       "country_name": "Schweden",
-      "identified_sen_rate_pct": 1.7,
-      "inclusive_enrolment_pct": 99.0,
-      "separate_settings_pct": 1.0,
-      "note": "Niedrige Identifikations-Rate (enge SEN-Definition, eher 'Anpassungen/Untermangelnde Unterstützung'-Sprache). Praktisch vollständig inklusiv."
+      "primarstufe": {"identified_sen_rate_pct": 6.96, "inclusive_enrolment_pct": null, "mainstream_enrolment_pct": 81.56, "separate_classes_pct": null, "outside_mainstream_pct": 18.42, "inclusive_all_pupils_pct": null, "outside_mainstream_all_pupils_pct": 1.28},
+      "sekundarstufe_1": {"identified_sen_rate_pct": 9.47, "inclusive_enrolment_pct": null, "mainstream_enrolment_pct": 79.23, "separate_classes_pct": null, "outside_mainstream_pct": 20.72, "inclusive_all_pupils_pct": null, "outside_mainstream_all_pupils_pct": 1.96},
+      "note": "Schweden meldet keinen Wert zur 80-%-Schwelle, nur den Besuch der Regelschule. Dafür reicht mindestens die Hälfte der Unterrichtszeit."
     },
     "NOR": {
       "country_name": "Norwegen",
-      "identified_sen_rate_pct": 7.8,
-      "inclusive_enrolment_pct": 94.5,
-      "separate_settings_pct": 5.5,
-      "note": "Hohe Identifikations-Rate kombiniert mit hoher Inklusionsquote — breit definierte SEN, aber dezidiert inklusive Beschulung."
+      "primarstufe": {"identified_sen_rate_pct": 6.84, "inclusive_enrolment_pct": 92.16, "mainstream_enrolment_pct": 97.42, "separate_classes_pct": 5.26, "outside_mainstream_pct": 2.58, "inclusive_all_pupils_pct": 6.30, "outside_mainstream_all_pupils_pct": 0.18},
+      "sekundarstufe_1": {"identified_sen_rate_pct": 9.98, "inclusive_enrolment_pct": 88.85, "mainstream_enrolment_pct": 96.03, "separate_classes_pct": 7.18, "outside_mainstream_pct": 3.97, "inclusive_all_pupils_pct": 8.87, "outside_mainstream_all_pupils_pct": 0.40},
+      "note": "Norwegen misst die 80-%-Schwelle nicht, sondern zählt alle Kinder, die keiner eigenen Fördereinheit angehören. Der Wert kann laut Norwegen etwas zu hoch sein."
     },
     "DNK": {
       "country_name": "Dänemark",
-      "identified_sen_rate_pct": 4.5,
-      "inclusive_enrolment_pct": 88.3,
-      "separate_settings_pct": 11.7,
-      "note": "Reform 2012 erhöhte Inklusionsquote deutlich, Ziel 96% nicht erreicht (Korrektur 2016)."
+      "primarstufe": {"identified_sen_rate_pct": 6.66, "inclusive_enrolment_pct": 10.84, "mainstream_enrolment_pct": 59.09, "separate_classes_pct": 48.25, "outside_mainstream_pct": 30.71, "inclusive_all_pupils_pct": 0.72, "outside_mainstream_all_pupils_pct": 2.05},
+      "sekundarstufe_1": {"identified_sen_rate_pct": 9.53, "inclusive_enrolment_pct": 8.63, "mainstream_enrolment_pct": 63.67, "separate_classes_pct": 55.04, "outside_mainstream_pct": 28.33, "inclusive_all_pupils_pct": 0.82, "outside_mainstream_all_pupils_pct": 2.70},
+      "note": "Einen Förderbescheid haben in dänischen Regelklassen nur Kinder mit mindestens neun Stunden Förderung pro Woche. Kinder mit weniger Förderung zählen nicht mit."
     },
     "FIN": {
       "country_name": "Finnland",
-      "identified_sen_rate_pct": 8.6,
-      "inclusive_enrolment_pct": 84.7,
-      "separate_settings_pct": 15.3,
-      "note": "3-stufiges Support-System (general/intensified/special support). Hohe Identifikations-Rate Teil des Systems, nicht Stigma."
+      "primarstufe": {"identified_sen_rate_pct": 9.35, "inclusive_enrolment_pct": 35.42, "mainstream_enrolment_pct": 99.64, "separate_classes_pct": 64.22, "outside_mainstream_pct": 5.00, "inclusive_all_pupils_pct": 3.31, "outside_mainstream_all_pupils_pct": 0.47},
+      "sekundarstufe_1": {"identified_sen_rate_pct": 10.78, "inclusive_enrolment_pct": 35.71, "mainstream_enrolment_pct": 99.73, "separate_classes_pct": 64.02, "outside_mainstream_pct": 6.90, "inclusive_all_pupils_pct": 3.85, "outside_mainstream_all_pupils_pct": 0.74},
+      "note": "Finnland zählt als inklusiv, wer mehr als die Hälfte des Unterrichts in einer Regelklasse hat, nicht erst ab 80 %."
     },
     "NLD": {
       "country_name": "Niederlande",
-      "identified_sen_rate_pct": 4.2,
-      "inclusive_enrolment_pct": 62.5,
-      "separate_settings_pct": 37.5,
-      "note": "Reform 'Passend onderwijs' (2014) verpflichtet Schulen, passende Förderung zu organisieren; Sonderschul-Sektor jedoch weiter aktiv."
+      "primarstufe": {"identified_sen_rate_pct": 2.66, "inclusive_enrolment_pct": null, "mainstream_enrolment_pct": null, "separate_classes_pct": null, "outside_mainstream_pct": null, "inclusive_all_pupils_pct": null, "outside_mainstream_all_pupils_pct": 2.66},
+      "sekundarstufe_1": {"identified_sen_rate_pct": 5.05, "inclusive_enrolment_pct": null, "mainstream_enrolment_pct": null, "separate_classes_pct": null, "outside_mainstream_pct": null, "inclusive_all_pupils_pct": null, "outside_mainstream_all_pupils_pct": 5.05},
+      "note": "Die Niederlande erfassen Kinder mit Förderbedarf an Regelschulen nicht landesweit. EASIE weist deshalb rechnerisch 100 % außerhalb der Regelschule aus; dieser Wert ist kein Inklusionsbefund und wird hier nicht geführt. Der Anteil mit Förderbescheid umfasst nur Kinder außerhalb der Regelschule."
     },
     "BEL": {
-      "country_name": "Belgien (Flämisch + Französisch + Deutschsprachig)",
-      "identified_sen_rate_pct": 6.0,
-      "inclusive_enrolment_pct": 48.7,
-      "separate_settings_pct": 51.3,
-      "note": "Großer Sonderschul-Sektor traditionell (BuO/Onderwijs), Reform M-Decreet 2015 stärkte Inklusion in Flandern. Sub-regionale Werte unterschiedlich."
+      "country_name": "Belgien (Flämische Gemeinschaft)",
+      "primarstufe": {"identified_sen_rate_pct": 12.07, "inclusive_enrolment_pct": 51.69, "mainstream_enrolment_pct": 51.69, "separate_classes_pct": null, "outside_mainstream_pct": 48.31, "inclusive_all_pupils_pct": 6.24, "outside_mainstream_all_pupils_pct": 5.83},
+      "sekundarstufe_1": {"identified_sen_rate_pct": 16.99, "inclusive_enrolment_pct": 28.88, "mainstream_enrolment_pct": 28.88, "separate_classes_pct": null, "outside_mainstream_pct": 71.12, "inclusive_all_pupils_pct": 4.91, "outside_mainstream_all_pupils_pct": 12.09},
+      "note": "Werte der Flämischen Gemeinschaft. Die Deutschsprachige Gemeinschaft meldet für die Primarstufe 64,4 % inklusiv und 35,6 % außerhalb der Regelschule; für die Französische Gemeinschaft enthält der Bericht keine Werte."
     },
     "IRL": {
       "country_name": "Irland",
-      "identified_sen_rate_pct": 7.6,
-      "inclusive_enrolment_pct": 92.1,
-      "separate_settings_pct": 7.9,
-      "note": "EPSEN-Act 2004 und NCSE-System sicherten hohe Inklusionsquote. Resource-Teacher-Modell."
+      "primarstufe": {"identified_sen_rate_pct": null, "inclusive_enrolment_pct": null, "mainstream_enrolment_pct": null, "separate_classes_pct": null, "outside_mainstream_pct": null, "inclusive_all_pupils_pct": null, "outside_mainstream_all_pupils_pct": 0.92},
+      "sekundarstufe_1": {"identified_sen_rate_pct": null, "inclusive_enrolment_pct": null, "mainstream_enrolment_pct": null, "separate_classes_pct": null, "outside_mainstream_pct": null, "inclusive_all_pupils_pct": null, "outside_mainstream_all_pupils_pct": 1.56},
+      "note": "Irland meldet an Regelschulen nur Kinder in eigenen Klassen. Kinder mit Förderbedarf in Regelklassen fehlen, daher ist keine Inklusionsquote berechenbar."
     },
     "ISL": {
       "country_name": "Island",
-      "identified_sen_rate_pct": 16.4,
-      "inclusive_enrolment_pct": 98.5,
-      "separate_settings_pct": 1.5,
-      "note": "Höchste Identifikations-Rate Europa (sehr breite Definition); fast vollständig inklusive Beschulung."
+      "primarstufe": {"identified_sen_rate_pct": 14.59, "inclusive_enrolment_pct": 90.86, "mainstream_enrolment_pct": 96.95, "separate_classes_pct": 6.09, "outside_mainstream_pct": 3.05, "inclusive_all_pupils_pct": 13.26, "outside_mainstream_all_pupils_pct": 0.45},
+      "sekundarstufe_1": {"identified_sen_rate_pct": 16.57, "inclusive_enrolment_pct": 85.56, "mainstream_enrolment_pct": 97.27, "separate_classes_pct": 11.70, "outside_mainstream_pct": 2.73, "inclusive_all_pupils_pct": 14.17, "outside_mainstream_all_pupils_pct": 0.45},
+      "note": "Der Besuch einer Regelklasse gilt als inklusiv; die Stundenanteile werden nicht gemessen. Einige Pflichtschulen führen eigene Klassen für Kinder mit höherem Bedarf."
     },
     "LUX": {
       "country_name": "Luxemburg",
-      "identified_sen_rate_pct": 1.4,
-      "inclusive_enrolment_pct": 98.6,
-      "separate_settings_pct": 1.4,
-      "note": "Sehr niedrige Identifikations-Rate. Multilinguales Schulsystem als Sonderfall."
+      "primarstufe": {"identified_sen_rate_pct": 2.13, "inclusive_enrolment_pct": 49.33, "mainstream_enrolment_pct": 49.33, "separate_classes_pct": null, "outside_mainstream_pct": 58.22, "inclusive_all_pupils_pct": 1.05, "outside_mainstream_all_pupils_pct": 1.24},
+      "sekundarstufe_1": {"identified_sen_rate_pct": 1.43, "inclusive_enrolment_pct": 71.35, "mainstream_enrolment_pct": 71.35, "separate_classes_pct": null, "outside_mainstream_pct": 44.99, "inclusive_all_pupils_pct": 1.02, "outside_mainstream_all_pupils_pct": 0.64},
+      "note": "Luxemburg kennt keine 80-%-Schwelle, sondern nur vollständige Inklusion oder vollständig getrennten Unterricht. Die Anteile ergeben zusammen mehr als 100 %."
     },
     "MLT": {
       "country_name": "Malta",
-      "identified_sen_rate_pct": 6.4,
-      "inclusive_enrolment_pct": 99.0,
-      "separate_settings_pct": 1.0,
-      "note": "Eines der konsequentesten Inklusionssysteme. Learning Support Educators (LSE) in jeder Regelklasse."
+      "primarstufe": {"identified_sen_rate_pct": 10.39, "inclusive_enrolment_pct": null, "mainstream_enrolment_pct": 96.37, "separate_classes_pct": null, "outside_mainstream_pct": 3.63, "inclusive_all_pupils_pct": null, "outside_mainstream_all_pupils_pct": 0.38},
+      "sekundarstufe_1": {"identified_sen_rate_pct": 12.74, "inclusive_enrolment_pct": null, "mainstream_enrolment_pct": 96.80, "separate_classes_pct": null, "outside_mainstream_pct": 3.20, "inclusive_all_pupils_pct": null, "outside_mainstream_all_pupils_pct": 0.41},
+      "note": "Malta meldet nur den Besuch der Regelschule, keinen Wert zur 80-%-Schwelle."
     },
     "GRC": {
       "country_name": "Griechenland",
-      "identified_sen_rate_pct": 1.4,
-      "inclusive_enrolment_pct": 88.0,
-      "separate_settings_pct": 12.0,
-      "note": "Niedrige Identifikations-Rate, Parallel-Klassen (Tmimata Entaxis) als Inklusionsmodell."
+      "primarstufe": {"identified_sen_rate_pct": 6.73, "inclusive_enrolment_pct": 88.35, "mainstream_enrolment_pct": 88.52, "separate_classes_pct": 0.17, "outside_mainstream_pct": 11.48, "inclusive_all_pupils_pct": 5.95, "outside_mainstream_all_pupils_pct": 0.77},
+      "sekundarstufe_1": {"identified_sen_rate_pct": 9.19, "inclusive_enrolment_pct": 86.73, "mainstream_enrolment_pct": 87.72, "separate_classes_pct": 0.99, "outside_mainstream_pct": 12.28, "inclusive_all_pupils_pct": 7.97, "outside_mainstream_all_pupils_pct": 1.13},
+      "note": "Griechenland wertet die Zeit in Regelklassen aus der Schuldatenbank aus."
     },
     "HUN": {
       "country_name": "Ungarn",
-      "identified_sen_rate_pct": 4.5,
-      "inclusive_enrolment_pct": 69.3,
-      "separate_settings_pct": 30.7,
-      "note": "Gemischtes System mit substanziellem Sonderschul-Sektor (Gyógypedagógiai Iskola)."
+      "primarstufe": {"identified_sen_rate_pct": 7.23, "inclusive_enrolment_pct": 65.83, "mainstream_enrolment_pct": 65.83, "separate_classes_pct": null, "outside_mainstream_pct": 34.17, "inclusive_all_pupils_pct": 4.76, "outside_mainstream_all_pupils_pct": 2.47},
+      "sekundarstufe_1": {"identified_sen_rate_pct": 9.56, "inclusive_enrolment_pct": 72.34, "mainstream_enrolment_pct": 72.34, "separate_classes_pct": null, "outside_mainstream_pct": 27.66, "inclusive_all_pupils_pct": 6.92, "outside_mainstream_all_pupils_pct": 2.64},
+      "note": "Als inklusiv gilt der gemeinsame Unterricht in einer Regelklasse; gesonderte Förderstunden sind davon ausgenommen."
     },
     "POL": {
       "country_name": "Polen",
-      "identified_sen_rate_pct": 4.4,
-      "inclusive_enrolment_pct": 64.6,
-      "separate_settings_pct": 35.4,
-      "note": "Reform 2017/2018 stärkte Integration; Sonderschul-Sektor (Specjalne Ośrodki Szkolno-Wychowawcze) weiterhin substanziell."
+      "primarstufe": {"identified_sen_rate_pct": 4.57, "inclusive_enrolment_pct": 69.45, "mainstream_enrolment_pct": 72.21, "separate_classes_pct": 2.76, "outside_mainstream_pct": 27.79, "inclusive_all_pupils_pct": 3.17, "outside_mainstream_all_pupils_pct": 1.27},
+      "sekundarstufe_1": {"identified_sen_rate_pct": 6.08, "inclusive_enrolment_pct": 58.16, "mainstream_enrolment_pct": 60.95, "separate_classes_pct": 2.79, "outside_mainstream_pct": 39.05, "inclusive_all_pupils_pct": 3.54, "outside_mainstream_all_pupils_pct": 2.38},
+      "note": "Kinder mit Einzel- oder Hausunterricht ließen sich nicht herausrechnen und zählen als inklusiv beschult."
     },
     "CZE": {
       "country_name": "Tschechien",
-      "identified_sen_rate_pct": 9.4,
-      "inclusive_enrolment_pct": 70.5,
-      "separate_settings_pct": 29.5,
-      "note": "Reform 2016 (§16 Schulgesetz) erhöhte Inklusionsquote. Roma-Kinder-Übervertretung in Sonderschulen historisch problematisch (EU-Vertragsverletzungsverfahren)."
+      "primarstufe": {"identified_sen_rate_pct": null, "inclusive_enrolment_pct": null, "mainstream_enrolment_pct": null, "separate_classes_pct": null, "outside_mainstream_pct": null, "inclusive_all_pupils_pct": 7.60, "outside_mainstream_all_pupils_pct": 2.28},
+      "sekundarstufe_1": {"identified_sen_rate_pct": null, "inclusive_enrolment_pct": null, "mainstream_enrolment_pct": null, "separate_classes_pct": null, "outside_mainstream_pct": null, "inclusive_all_pupils_pct": 10.78, "outside_mainstream_all_pupils_pct": 2.85},
+      "note": "EASIE weist die Inklusionsquote als nicht berechenbar aus, weil dafür Angaben fehlen. Der Besuch einer Regelklasse gilt als inklusiv; die Stundenanteile werden nicht gemessen."
     },
     "SVK": {
       "country_name": "Slowakei",
-      "identified_sen_rate_pct": 6.7,
-      "inclusive_enrolment_pct": 55.4,
-      "separate_settings_pct": 44.6,
-      "note": "Hoher Anteil Sonderschule, ähnliche Roma-Übervertretungs-Kritik wie Tschechien."
+      "primarstufe": {"identified_sen_rate_pct": null, "inclusive_enrolment_pct": null, "mainstream_enrolment_pct": null, "separate_classes_pct": null, "outside_mainstream_pct": null, "inclusive_all_pupils_pct": 9.74, "outside_mainstream_all_pupils_pct": 2.50},
+      "sekundarstufe_1": {"identified_sen_rate_pct": null, "inclusive_enrolment_pct": null, "mainstream_enrolment_pct": null, "separate_classes_pct": null, "outside_mainstream_pct": null, "inclusive_all_pupils_pct": 14.15, "outside_mainstream_all_pupils_pct": 3.36},
+      "note": "EASIE weist die Inklusionsquote als nicht berechenbar aus, weil dafür Angaben fehlen. Der Besuch einer Regelklasse gilt als inklusiv; die Stundenanteile werden nicht gemessen."
     },
     "SVN": {
       "country_name": "Slowenien",
-      "identified_sen_rate_pct": 8.3,
-      "inclusive_enrolment_pct": 75.6,
-      "separate_settings_pct": 24.4,
-      "note": "5-stufiges System mit individuellen Förderplänen."
+      "primarstufe": {"identified_sen_rate_pct": 9.43, "inclusive_enrolment_pct": 70.28, "mainstream_enrolment_pct": 74.00, "separate_classes_pct": 3.72, "outside_mainstream_pct": 26.00, "inclusive_all_pupils_pct": 6.63, "outside_mainstream_all_pupils_pct": 2.45},
+      "sekundarstufe_1": {"identified_sen_rate_pct": 11.89, "inclusive_enrolment_pct": 86.17, "mainstream_enrolment_pct": 88.50, "separate_classes_pct": 2.32, "outside_mainstream_pct": 11.50, "inclusive_all_pupils_pct": 10.25, "outside_mainstream_all_pupils_pct": 1.37},
+      "note": "Slowenien schließt von den Förderstunden, höchstens fünf pro Woche, auf die Zeit in der Regelklasse."
     },
     "EST": {
       "country_name": "Estland",
-      "identified_sen_rate_pct": 18.6,
-      "inclusive_enrolment_pct": 86.5,
-      "separate_settings_pct": 13.5,
-      "note": "Sehr hohe Identifikations-Rate (breite Definition inkl. mild learning difficulties). Inklusionsquote hoch."
+      "primarstufe": {"identified_sen_rate_pct": 7.61, "inclusive_enrolment_pct": 36.65, "mainstream_enrolment_pct": 71.18, "separate_classes_pct": 34.54, "outside_mainstream_pct": 28.82, "inclusive_all_pupils_pct": 2.79, "outside_mainstream_all_pupils_pct": 2.19},
+      "sekundarstufe_1": {"identified_sen_rate_pct": 9.03, "inclusive_enrolment_pct": 34.15, "mainstream_enrolment_pct": 66.76, "separate_classes_pct": 32.61, "outside_mainstream_pct": 33.24, "inclusive_all_pupils_pct": 3.08, "outside_mainstream_all_pupils_pct": 3.00},
+      "note": "Estland zählt nach den Daten seines Bildungsregisters."
     },
     "LVA": {
       "country_name": "Lettland",
-      "identified_sen_rate_pct": 8.9,
-      "inclusive_enrolment_pct": 78.2,
-      "separate_settings_pct": 21.8,
-      "note": "Reform 2018 stärkte Inklusion."
+      "primarstufe": {"identified_sen_rate_pct": null, "inclusive_enrolment_pct": null, "mainstream_enrolment_pct": null, "separate_classes_pct": null, "outside_mainstream_pct": null, "inclusive_all_pupils_pct": 4.51, "outside_mainstream_all_pupils_pct": 2.11},
+      "sekundarstufe_1": {"identified_sen_rate_pct": null, "inclusive_enrolment_pct": null, "mainstream_enrolment_pct": null, "separate_classes_pct": null, "outside_mainstream_pct": null, "inclusive_all_pupils_pct": 1.32, "outside_mainstream_all_pupils_pct": 3.01},
+      "note": "EASIE weist die Inklusionsquote als nicht berechenbar aus, weil dafür Angaben fehlen. Der Besuch einer Regelklasse gilt als inklusiv; die Stundenanteile werden nicht gemessen. Lettland nennt das für Kinder mit geistiger Behinderung selbst fraglich."
     },
     "LTU": {
       "country_name": "Litauen",
-      "identified_sen_rate_pct": 11.8,
-      "inclusive_enrolment_pct": 94.0,
-      "separate_settings_pct": 6.0,
-      "note": "Hohe Identifikations-Rate, hohe Inklusionsquote — breit definierte SEN mit Regelschul-Beschulung."
-    },
-    "ROU": {
-      "country_name": "Rumänien",
-      "identified_sen_rate_pct": 0.9,
-      "inclusive_enrolment_pct": 65.6,
-      "separate_settings_pct": 34.4,
-      "note": "Sehr niedrige Identifikations-Rate (Roma-Kinder-Übervertretung im Sonderschul-Sektor problematisch)."
+      "primarstufe": {"identified_sen_rate_pct": 20.23, "inclusive_enrolment_pct": 96.78, "mainstream_enrolment_pct": 99.04, "separate_classes_pct": 2.27, "outside_mainstream_pct": 4.30, "inclusive_all_pupils_pct": 19.57, "outside_mainstream_all_pupils_pct": 0.87},
+      "sekundarstufe_1": {"identified_sen_rate_pct": 9.95, "inclusive_enrolment_pct": 88.21, "mainstream_enrolment_pct": 92.27, "separate_classes_pct": 4.06, "outside_mainstream_pct": 10.90, "inclusive_all_pupils_pct": 8.78, "outside_mainstream_all_pupils_pct": 1.08},
+      "note": "Der Besuch einer Regelklasse gilt als inklusiv; die Stundenanteile werden nicht gemessen."
     },
     "BGR": {
       "country_name": "Bulgarien",
-      "identified_sen_rate_pct": 1.9,
-      "inclusive_enrolment_pct": 92.5,
-      "separate_settings_pct": 7.5,
-      "note": "Reform 2016 schloss viele Sonderschulen, hohe Inklusionsquote."
+      "primarstufe": {"identified_sen_rate_pct": null, "inclusive_enrolment_pct": null, "mainstream_enrolment_pct": null, "separate_classes_pct": null, "outside_mainstream_pct": null, "inclusive_all_pupils_pct": 3.49, "outside_mainstream_all_pupils_pct": 0.40},
+      "sekundarstufe_1": {"identified_sen_rate_pct": null, "inclusive_enrolment_pct": null, "mainstream_enrolment_pct": null, "separate_classes_pct": null, "outside_mainstream_pct": null, "inclusive_all_pupils_pct": 3.33, "outside_mainstream_all_pupils_pct": 0.40},
+      "note": "EASIE weist die Inklusionsquote als nicht berechenbar aus, weil dafür Angaben fehlen. Der Besuch einer Regelklasse gilt als inklusiv; die Stundenanteile werden nicht gemessen."
     },
     "HRV": {
       "country_name": "Kroatien",
-      "identified_sen_rate_pct": 2.5,
-      "inclusive_enrolment_pct": 85.5,
-      "separate_settings_pct": 14.5,
-      "note": "Reform 2015 stärkte Inklusion."
+      "primarstufe": {"identified_sen_rate_pct": 6.32, "inclusive_enrolment_pct": 89.51, "mainstream_enrolment_pct": 89.51, "separate_classes_pct": 10.35, "outside_mainstream_pct": 10.49, "inclusive_all_pupils_pct": 5.66, "outside_mainstream_all_pupils_pct": 0.66},
+      "sekundarstufe_1": {"identified_sen_rate_pct": 11.00, "inclusive_enrolment_pct": 95.00, "mainstream_enrolment_pct": 95.00, "separate_classes_pct": 6.82, "outside_mainstream_pct": 5.00, "inclusive_all_pupils_pct": 10.45, "outside_mainstream_all_pupils_pct": 0.55},
+      "note": "Kroatien geht davon aus, dass Kinder in Regelklassen durchgehend dort lernen. Die Anteile ergeben zusammen mehr als 100 %."
     },
     "CYP": {
       "country_name": "Zypern",
-      "identified_sen_rate_pct": 6.5,
-      "inclusive_enrolment_pct": 90.3,
-      "separate_settings_pct": 9.7,
-      "note": "Inklusions-Gesetz 113(I)/1999 schuf rechtlichen Rahmen."
+      "primarstufe": {"identified_sen_rate_pct": 10.84, "inclusive_enrolment_pct": 88.96, "mainstream_enrolment_pct": 97.45, "separate_classes_pct": 8.49, "outside_mainstream_pct": 2.55, "inclusive_all_pupils_pct": 9.64, "outside_mainstream_all_pupils_pct": 0.28},
+      "sekundarstufe_1": {"identified_sen_rate_pct": 11.62, "inclusive_enrolment_pct": 96.33, "mainstream_enrolment_pct": 101.58, "separate_classes_pct": 5.25, "outside_mainstream_pct": 3.67, "inclusive_all_pupils_pct": 11.20, "outside_mainstream_all_pupils_pct": 0.43},
+      "note": "Der Besuch einer Regelklasse gilt als inklusiv; die Stundenanteile werden nicht gemessen."
     },
     "SRB": {
       "country_name": "Serbien",
-      "identified_sen_rate_pct": 2.0,
-      "inclusive_enrolment_pct": 80.2,
-      "separate_settings_pct": 19.8,
-      "note": "Inklusions-Reform 2009/2010, EU-Beitritts-bedingt."
-    },
-    "RKS": {
-      "country_name": "Kosovo",
-      "identified_sen_rate_pct": 2.6,
-      "inclusive_enrolment_pct": 76.0,
-      "separate_settings_pct": 24.0,
-      "note": "Aufbau-System, EASIE-Berichterstattung erst seit 2018/19."
+      "primarstufe": {"identified_sen_rate_pct": 3.47, "inclusive_enrolment_pct": null, "mainstream_enrolment_pct": 83.15, "separate_classes_pct": null, "outside_mainstream_pct": 16.85, "inclusive_all_pupils_pct": null, "outside_mainstream_all_pupils_pct": 0.58},
+      "sekundarstufe_1": {"identified_sen_rate_pct": 4.75, "inclusive_enrolment_pct": null, "mainstream_enrolment_pct": 85.72, "separate_classes_pct": null, "outside_mainstream_pct": 14.28, "inclusive_all_pupils_pct": null, "outside_mainstream_all_pupils_pct": 0.68},
+      "note": "Serbien meldet nur den Besuch der Regelschule, keinen Wert zur 80-%-Schwelle."
     }
   },
   "eu_average": {
-    "identified_sen_rate_pct_avg": 5.0,
-    "inclusive_enrolment_pct_avg": 79.0,
-    "separate_settings_pct_avg": 21.0,
-    "note": "Ungewichteter EU/EFTA-Durchschnitt aus EASIE-Cross-Country-Report 2018/2019. Hinweis: Spannweite extrem groß (z.B. inklusive Beschulung 44% DE bis 99% IT/PRT/SWE)."
+    "primarstufe": {"identified_sen_rate_pct": {"wert": 5.34, "laender": 25}, "inclusive_enrolment_pct": {"wert": 70.18, "laender": 21}, "mainstream_enrolment_pct": {"wert": 79.61, "laender": 24}, "separate_classes_pct": {"wert": 19.97, "laender": 14}, "outside_mainstream_pct": {"wert": 23.33, "laender": 25}, "inclusive_all_pupils_pct": {"wert": 4.18, "laender": 30}, "outside_mainstream_all_pupils_pct": {"wert": 1.37, "laender": 35}},
+    "sekundarstufe_1": {"identified_sen_rate_pct": {"wert": 6.37, "laender": 24}, "inclusive_enrolment_pct": {"wert": 61.93, "laender": 20}, "mainstream_enrolment_pct": {"wert": 75.08, "laender": 23}, "separate_classes_pct": {"wert": 21.38, "laender": 14}, "outside_mainstream_pct": {"wert": 22.89, "laender": 24}, "inclusive_all_pupils_pct": {"wert": 4.45, "laender": 29}, "outside_mainstream_all_pupils_pct": {"wert": 1.85, "laender": 34}},
+    "note": "Zeile „Total average“ des Berichts, unverändert übernommen. Sie umfasst alle teilnehmenden Länder und Landesteile mit Angaben, auch Schweiz, Norwegen, Island, Serbien und das Vereinigte Königreich, und ist nicht das einfache Mittel der Länderwerte. Jeder Indikator hat eine andere Ländergruppe, daher ergeben die Anteile zusammen nicht 100 %."
   },
-  "xlsx_sources": [
+  "report_sources": [
     {
-      "title": "EASIE Cross-Country Statistical Tables 2018/2019",
-      "file_url": "https://www.european-agency.org/activities/data",
-      "note": "URL-Pattern beobachtet, exakte URL kann beim nächsten Refresh-Run via openpyxl-Parser eingelesen werden. WebFetch im Sandbox geblockt — daher hier Best-Effort-Pfad."
-    },
-    {
-      "title": "EASIE Cross-Country Report PDF 2018/2019",
-      "file_url": "https://www.european-agency.org/resources/publications/EASIE-2018-2019-Cross-Country-Report",
-      "note": "Begleitendes PDF mit Methodik + Länder-Profilen."
+      "title": "EASIE Cross-Country Report 2022/2023 (.docx)",
+      "file_url": "https://www.european-agency.org/sites/default/files/EASIE_Cross-Country_Report_2022%E2%80%932023.docx",
+      "note": "Quelle aller Länderwerte. ISBN 978-87-7599-128-0."
     }
   ]
 }

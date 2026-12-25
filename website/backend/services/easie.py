@@ -1,22 +1,24 @@
 """EASIE — European Agency Statistics on Inclusive Education (Static-First-Snapshot).
 
 Die European Agency for Special Needs and Inclusive Education (https://www.european-agency.org)
-publiziert seit 2014 alle 2 Jahre standardisierte Cross-Country-Datentabellen
-zu inklusiver Bildung in 35 EU/EFTA-Ländern. Letzte finalisierte Edition:
-Referenz-Schuljahr 2018/2019, publiziert 2022.
+veröffentlicht je Schuljahr einen Cross-Country Report mit 33 Indikatoren zur
+schulischen Inklusion. Hier steht der Bericht zum Schuljahr 2022/2023
+(veröffentlicht 2025, 35 Länder und Landesteile).
 
-Datenformat: XLSX-Datentabellen (KEIN JSON-API). Daher Static-Snapshot-Modus
-analog ``services/freedom_house.py``:
+Der Bericht ist ein Word-Dokument, kein JSON-API. Daher Static-Snapshot-Modus
+analog ``services/freedom_house.py``. ``data/easie.json`` führt je Land und
+Schulstufe (Primarstufe, Sekundarstufe I) die Indikatoren 2A.1, 2A.3, 2A.5 und
+2B.1 bis 2B.4; welches Feld welcher Indikator ist, steht dort unter
+``indicators``.
 
-  - ``data/easie.json`` enthält 3 Kern-Indikatoren pro Land:
-    * identified_sen_rate_pct  — % aller Pflichtschüler:innen mit formaler
-      SEN/SPF-Feststellung (national-definierte Schwelle)
-    * inclusive_enrolment_pct  — % der SEN-Schüler:innen, die ≥80 % der
-      Schulwoche in einer Regelklasse unterrichtet werden
-    * separate_settings_pct    — % der SEN-Schüler:innen in separaten
-      Sonderschulen oder Sonderklassen
+Fehlende Werte: Der Bericht weist viele Quoten als „NC" (nicht berechenbar)
+aus, auch die Inklusionsquote Deutschlands und Italiens. Solche Felder sind
+``null``. Sie werden nicht geschätzt, zählen in keiner Rangliste und
+erscheinen nicht als Strich, sondern als „nicht ausgewiesen". Für
+Deutschland und Italien gibt es eine eigene Rechnung aus zwei Teilwerten; sie
+steht in einem eigenen Feld und ist in jeder Ausgabe als berechnet benannt.
 
-Lizenz: CC BY-NC-ND 4.0 (Standard-Lizenz der European Agency). Quote mit
+Lizenz: CC BY-NC-ND 4.0 (steht im Bericht). Zitat mit
 voller Quellenangabe, no derivatives, non-commercial. NC-Klausel: bei
 Faktencheck-Service-Einbettung wahrscheinlich legitim als 'fair use /
 zitierende Verwendung', aber bei kommerzieller Nutzung im Zweifel direkt
@@ -45,15 +47,16 @@ Trigger-Strategie:
 
 Result-Schema:
   {
-    "indicator_name": "EASIE 2018/19 — Österreich: 4,6% SEN, 60,8% inklusiv beschult",
+    "indicator_name": "EASIE 2022/2023 — Österreich: 53,4% inklusiv beschult (Primarstufe)",
     "indicator": "easie_inclusive_enrolment",
     "country": "AT",
-    "year": "2018/2019",
+    "year": "2022/2023",
     "topic": "inclusive_education_stats",
-    "display_value": "AT 60,8% inklusiv (39,2% separat), 4,6% SEN-Identifikation — vs. DE 44,3%, IT 99,7%, SE 99,0% (EASIE 2018/19)",
-    "description": "EASIE-Methodik + nationale SEN-Definition-Unterschiede + Lizenz-Hinweis (CC BY-NC-ND)",
-    "url": "https://www.european-agency.org/activities/data",
-    "source": "EASIE European Agency Statistics on Inclusive Education",
+    "value": 53.4,          # nur EASIE-Wert, nie die eigene Rechnung
+    "display_value": "AT, Primarstufe 2022/2023: 53,4% der Kinder mit Förderbescheid inklusiv beschult, …",
+    "description": "Sekundarstufe I + Länder-Hinweis + Definition + Lizenz",
+    "url": "https://www.european-agency.org/activities/data/cross-country-reports",
+    "source": "EASIE Cross-Country Report 2022/2023 (…)",
   }
 
 # WIRING für main.py (NICHT in diesem Patch — manuell):
@@ -77,6 +80,7 @@ from __future__ import annotations
 
 import logging
 import os
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from functools import lru_cache
 
 from services import _laender as _LAENDER
@@ -98,13 +102,19 @@ MAX_DISPLAY_REFERENCE_COUNTRIES = 4
 # Wenn Claim Inklusions-Keyword nennt, aber kein Land — fall back auf DACH.
 _DEFAULT_COUNTRIES_FOR_DACH_CLAIMS = norm_terme("AUT", "DEU", "CHE")
 
-# Reference-Pool für vs.-Vergleich im display_value. Auswahl: AT zuerst,
-# dann DE/CH, dann je 1 Land aus jedem "Inklusions-Cluster":
-#   - Vollintegration (IT, PRT, SWE)
-#   - Mittelfeld (FRA, FIN)
-#   - Separations-stark (BEL)
-_DISPLAY_REFERENCE_COUNTRIES = norm_terme(
-    "AUT", "DEU", "CHE", "ITA", "PRT", "SWE", "FRA", "FIN", "BEL",
+# Claims mit einem dieser Wörter fragen nach dem Anteil außerhalb der
+# Regelschule, alle anderen Ranglisten-Claims nach der Inklusionsquote.
+_SONDERSCHUL_WOERTER = (
+    "sonderschul", "förderschul", "foerderschul", "förderzentr",
+    "segregation", "exklusion", "separat",
+)
+
+_VERGLEICHS_HINWEIS = (
+    "Wer einen Förderbescheid bekommt, regelt jedes Land anders. Eine hohe oder "
+    "niedrige Quote sagt nichts über die Qualität des Schulsystems."
+)
+_LIZENZ_HINWEIS = (
+    "Lizenz: CC BY-NC-ND 4.0 (European Agency), Zitat mit Quellenangabe."
 )
 
 # ISO3 → ISO2 für kompakte display_value-Darstellung.
@@ -200,22 +210,66 @@ def _detect_countries(claim_lc: str, data: dict) -> list[str]:
     return _LAENDER.finde(claim_lc, frozenset(data.get("country_data") or {}), max_n=5)
 
 
-def _fmt_pct(value) -> str:
-    """Formatiere Prozent-Wert mit Komma als deutsches Dezimaltrennzeichen."""
+def _fmt_pct(value) -> str | None:
+    """Prozentwert mit einer Nachkommastelle und Komma; ``None`` bleibt ``None``.
+
+    Kaufmännisch gerundet: 67.95 wird 68,0 und nicht je nach Binärdarstellung
+    67,9. Werte unter 0,1 behalten zwei Stellen, sonst stünde bei Italien
+    „0,0% außerhalb der Regelschule".
+    """
     if value is None:
-        return "—"
+        return None
     try:
-        return f"{float(value):.1f}".replace(".", ",") + "%"
-    except (TypeError, ValueError):
-        return "—"
+        zahl = Decimal(str(value))
+    except InvalidOperation:
+        return None
+    stellen = Decimal("0.01") if 0 < zahl < Decimal("0.1") else Decimal("0.1")
+    return str(zahl.quantize(stellen, rounding=ROUND_HALF_UP)).replace(".", ",") + "%"
 
 
-def _country_short(iso3: str, rating: dict) -> str:
-    """Kompakte Country-Zeile: 'AT 60,8% inklusiv (4,6% SEN)'."""
-    iso2 = _ISO3_TO_ISO2.get(iso3, iso3[:2])
-    incl = _fmt_pct(rating.get("inclusive_enrolment_pct"))
-    sen = _fmt_pct(rating.get("identified_sen_rate_pct"))
-    return f"{iso2} {incl} inkl. ({sen} SEN)"
+def _quote_kurz(stufe: dict) -> str | None:
+    """Inklusionsquote einer Schulstufe, die eigene Rechnung als solche benannt."""
+    amtlich = _fmt_pct(stufe.get("inclusive_enrolment_pct"))
+    if amtlich:
+        return amtlich
+    berechnet = _fmt_pct(stufe.get("inclusive_enrolment_berechnet_pct"))
+    return f"{berechnet} (berechnet, kein EASIE-Wert)" if berechnet else None
+
+
+def _stufe_text(stufe: dict) -> str:
+    """Ein Satz zu einer Schulstufe. Nennt nur, was der Bericht ausweist."""
+    teile: list[str] = []
+    quote = _quote_kurz(stufe)
+    if quote:
+        teile.append(f"{quote} der Kinder mit Förderbescheid inklusiv beschult")
+    else:
+        teile.append("Inklusionsquote von EASIE nicht ausgewiesen")
+        regel = _fmt_pct(stufe.get("mainstream_enrolment_pct"))
+        if regel:
+            teile.append(f"{regel} der Kinder mit Förderbescheid an Regelschulen")
+    eigene = _fmt_pct(stufe.get("separate_classes_pct"))
+    if eigene:
+        teile.append(f"{eigene} in eigenen Klassen an Regelschulen")
+    ausserhalb = _fmt_pct(stufe.get("outside_mainstream_pct"))
+    if ausserhalb:
+        teile.append(f"{ausserhalb} außerhalb der Regelschule")
+    return ", ".join(teile)
+
+
+def _alle_kinder_text(stufe: dict) -> str:
+    """Anteile an ALLEN Kindern der Stufe — andere Bezugsgröße, eigener Satz."""
+    teile: list[str] = []
+    sen = _fmt_pct(stufe.get("identified_sen_rate_pct"))
+    if sen:
+        teile.append(f"{sen} haben einen Förderbescheid")
+    # Der amtliche Ersatz, wo der Bericht keine Inklusionsquote ausweist.
+    inkl = _fmt_pct(stufe.get("inclusive_all_pupils_pct"))
+    if inkl and stufe.get("inclusive_enrolment_pct") is None:
+        teile.append(f"{inkl} lernen mit Förderbescheid inklusiv")
+    aus = _fmt_pct(stufe.get("outside_mainstream_all_pupils_pct"))
+    if aus:
+        teile.append(f"{aus} lernen mit Förderbescheid außerhalb der Regelschule")
+    return "Von allen Kindern der Stufe: " + ", ".join(teile) if teile else ""
 
 
 def _select_display_countries(
@@ -223,27 +277,14 @@ def _select_display_countries(
     country_data: dict,
     primary: str,
 ) -> list[str]:
-    """Wähle bis zu MAX_DISPLAY_REFERENCE_COUNTRIES Länder für vs.-Vergleich.
+    """Die übrigen im Claim genannten Länder, höchstens MAX_DISPLAY_REFERENCE_COUNTRIES.
 
-    Strategie: erst alle aus dem Claim genannten (außer primary), dann
-    Reference-Pool auffüllen.
+    Nur genannte Länder: Der frühere Vorrat an Vergleichsländern griff nie
+    (seine Codes waren kleingeschrieben) und hätte Zahlen in den Beleg
+    gebracht, nach denen niemand gefragt hat.
     """
-    selected: list[str] = []
-    for c in requested:
-        if c == primary:
-            continue
-        if c in country_data and c not in selected:
-            selected.append(c)
-        if len(selected) >= MAX_DISPLAY_REFERENCE_COUNTRIES:
-            return selected
-    for c in _DISPLAY_REFERENCE_COUNTRIES:
-        if c == primary:
-            continue
-        if c in country_data and c not in selected:
-            selected.append(c)
-        if len(selected) >= MAX_DISPLAY_REFERENCE_COUNTRIES:
-            return selected
-    return selected
+    return [c for c in dict.fromkeys(requested)
+            if c != primary and c in country_data][:MAX_DISPLAY_REFERENCE_COUNTRIES]
 
 
 def _build_country_result(
@@ -254,119 +295,163 @@ def _build_country_result(
     data: dict,
 ) -> dict | None:
     """Baue einen Result-Eintrag pro Land."""
-    if not rating:
+    primar = rating.get("primarstufe") or {}
+    if not primar:
         return None
     iso2 = _ISO3_TO_ISO2.get(iso3, iso3[:2])
     name = rating.get("country_name") or iso3
-    incl = _fmt_pct(rating.get("inclusive_enrolment_pct"))
-    sep = _fmt_pct(rating.get("separate_settings_pct"))
-    sen = _fmt_pct(rating.get("identified_sen_rate_pct"))
+    jahr = data.get("reference_school_year")
 
-    head = (
-        f"{iso2} {incl} inklusiv beschult ({sep} separat), "
-        f"{sen} SEN-Identifikation"
-    )
-
-    # vs.-Vergleich mit anderen Ländern
+    # vs.-Vergleich mit anderen Ländern; ohne Quote kein Vergleichswert.
     ref_parts: list[str] = []
     for ref_iso3 in display_refs:
-        ref_rating = country_data.get(ref_iso3) or {}
-        if ref_rating:
+        ref_primar = (country_data.get(ref_iso3) or {}).get("primarstufe") or {}
+        ref_quote = _quote_kurz(ref_primar)
+        if ref_quote:
             ref_iso2 = _ISO3_TO_ISO2.get(ref_iso3, ref_iso3[:2])
-            ref_incl = _fmt_pct(ref_rating.get("inclusive_enrolment_pct"))
-            ref_parts.append(f"{ref_iso2} {ref_incl}")
-    ref = " — vs. " + ", ".join(ref_parts) if ref_parts else ""
+            ref_parts.append(f"{ref_iso2} {ref_quote}")
+    ref = " — inklusiv beschult im Vergleich: " + ", ".join(ref_parts) if ref_parts else ""
 
-    ref_year = data.get("reference_school_year") or "2018/2019"
-    display_value = f"{head}{ref} (EASIE {ref_year})"
-
-    country_note = rating.get("note") or ""
-    methodology_short = (
-        data.get("methodology_note")
-        or "EASIE erhebt SEN-Quoten + Inklusions-/Separations-Anteile in 35 EU/EFTA-Ländern."
+    display_value = (
+        f"{iso2}, Primarstufe {jahr}: {_stufe_text(primar)}. "
+        f"{_alle_kinder_text(primar)}{ref} (EASIE {jahr})"
     )
 
-    # Wichtig: SEN-Definitions-Caveat in jeder description.
-    sen_def_caveat = (
-        "Vergleichs-Caveat: nationale SEN-Definitionen variieren stark — "
-        "höhere Identifikations-Rate ≠ schlechteres System (z.B. IS, EE, "
-        "FI definieren bewusst breit, um niedrigschwellige Förderung "
-        "zu ermöglichen)."
-    )
-    license_caveat = (
-        "Lizenz: CC BY-NC-ND 4.0 (European Agency). "
-        "Quote mit Quellenangabe, keine Bearbeitung, nicht-kommerziell."
-    )
-    description_parts = [
-        f"Daten EASIE-Cross-Country-Report {ref_year}.",
-        methodology_short[:300],
-    ]
-    if country_note:
-        description_parts.append(f"Länder-Hinweis: {country_note}")
-    description_parts.append(sen_def_caveat)
-    description_parts.append(license_caveat)
-    description = " — ".join(p for p in description_parts if p)[:1200]
+    sek1 = rating.get("sekundarstufe_1") or {}
+    description = " — ".join(p for p in (
+        f"Sekundarstufe I {jahr}: {_stufe_text(sek1)}. {_alle_kinder_text(sek1)}" if sek1 else "",
+        f"Länder-Hinweis: {rating['note']}" if rating.get("note") else "",
+        data.get("methodology_note") or "",
+        _VERGLEICHS_HINWEIS,
+        _LIZENZ_HINWEIS,
+    ) if p)
 
-    indicator_name = (
-        f"EASIE {ref_year} — {name}: "
-        f"{incl} inklusiv beschult, {sen} SEN-Identifikation"
-    )
+    quote = _quote_kurz(primar)
+    kopf = f"{quote} inklusiv beschult" if quote else "Inklusionsquote nicht ausgewiesen"
 
     return {
-        "indicator_name": indicator_name[:200],
+        "indicator_name": f"EASIE {jahr} — {name}: {kopf} (Primarstufe)"[:200],
         "indicator": "easie_inclusive_enrolment",
         "country": iso2,
         "country_name": name,
-        "year": str(ref_year),
+        "year": str(jahr),
         "topic": "inclusive_education_stats",
-        "value": rating.get("inclusive_enrolment_pct"),
-        "display_value": display_value[:480],
+        "value": primar.get("inclusive_enrolment_pct"),
+        "display_value": display_value,
         "description": description,
-        "url": data.get("source_url") or "https://www.european-agency.org/activities/data",
-        "secondary_url": data.get("secondary_url")
-            or "https://www.european-agency.org/data/cross-country-reports",
-        "source": data.get("source_label")
-            or "EASIE European Agency Statistics on Inclusive Education",
+        "url": data.get("source_url"),
+        "secondary_url": data.get("secondary_url"),
+        "source": data.get("source_label"),
     }
 
 
 def _build_eu_average_result(data: dict) -> dict | None:
-    """EU-Durchschnitt als Fallback, wenn kein Land gematcht wurde."""
+    """Durchschnitt laut Bericht als Fallback, wenn kein Land gematcht wurde."""
     avg = data.get("eu_average") or {}
-    if not avg:
+    primar = avg.get("primarstufe") or {}
+    if not primar:
         return None
-    ref_year = data.get("reference_school_year") or "2018/2019"
-    incl = _fmt_pct(avg.get("inclusive_enrolment_pct_avg"))
-    sep = _fmt_pct(avg.get("separate_settings_pct_avg"))
-    sen = _fmt_pct(avg.get("identified_sen_rate_pct_avg"))
-    note = avg.get("note") or ""
-    description = (
-        f"Ungewichteter EU/EFTA-Durchschnitt aus EASIE-Cross-Country-Report "
-        f"{ref_year}. {note} "
-        "Vergleichs-Caveat: nationale SEN-Definitionen variieren stark. "
-        "Lizenz: CC BY-NC-ND 4.0 (European Agency)."
-    )
+    jahr = data.get("reference_school_year")
+
+    def mit_n(stufe: dict, feld: str) -> tuple[str | None, int | None]:
+        e = stufe.get(feld) or {}
+        return _fmt_pct(e.get("wert")), e.get("laender")
+
+    incl, n_incl = mit_n(primar, "inclusive_enrolment_pct")
+    aus, n_aus = mit_n(primar, "outside_mainstream_all_pupils_pct")
+    sek, n_sek = mit_n(avg.get("sekundarstufe_1") or {}, "inclusive_enrolment_pct")
     return {
         "indicator_name": (
-            f"EASIE {ref_year} — EU/EFTA-Durchschnitt: "
-            f"{incl} inklusiv beschult"
+            f"EASIE {jahr} — Durchschnitt der teilnehmenden Länder: "
+            f"{incl} inklusiv beschult (Primarstufe)"
         ),
         "indicator": "easie_eu_average",
         "country": "EU",
-        "country_name": "EU/EFTA (35 Länder)",
-        "year": str(ref_year),
+        "country_name": "EASIE-Teilnehmerländer (EU und weitere)",
+        "year": str(jahr),
         "topic": "inclusive_education_stats",
-        "value": avg.get("inclusive_enrolment_pct_avg"),
+        "value": (primar.get("inclusive_enrolment_pct") or {}).get("wert"),
         "display_value": (
-            f"EU/EFTA-Durchschnitt {incl} inklusiv ({sep} separat), "
-            f"{sen} SEN-Identifikation — Spannweite extrem groß "
-            "(z.B. 44% DE bis 99% IT/PT/SE) (EASIE "
-            f"{ref_year})"
-        )[:480],
-        "description": description[:1200],
-        "url": data.get("source_url") or "https://www.european-agency.org/activities/data",
-        "source": data.get("source_label")
-            or "EASIE European Agency Statistics on Inclusive Education",
+            f"Durchschnitt der EASIE-Länder, Primarstufe {jahr}: {incl} der Kinder mit "
+            f"Förderbescheid inklusiv beschult ({n_incl} Länder und Landesteile mit Angaben). "
+            f"Von allen Kindern der Stufe lernen {aus} mit Förderbescheid außerhalb der "
+            f"Regelschule ({n_aus} mit Angaben) (EASIE {jahr})"
+        ),
+        "description": " — ".join(p for p in (
+            f"Sekundarstufe I {jahr}: {sek} inklusiv beschult ({n_sek} mit Angaben)" if sek else "",
+            avg.get("note") or "",
+            _VERGLEICHS_HINWEIS,
+            _LIZENZ_HINWEIS,
+        ) if p),
+        "url": data.get("source_url"),
+        "source": data.get("source_label"),
+    }
+
+
+def _build_ranking_result(data: dict, nach_sonderschule: bool,
+                          genannt: list[str]) -> dict | None:
+    """Rangliste der Primarstufe über alle Länder MIT Wert.
+
+    ``nach_sonderschule`` rechnet auf ALLE Kinder (2A.5). Das ist, was
+    „Förderschulquote" meint, und der einzige Indikator, den der Bericht für
+    jedes Land ausweist. Sonst gilt die Inklusionsquote (2B.2). Die eigene
+    Rechnung für Deutschland und Italien bekommt keinen Rang.
+    """
+    feld, was = (
+        ("outside_mainstream_all_pupils_pct",
+         "Anteil aller Kinder, die mit Förderbescheid außerhalb der Regelschule lernen")
+        if nach_sonderschule else
+        ("inclusive_enrolment_pct",
+         "Anteil der Kinder mit Förderbescheid, die inklusiv beschult werden")
+    )
+    country_data = data.get("country_data") or {}
+    rang = sorted(
+        ((iso3, (cd.get("primarstufe") or {}).get(feld)) for iso3, cd in country_data.items()
+         if (cd.get("primarstufe") or {}).get(feld) is not None),
+        key=lambda x: x[1], reverse=True,
+    )
+    if not rang:
+        return None
+
+    def name(iso3: str) -> str:
+        return (country_data.get(iso3) or {}).get("country_name") or iso3
+
+    def liste(eintraege) -> str:
+        return ", ".join(f"{name(i)} {_fmt_pct(w)}" for i, w in eintraege)
+
+    plaetze = {iso3: (i, w) for i, (iso3, w) in enumerate(rang, 1)}
+    genannte = [
+        f"{name(iso3)} {_fmt_pct(plaetze[iso3][1])}, Rang {plaetze[iso3][0]} von {len(rang)}"
+        if iso3 in plaetze else f"{name(iso3)} ohne Rang, weil EASIE die Quote nicht ausweist"
+        for iso3 in genannt
+    ]
+    jahr = data.get("reference_school_year")
+    return {
+        "indicator_name": f"EASIE {jahr} — Rangliste Primarstufe: "
+                          + ("außerhalb der Regelschule" if nach_sonderschule
+                             else "inklusiv beschult"),
+        "indicator": "easie_separate_ranking" if nach_sonderschule
+                     else "easie_inclusive_ranking",
+        "country": "EU",
+        "country_name": "EASIE-Rangliste",
+        "year": str(jahr),
+        "topic": "inclusive_education_stats",
+        "value": None,
+        "display_value": (
+            (f"{'; '.join(genannte)}. " if genannte else "")
+            + f"Primarstufe {jahr}, {was}. "
+            f"Höchste: {liste(rang[:5])}. Niedrigste: {liste(rang[-3:])} (EASIE {jahr})"
+        ),
+        "description": " — ".join((
+            f"{len(rang)} Länder mit Angaben, Rang 1 ist der höchste Wert. Für Belgien steht "
+            "die Flämische Gemeinschaft. Das Vereinigte Königreich fehlt, weil EASIE nur "
+            "seine Landesteile ausweist. Außerhalb der Regelschule heißt: Sonder- oder "
+            "Förderschule, andere Einrichtung oder Hausunterricht.",
+            _VERGLEICHS_HINWEIS,
+            _LIZENZ_HINWEIS,
+        )),
+        "url": data.get("source_url"),
+        "source": data.get("source_label"),
     }
 
 
@@ -464,48 +549,10 @@ async def search_easie(analysis: dict) -> dict:
         "sonderschulquote", "exklusion",
     ))
     if is_ranking and len(results) < 5:
-        # Ranking der separate_settings_pct: top-5 höchste
-        ranked = sorted(
-            [(iso3, cd.get("separate_settings_pct", 0), cd.get("country_name", iso3))
-             for iso3, cd in country_data.items()
-             if cd.get("separate_settings_pct") is not None],
-            key=lambda x: x[1], reverse=True,
-        )
-        if ranked:
-            ref_year = data.get("reference_school_year") or "2018/2019"
-            top5 = ", ".join(
-                f"{r[2]} {r[1]:.1f}%".replace(".", ",")
-                for r in ranked[:5]
-            )
-            bottom3 = ", ".join(
-                f"{r[2]} {r[1]:.1f}%".replace(".", ",")
-                for r in ranked[-3:]
-            )
-            results.append({
-                "indicator_name": f"EASIE {ref_year} — EU-Ranking Separate Settings",
-                "indicator": "easie_separate_ranking",
-                "country": "EU",
-                "country_name": "EU/EFTA Ranking",
-                "year": str(ref_year),
-                "topic": "inclusive_education_stats",
-                "value": None,
-                "display_value": (
-                    f"EASIE {ref_year} EU-Ranking Foerderschul-/Sonderschulquote "
-                    f"(separate settings): Hoechste Quoten: {top5}. "
-                    f"Niedrigste: {bottom3}. "
-                    f"Deutschland hat mit {ranked[0][1] if ranked[0][0] == 'DEU' else [r[1] for r in ranked if r[0] == 'DEU'][0] if any(r[0] == 'DEU' for r in ranked) else '?'}% "
-                    f"eine der hoechsten Separationsraten in Europa."
-                )[:480],
-                "description": (
-                    f"Ranking basiert auf EASIE separate_settings_pct "
-                    f"(Anteil SEN-Schueler in separaten Sonderschulen/Klassen). "
-                    f"Vergleichs-Caveat: nationale SEN-Definitionen variieren. "
-                    f"Lizenz: CC BY-NC-ND 4.0."
-                ),
-                "url": data.get("source_url") or "https://www.european-agency.org/activities/data",
-                "source": data.get("source_label")
-                    or "EASIE European Agency Statistics on Inclusive Education",
-            })
+        rang = _build_ranking_result(
+            data, any(w in combined_lc for w in _SONDERSCHUL_WOERTER), primary_list)
+        if rang:
+            results.append(rang)
 
     # Wenn weniger als MAX_PRIMARY_COUNTRIES Treffer und der Claim
     # generischen EU-Bezug hat → EU-Average als zusätzlicher Treffer.

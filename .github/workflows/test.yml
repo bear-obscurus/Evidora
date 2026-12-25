@@ -705,6 +705,11 @@ jobs:
     #   - test_wahlbeteiligung_werte  (F: Prod nannte 2014 als Tief der
     #                                  EU-Wahl-Beteiligung, es war 2004;
     #                                  Werte 2024 laut BMI)
+    #   - test_easie_amtliche_werte   (EASIE: keine der 17 pruefbaren
+    #                                  Inklusionsquoten stand so im Bericht,
+    #                                  8 Laender kamen in ihm nicht vor;
+    #                                  NC-Werte bleiben leer, eigene
+    #                                  Rechnung ist benannt)
     # Together these pin the trigger logic AND the verdict pipeline —
     # a regression in either breaks many claims at once, so this is
     # the highest-value coverage a PR check can buy at this cost.
@@ -940,7 +945,8 @@ jobs:
             tests/test_waechter_gedaechtnis.py \
             tests/test_binnenmarkt_wahlbeteiligung_trigger.py \
             tests/test_wahlbeteiligung_werte.py \
-            tests/test_fakten_primaerquellen_2026_12.py
+            tests/test_fakten_primaerquellen_2026_12.py \
+            tests/test_easie_amtliche_werte.py
 
   check-new-urls:
     name: New URLs in data/*.json must work
