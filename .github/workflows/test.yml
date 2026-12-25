@@ -710,6 +710,10 @@ jobs:
     #                                  8 Laender kamen in ihm nicht vor;
     #                                  NC-Werte bleiben leer, eigene
     #                                  Rechnung ist benannt)
+    #   - test_verdict_cache_orte     (Cache: „Tschechien" bekam woertlich die
+    #                                  Antwort zur Slowakei; anderer Ort,
+    #                                  anderes Bundesland, EU statt Europa
+    #                                  sind kein Treffer mehr)
     # Together these pin the trigger logic AND the verdict pipeline —
     # a regression in either breaks many claims at once, so this is
     # the highest-value coverage a PR check can buy at this cost.
@@ -779,6 +783,7 @@ jobs:
             tests/test_llm_auth_probe.py \
             tests/test_verdict_cache_polarity.py \
             tests/test_verdict_cache_sprache.py \
+            tests/test_verdict_cache_orte.py \
             tests/test_cron_aufrufe.py \
             tests/test_canary_langsamkeit.py \
             tests/test_stichtag_speicher.py \
