@@ -2263,10 +2263,13 @@ def _build_eu_pakt_results(fact: dict, claim_lc: str) -> list[dict]:
                 "Österreich wegen der Belastung der vergangenen fünf Jahre "
                 "erheblich gefordert ist (Durchführungsbeschluss "
                 "2025/2323); der Rat beschloss den Pool am 22. Dezember 2025 "
-                "(2025/2642). Der Kommissionsbericht 2026 nennt 242.100 "
-                "Asylanträge von Juli 2021 bis Juni 2026. Die Ausnahme gilt "
-                "je Pooljahr; für 2027 gibt es seit Anfang Dezember 2026 "
-                "eine politische Einigung auf eine weitere Ausnahme."
+                "(2025/2642). Die Ausnahme gilt je Pooljahr. "
+                "GETRENNT DAVON das Pooljahr 2027: Am 6. November 2026 "
+                "stufte die Kommission Österreich erneut so ein, jetzt mit "
+                "242.100 Asylanträgen von Juli 2021 bis Juni 2026. Diese "
+                "Zahl gehört nur zur Einstufung von 2026, nicht zu der von "
+                "2025. Seit Anfang Dezember 2026 gibt es eine politische "
+                "Einigung auf eine weitere Ausnahme für 2027."
             ),
             "description": (
                 "Pro Kopf lag Österreich 2020 bis 2024 bei den Asylanträgen "
