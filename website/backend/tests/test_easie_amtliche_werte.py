@@ -17,6 +17,7 @@ Kein Netz, kein Modell.
 import asyncio
 import json
 import re
+from itertools import combinations
 from pathlib import Path
 
 import pytest
@@ -233,10 +234,10 @@ def test_foerderschulquote_rechnet_auf_alle_kinder():
     Claim den festen Satz an, Deutschland habe eine der höchsten Raten."""
     r = _rangliste("Deutschland hat eine der höchsten Förderschulquoten in Europa.")
     assert r["indicator"] == "easie_separate_ranking"
-    assert r["display_value"].startswith("Deutschland 2,9%, Rang 2 von 30.")
+    assert r["display_value"].startswith("Deutschland 2,9% aller Kinder, Rang 2 von 30.")
     r = _rangliste("Tschechien hat eine der höchsten Förderschulquoten in Europa.")
     assert "Separationsraten" not in r["display_value"]
-    assert r["display_value"].startswith("Tschechien 2,3%, Rang 7 von 30.")
+    assert r["display_value"].startswith("Tschechien 2,3% aller Kinder, Rang 7 von 30.")
 
 
 def test_inklusionsquote_ohne_laender_die_keine_ausweisen():
@@ -257,6 +258,64 @@ def test_nebenzeilen_passen_ins_prompt_budget(claim):
     (``synthesizer.PROMPT_MAX_STR``). Danach wird abgeschnitten."""
     for r in _suche(claim)[1:]:
         assert len(r["display_value"]) <= 400, (len(r["display_value"]), r["display_value"])
+
+
+@pytest.mark.parametrize("nach_sonderschule", [True, False])
+def test_rangliste_mit_drei_laendern_passt_immer_ins_budget(nach_sonderschule):
+    for drei in combinations(LAENDER, 3):
+        text = easie._build_ranking_result(DATEN, nach_sonderschule, list(drei))["display_value"]
+        assert len(text) <= 400, (len(text), text)
+
+
+# --------------------------------------------------------------------------
+# Bezugsgröße und Summen über 100 % (Live-Prüfung zu PR 339, 25.12.2026)
+# --------------------------------------------------------------------------
+
+@pytest.mark.parametrize("iso", sorted(BERICHT))
+def test_jeder_anteil_an_allen_kindern_sagt_es_an_der_zahl(iso):
+    """In Prod wurde aus „Von allen Kindern der Stufe: … 2,9% lernen mit
+    Förderbescheid außerhalb der Regelschule" ein „2,9 % der Kinder mit
+    Förderbescheid". Die Bezugsgröße steht jetzt bei jeder einzelnen Zahl."""
+    name = re.sub(r" \(.*", "", LAENDER[iso]["country_name"])
+    for r in _suche(f"Die Förderschulquote in {name} ist eine der höchsten in Europa"):
+        text = r["display_value"] + " " + r["description"]
+        assert not re.search(r"% (lernen|haben)\b", text), text
+    aus = LAENDER[iso]["primarstufe"]["outside_mainstream_all_pupils_pct"]
+    karte = easie._build_country_result(iso, LAENDER[iso], [], LAENDER, DATEN)
+    assert (f"{easie._fmt_pct(aus)} aller Kinder lernen mit Förderbescheid "
+            "außerhalb der Regelschule") in karte["display_value"]
+
+
+# Regelklasse + eigene Klasse + außerhalb der Regelschule, Tabellen 24 bis 26.
+UEBER_HUNDERT = {
+    ("CHE", "primarstufe"), ("FRA", "primarstufe"), ("CYP", "sekundarstufe_1"),
+    *((iso, s) for iso in ("FIN", "LTU", "LUX", "HRV") for s in STUFEN),
+}
+
+
+def test_summen_ueber_hundert_stehen_bei_den_zahlen():
+    """Der Länder-Hinweis allein genügt nicht: ``description`` wird für den
+    Prompt auf 400 Zeichen gekürzt, bei Litauen fiel der Hinweis ganz weg."""
+    gefunden = set()
+    for iso, land in LAENDER.items():
+        for stufe in STUFEN:
+            if "(im Bericht zusammen über 100 %)" in easie._stufe_text(land[stufe]):
+                gefunden.add((iso, stufe))
+    assert gefunden == UEBER_HUNDERT
+
+
+def test_summe_ueber_hundert_steht_auch_im_laenderhinweis():
+    for iso in {iso for iso, _ in UEBER_HUNDERT}:
+        assert "zusammen mehr als 100 %" in LAENDER[iso]["note"], iso
+
+
+def test_grund_nur_wo_der_bericht_einen_nennt():
+    """Fußnote 24 nennt für Litauen andere Altersgruppen. Für Finnland und
+    Zypern nennt der Bericht nichts, also erfindet der Hinweis auch nichts."""
+    assert "anderer Altersgruppen" in LAENDER["LTU"]["note"]
+    for iso in ("FIN", "CYP"):
+        assert "Altersgruppen" not in LAENDER[iso]["note"]
+        assert re.search(r"einen Grund nennt (er|der Bericht) nicht", LAENDER[iso]["note"])
 
 
 # --------------------------------------------------------------------------

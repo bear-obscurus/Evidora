@@ -10,7 +10,7 @@
   "license_note_nc": "Lizenz steht im Bericht selbst (Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International), geprüft am 25.12.2026. Bei kommerzieller Nutzung direkt bei der European Agency anfragen.",
   "audit_flag": "STATIC SNAPSHOT, am 25.12.2026 Wert für Wert aus den Tabellen 12, 14, 16 und 23 bis 26 des EASIE Cross-Country Report 2022/2023 übernommen, mit zwei Nachkommastellen wie im Bericht. null heißt: Der Bericht weist den Wert als NC (nicht berechenbar) aus. Einzige Ausnahme ist outside_mainstream_pct der Niederlande, siehe deren note. Felder mit „berechnet“ im Namen sind eigene Rechnungen. Rumänien und Kosovo sind entfernt, weil sie in den Berichten 2018/2019 und 2022/2023 nicht vorkommen. Das Vereinigte Königreich fehlt, weil EASIE nur seine Landesteile ausweist. Refresh: nächsten Cross-Country Report (.docx) laden und dieselben Tabellen übernehmen; ab 2023/2024 haben die Berichte ein neues Format.",
   "methodology_note": "Inklusiv beschult heißt bei EASIE: Das Kind verbringt mindestens 80 % der Schulwoche in einer Regelklasse. Viele Länder messen das nicht und zählen stattdessen den Besuch einer Regelklasse. Wer einen Förderbescheid bekommt, ist je Land verschieden geregelt.",
-  "country_notes_source": "Länder-Hinweise (note): Hintergrundangaben der Länder auf https://www.european-agency.org/activities/data/data-tables-background-information, bei den meisten Ländern zuletzt für 2016/2017 aktualisiert, dazu Fußnote 23 des Berichts (Frankreich).",
+  "country_notes_source": "Länder-Hinweise (note): Hintergrundangaben der Länder auf https://www.european-agency.org/activities/data/data-tables-background-information, bei den meisten Ländern zuletzt für 2016/2017 aktualisiert, dazu die Fußnoten 23 (Frankreich) und 24 (Litauen) des Berichts und Tabelle 22 (Finnland).",
   "indicators": {
     "levels": "primarstufe = ISCED 1 (in Österreich die Volksschule), sekundarstufe_1 = ISCED 2 (Mittelschule, AHS-Unterstufe). Der Bericht 2022/2023 fasst beide Stufen nicht zusammen.",
     "identified_sen_rate_pct": "2A.1: Kinder mit Förderbescheid (official decision of SEN), Anteil an allen Kindern der Schulstufe",
@@ -119,7 +119,7 @@
       "country_name": "Finnland",
       "primarstufe": {"identified_sen_rate_pct": 9.35, "inclusive_enrolment_pct": 35.42, "mainstream_enrolment_pct": 99.64, "separate_classes_pct": 64.22, "outside_mainstream_pct": 5.00, "inclusive_all_pupils_pct": 3.31, "outside_mainstream_all_pupils_pct": 0.47},
       "sekundarstufe_1": {"identified_sen_rate_pct": 10.78, "inclusive_enrolment_pct": 35.71, "mainstream_enrolment_pct": 99.73, "separate_classes_pct": 64.02, "outside_mainstream_pct": 6.90, "inclusive_all_pupils_pct": 3.85, "outside_mainstream_all_pupils_pct": 0.74},
-      "note": "Finnland zählt als inklusiv, wer mehr als die Hälfte des Unterrichts in einer Regelklasse hat, nicht erst ab 80 %."
+      "note": "Finnland zählt als inklusiv, wer mehr als die Hälfte des Unterrichts in einer Regelklasse hat, nicht erst ab 80 %. Die Anteile ergeben zusammen mehr als 100 %, obwohl der Bericht für alle Schulformen zusammen 100 % ausweist; einen Grund nennt er nicht."
     },
     "NLD": {
       "country_name": "Niederlande",
@@ -209,7 +209,7 @@
       "country_name": "Litauen",
       "primarstufe": {"identified_sen_rate_pct": 20.23, "inclusive_enrolment_pct": 96.78, "mainstream_enrolment_pct": 99.04, "separate_classes_pct": 2.27, "outside_mainstream_pct": 4.30, "inclusive_all_pupils_pct": 19.57, "outside_mainstream_all_pupils_pct": 0.87},
       "sekundarstufe_1": {"identified_sen_rate_pct": 9.95, "inclusive_enrolment_pct": 88.21, "mainstream_enrolment_pct": 92.27, "separate_classes_pct": 4.06, "outside_mainstream_pct": 10.90, "inclusive_all_pupils_pct": 8.78, "outside_mainstream_all_pupils_pct": 1.08},
-      "note": "Der Besuch einer Regelklasse gilt als inklusiv; die Stundenanteile werden nicht gemessen."
+      "note": "Die Anteile ergeben zusammen mehr als 100 %; laut Bericht können Kinder anderer Altersgruppen mitgezählt sein. Der Besuch einer Regelklasse gilt als inklusiv; die Stundenanteile werden nicht gemessen."
     },
     "BGR": {
       "country_name": "Bulgarien",
@@ -227,7 +227,7 @@
       "country_name": "Zypern",
       "primarstufe": {"identified_sen_rate_pct": 10.84, "inclusive_enrolment_pct": 88.96, "mainstream_enrolment_pct": 97.45, "separate_classes_pct": 8.49, "outside_mainstream_pct": 2.55, "inclusive_all_pupils_pct": 9.64, "outside_mainstream_all_pupils_pct": 0.28},
       "sekundarstufe_1": {"identified_sen_rate_pct": 11.62, "inclusive_enrolment_pct": 96.33, "mainstream_enrolment_pct": 101.58, "separate_classes_pct": 5.25, "outside_mainstream_pct": 3.67, "inclusive_all_pupils_pct": 11.20, "outside_mainstream_all_pupils_pct": 0.43},
-      "note": "Der Besuch einer Regelklasse gilt als inklusiv; die Stundenanteile werden nicht gemessen."
+      "note": "In der Sekundarstufe I ergeben die Anteile zusammen mehr als 100 %; einen Grund nennt der Bericht nicht. Der Besuch einer Regelklasse gilt als inklusiv; die Stundenanteile werden nicht gemessen."
     },
     "SRB": {
       "country_name": "Serbien",
