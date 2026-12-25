@@ -123,3 +123,23 @@ def test_rde_faktoren():
     roh = _roh("energie_klima_pack.json")
     assert "Konformitätsfaktor 2,1 (Euro 6d-temp, 168 mg/km) und 1,43" in roh
     assert round(80 * 2.1) == 168 and round(80 * 1.43) == 114
+
+
+# Live-Probe zu #336 (22.12.2026): Das Verdict stuetzte die Feststellung vom
+# 11.11.2025 auf Antraege bis Juni 2026 und rechnete 39,1 % (2022/23) auf die
+# 29.700 von 2023/24 um („ca. 11.600"). Jede Zahl steht jetzt bei ihrem Zeitraum.
+
+def test_asylantraege_gehoeren_zur_einstufung_2026():
+    text = _build_eu_pakt_results(PAKT, "eu-pakt erheblich gefordert")[0]["display_value"]
+    pool_2026, pool_2027 = text.split("GETRENNT DAVON das Pooljahr 2027")
+    assert "11. November 2025" in pool_2026 and "242.100" not in pool_2026
+    assert "6. November 2026" in pool_2027 and "242.100" in pool_2027
+    recht = PAKT["data"]["at_ausnahme_rechtsgrundlage"]
+    assert recht.index("6. November 2026") < recht.index("242.100")
+
+
+def test_spf_anteil_steht_bei_seiner_grundzahl():
+    teil = SPF["headline"].split("2022/23")[1]
+    assert "29.096" in teil and "11.378 (39,1 %)" in teil and "17.718 (60,9 %)" in teil
+    assert "nicht auf die 29.700 von 2023/24 umgerechnet" in \
+        SPF["data"]["kernsatz_fuer_synthesizer"]
