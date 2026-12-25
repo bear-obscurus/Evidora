@@ -1,7 +1,7 @@
 """DataCommons ClaimReview — lokaler Index historischer Faktenchecks.
 
-Lädt den DataCommons ClaimReview Feed (CC BY 4.0, ~93.000 Einträge, täglich
-aktualisiert) und filtert deutschsprachige/europäische Einträge heraus.
+Lädt den DataCommons ClaimReview Feed (CC BY 4.0, täglich aktualisiert,
+Größe schwankt stark: 202 MB am 23.12.2026, 950 MB am 25.12.) und filtert deutschsprachige/europäische Einträge heraus.
 Die gefilterten Einträge werden lokal gespeichert und per MiniLM semantisch
 durchsuchbar gemacht.
 
@@ -33,6 +33,7 @@ Tests: ``tests/test_datacommons_hintergrund.py``.
 """
 
 import asyncio
+import codecs
 import hashlib
 import json
 import logging
@@ -64,6 +65,14 @@ _index: list[dict] | None = None
 _embeddings = None
 _index_ts: float = 0
 INDEX_TTL = 86400  # 24 hours
+
+# Der Feed wird stueckweise gelesen, sein Speicherbedarf haengt nicht an der
+# Groesse. Die Obergrenze schuetzt nur vor endloser Arbeit: 3 GB sind gut das
+# Dreifache des bisher groessten Feeds (950 MB am 25.12.2026).
+MAX_FEED_BYTES = 3_000_000_000
+FEED_STUECK = 1_000_000
+# Ein Eintrag hat wenige KB. Wird er laenger, stimmt das Format nicht mehr.
+MAX_ELEMENT_ZEICHEN = 8_000_000
 _neuaufbau_task: asyncio.Task | None = None
 
 # German-language fact-checkers and European orgs to keep
@@ -152,77 +161,148 @@ def _extract_entry(raw: dict) -> dict | None:
     }
 
 
-async def _download_and_filter() -> list[dict]:
-    """Stream-download the DataCommons feed, filter for DE/EU entries."""
-    try:
-        async with polite_client(timeout=120.0) as client:
-            # Stream the large JSON file
-            async with client.stream("GET", FEED_URL) as resp:
-                resp.raise_for_status()
-
-                chunks = []
-                async for chunk in resp.aiter_bytes(chunk_size=1_000_000):
-                    chunks.append(chunk)
-
-        # Dekodieren, Parsen und Filtern im Thread: das sind Sekunden reiner
-        # CPU-Arbeit an 200 MB, die vorher in der Event-Loop liefen.
-        return await asyncio.to_thread(_parse_and_filter, chunks)
-    except Exception as e:
-        logger.error(f"DataCommons download failed: {e}")
-        return []
+class FeedUnbrauchbar(Exception):
+    """Der Feed laesst sich nicht vollstaendig lesen; der alte Index bleibt."""
 
 
-def _parse_and_filter(chunks: list[bytes]) -> list[dict]:
-    """Feed-Bytes -> gefilterte DE/EU-Eintraege (laeuft im Thread)."""
-    entries = []
+# Zeichenketten zuerst: Klammern INNERHALB einer Zeichenkette zaehlen nicht.
+# Ein einzelnes Anfuehrungszeichen am Schluss heisst: Zeichenkette offen.
+_KLAMMERN = re.compile(r'"[^"\\]*(?:\\.[^"\\]*)*"|["{}\[\]]', re.S)
+_TRENNER = re.compile(r"[\s,]*")
+_FELD_BEGINN = re.compile(r'"dataFeedElement"\s*:\s*\[')
+# Ersatzzeichen-Escapes, an denen der Parser haengen bleiben kann
+_KAPUTTE_ESCAPES = re.compile(r"\\u[dD][89abAB][0-9a-fA-F]{2}(?!\\u)")
 
-    try:
-        raw = b"".join(chunks).decode("utf-8", errors="replace")
-        chunks.clear()
 
-        logger.info(f"DataCommons: downloaded {len(raw) // 1_000_000} MB")
+def _element_ende(text: str, start: int) -> int | None:
+    """Ende des JSON-Werts ab ``start`` nach Klammern; ``None``, wenn er noch offen ist."""
+    tiefe = 0
+    for m in _KLAMMERN.finditer(text, start):
+        z = m.group()
+        if z == '"':
+            return None
+        if z in "{[":
+            tiefe += 1
+        elif z in "}]":
+            tiefe -= 1
+            if tiefe <= 0:
+                return m.end()
+    return None
 
-        # Parse the DataFeed JSON — handle encoding errors gracefully
+
+class _FeedLeser:
+    """Liest den Feed Stueck fuer Stueck und behaelt nur die DE/EU-Eintraege.
+
+    Im Speicher liegt immer nur ein Stueck plus das angefangene Element, egal
+    wie gross der Feed ist. Ein defektes Element wird uebersprungen und
+    gezaehlt, statt den ganzen Abruf zu verwerfen.
+    """
+
+    def __init__(self):
+        self._text = codecs.getincrementaldecoder("utf-8")(errors="replace")
+        self._json = json.JSONDecoder()
+        self._puffer = ""
+        self._im_feld = False
+        self._gesehen: set[str] = set()
+        self.fertig = False          # schliessende Klammer der Liste gesehen
+        self.elemente = 0
+        self.defekt = 0
+        self.eintraege: list[dict] = []
+
+    def lies(self, stueck: bytes) -> None:
+        """Ein Stueck verarbeiten (CPU-Arbeit, laeuft im Thread)."""
+        if self.fertig:
+            return
+        self._puffer += self._text.decode(stueck)
+        pos = 0
+        if not self._im_feld:
+            m = _FELD_BEGINN.search(self._puffer)
+            if not m:
+                if len(self._puffer) > MAX_ELEMENT_ZEICHEN:
+                    raise FeedUnbrauchbar("Liste dataFeedElement nicht gefunden")
+                return
+            self._im_feld, pos = True, m.end()
+        while True:
+            pos = _TRENNER.match(self._puffer, pos).end()
+            if pos >= len(self._puffer):
+                break
+            if self._puffer[pos] == "]":
+                self.fertig, self._puffer = True, ""
+                return
+            try:
+                element, pos = self._json.raw_decode(self._puffer, pos)
+            except json.JSONDecodeError:
+                ende = _element_ende(self._puffer, pos)
+                if ende is None:                       # Rest kommt im naechsten Stueck
+                    if len(self._puffer) - pos > MAX_ELEMENT_ZEICHEN:
+                        raise FeedUnbrauchbar("Element ohne Ende")
+                    break
+                try:
+                    element = json.loads(_KAPUTTE_ESCAPES.sub("", self._puffer[pos:ende]))
+                except json.JSONDecodeError:
+                    element = None
+                pos = ende
+            self._nimm(element)
+        self._puffer = self._puffer[pos:]
+
+    def _nimm(self, element) -> None:
+        self.elemente += 1
         try:
-            data = json.loads(raw)
-        except json.JSONDecodeError:
-            # Fix common issues: invalid unicode escapes
-            raw_fixed = re.sub(r'\\u[dD][89abAB][0-9a-fA-F]{2}(?!\\u)', '', raw)
-            data = json.loads(raw_fixed)
-
-        elements = data.get("dataFeedElement", [])
-
-        for element in elements:
             items = element.get("item") or []
-            if isinstance(items, dict):
-                items = [items]
-            for item in items:
-                if not isinstance(item, dict):
-                    continue
-                if item.get("@type") != "ClaimReview":
+            for item in [items] if isinstance(items, dict) else items:
+                if not isinstance(item, dict) or item.get("@type") != "ClaimReview":
                     continue
                 if not _is_relevant_entry(item):
                     continue
                 entry = _extract_entry(item)
-                if entry:
-                    entries.append(entry)
+                if not entry:
+                    continue
+                key = entry["claim"].lower()[:100]
+                if key not in self._gesehen:
+                    self._gesehen.add(key)
+                    self.eintraege.append(entry)
+        except (AttributeError, TypeError):
+            self.defekt += 1
 
-        # Deduplicate by claim text
-        seen = set()
-        unique = []
-        for e in entries:
-            key = e["claim"].lower()[:100]
-            if key not in seen:
-                seen.add(key)
-                unique.append(e)
-        entries = unique
 
-        logger.info(f"DataCommons: {len(entries)} DE/EU entries extracted from {len(elements)} feed elements")
+async def _download_and_filter() -> list[dict]:
+    """Feed stueckweise laden und dabei auf DE/EU-Eintraege filtern.
 
+    Bis 25.12.2026 lag der ganze Feed im Speicher, mehrfach: als Bytes, als
+    Text und als Objekte. Als Spam ihn an einem Tag von 340 auf 950 MB
+    wachsen liess, riss das Backend das 3-GB-Limit, und zwar nach jedem
+    Neustart wieder. Jetzt haengt der Bedarf nicht mehr an der Feed-Groesse.
+
+    Ein unvollstaendiger oder zu grosser Feed liefert ``[]``; der Aufrufer
+    behaelt dann den alten Index.
+    """
+    leser, geladen = _FeedLeser(), 0
+    try:
+        async with polite_client(timeout=120.0) as client:
+            async with client.stream("GET", FEED_URL) as resp:
+                resp.raise_for_status()
+                laenge = resp.headers.get("content-length", "")
+                if laenge.isdigit() and int(laenge) > MAX_FEED_BYTES:
+                    raise FeedUnbrauchbar(f"{int(laenge) // 1_000_000} MB, erlaubt sind "
+                                          f"{MAX_FEED_BYTES // 1_000_000}")
+                async for chunk in resp.aiter_bytes(chunk_size=FEED_STUECK):
+                    geladen += len(chunk)
+                    if geladen > MAX_FEED_BYTES:
+                        raise FeedUnbrauchbar(f"mehr als {MAX_FEED_BYTES // 1_000_000} MB")
+                    # Im Thread und in kleinen Stuecken: Dazwischen kommt die
+                    # Event-Loop dran, und der Download wartet auf den Leser.
+                    await asyncio.to_thread(leser.lies, chunk)
+                    if leser.fertig:
+                        break
+        if not leser.fertig:
+            raise FeedUnbrauchbar(f"bricht nach {geladen // 1_000_000} MB ab")
     except Exception as e:
-        logger.error(f"DataCommons parse failed: {e}")
-
-    return entries
+        logger.error(f"DataCommons download failed: {type(e).__name__}: {e}")
+        return []
+    logger.info(
+        f"DataCommons: {len(leser.eintraege)} DE/EU entries extracted from "
+        f"{leser.elemente} feed elements ({geladen // 1_000_000} MB, {leser.defekt} defekt)")
+    return leser.eintraege
 
 
 # ---------------------------------------------------------------------------

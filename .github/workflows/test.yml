@@ -705,6 +705,10 @@ jobs:
     #   - test_wahlbeteiligung_werte  (F: Prod nannte 2014 als Tief der
     #                                  EU-Wahl-Beteiligung, es war 2004;
     #                                  Werte 2024 laut BMI)
+    #   - test_datacommons_feed_speicher   (der ClaimReview-Feed wuchs durch
+    #     Spam auf 950 MB und riss am 25.12.2026 das Speicherlimit nach jedem
+    #     Start; er wird jetzt stueckweise gelesen, ein halber oder zu grosser
+    #     Feed ersetzt den Index nicht)
     #   - test_easie_amtliche_werte   (EASIE: keine der 17 pruefbaren
     #                                  Inklusionsquoten stand so im Bericht,
     #                                  8 Laender kamen in ihm nicht vor;
@@ -749,6 +753,7 @@ jobs:
             tests/test_konsens_exact_only.py \
             tests/test_ner_einmal_laden.py \
             tests/test_datacommons_hintergrund.py \
+            tests/test_datacommons_feed_speicher.py \
             tests/test_messwerkzeuge.py \
             tests/test_cordis_zip_formats.py \
             tests/test_freshness_cache_health.py \
