@@ -302,12 +302,13 @@ def _threshold_claims(text: str) -> set[str]:
 # keine Regel, und das Embedding trennt Nachbarn schlecht: derselbe Satz mit
 # getauschtem Bundesland lag in 240 von 952 Paaren über der Schwelle.
 def _place_mismatch(a: str, b: str) -> bool:
-    """True, wenn die Claims nicht genau dieselben Orte nennen.
+    """True, wenn die Claims nicht dieselben Orte in derselben Reihenfolge
+    nennen.
 
     Auch ein EINSEITIG genannter Ort zählt: „Die Armut sinkt weltweit" und
-    „Die Armut sinkt" (cos 0,921) sind zwei Fragen. Die Reihenfolge zählt
-    nicht; „A exportiert nach B" gegen „B nach A" erkennt diese Regel also
-    nicht.
+    „Die Armut sinkt" (cos 0,921) sind zwei Fragen. Die Reihenfolge zählt,
+    weil sie die Rollen verteilt: „Österreich exportiert mehr Strom nach
+    Deutschland" und die Umkehrung liegen bei cos 0,990.
     """
     return orte(a) != orte(b)
 
@@ -330,7 +331,8 @@ def _polarity_mismatch(a: str, b: str) -> bool:
           ('mehr als 200'), die andere keine oder eine andere Zahl bzw.
           die andere Richtung ('unter 300' vs. 'über 300'), ODER
       (7) sie nennen nicht dieselben ORTE ('Tschechien' vs. 'die Slowakei',
-          'in Wien' vs. 'in Graz', 'in der EU' vs. 'in Europa').
+          'in Wien' vs. 'in Graz', 'in der EU' vs. 'in Europa') oder
+          dieselben in anderer Reihenfolge ('A schuldet B' vs. 'B schuldet A').
 
     (3) und (4) kamen 2026-07-27 dazu, nachdem die Live-Verifikation der
     QA100-Fixes zeigte, dass Satz-Embeddings die Argument-Reihenfolge

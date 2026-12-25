@@ -14,6 +14,9 @@ Die Paare unten laufen über ``_polarity_mismatch`` und ``get``, nicht über
 das neue Modul. So sind sie gegen den alten Code rot, weil er falsch
 antwortet, und nicht, weil ein Import fehlt.
 
+Auch dieselben Orte mit vertauschten Rollen sperren („A schuldet B" gegen
+„B schuldet A", cos bis 0,999).
+
 Modellfrei: Die Embeddings der End-to-End-Tests sind gesetzt (cos 1,0), nur
 die Regel kann den Treffer verhindern.
 """
@@ -59,6 +62,21 @@ TSCHECHIEN = "Tschechien hat eine der höchsten Förderschulquoten in Europa."
     # Ein Ort mehr auf einer Seite
     ("Österreich hat mehr Ärzte als Deutschland",
      "Österreich hat mehr Ärzte als Deutschland und die Schweiz"),
+    # Dieselben Orte mit vertauschten Rollen (cos 0,990 bis 0,999)
+    ("Österreich exportiert mehr Strom nach Deutschland",
+     "Deutschland exportiert mehr Strom nach Österreich"),
+    ("Österreich importiert Strom aus Deutschland",
+     "Deutschland importiert Strom aus Österreich"),
+    ("Mehr Menschen ziehen von Wien nach Niederösterreich",
+     "Mehr Menschen ziehen von Niederösterreich nach Wien"),
+    ("Ungarn blockiert Hilfen für die Ukraine",
+     "Die Ukraine blockiert Hilfen für Ungarn"),
+    ("Deutschland schuldet Griechenland Geld",
+     "Griechenland schuldet Deutschland Geld"),
+    # Der bewusste Preis dafür: Diese Umstellung sagt dasselbe und läuft
+    # trotzdem einmal voll durch.
+    ("Deutschland bezieht Strom aus Frankreich",
+     "Aus Frankreich bezieht Deutschland Strom"),
 ])
 def test_anderer_ort_sperrt(a, b):
     assert _polarity_mismatch(a, b) is True, (a, b)
@@ -84,9 +102,12 @@ def test_anderer_ort_sperrt(a, b):
     ("Tschechen trinken viel Bier", "In Tschechien wird viel Bier getrunken"),
     ("Im europäischen Vergleich ist die Quote hoch",
      "Die Quote ist in Europa vergleichsweise hoch"),
-    # Reihenfolge der Orte ist keine Abweichung
+    # Mehrere Orte, gleiche Reihenfolge
     ("Deutschland bezieht Strom aus Frankreich",
-     "Aus Frankreich bezieht Deutschland Strom"),
+     "Bezieht Deutschland französischen Strom?"),
+    # Ein Ort doppelt genannt ändert nichts
+    ("Österreich hat mehr Ärzte als Deutschland",
+     "Österreich hat mehr Ärzte als Deutschland, sagen Österreicher"),
     # Kein Ort auf beiden Seiten
     ("Hat Spinat viel Eisen?", "ist spinat eisenreich?"),
     # Eine Währung ist kein Ort (Paar aus dem Korpus, cos 0,996)
@@ -131,16 +152,17 @@ def test_passender_eintrag_wird_neben_dem_fremden_gefunden(cache):
 # --- Der Baustein ``orte`` --------------------------------------------------
 
 @pytest.mark.parametrize("text,erwartet", [
-    ("In Niger und Nigeria", {"NER", "NGA"}),
-    ("Wiener Neustadt", {"wiener neustadt"}),
-    ("Sachsen-Anhalt und Niedersachsen", {"DE-ST", "DE-NI"}),
-    ("Südtirol", {"SUEDTIROL"}),
-    ("Oberösterreich", {"AT-4"}),
-    ("Osteuropa", {"OSTEUROPA"}),
-    ("Sankt Pölten, St. Pölten und St.Pölten", {"st. poelten"}),
-    ("Französinnen, Russinnen und Türkinnen", {"FRA", "RUS", "TUR"}),
-    ("die Europäische Union", {"EU"}),
-    ("Kosovaren im Kosovo", {"KOSOVO"}),
+    ("In Niger und Nigeria", ("NER", "NGA")),
+    ("In Nigeria und Niger", ("NGA", "NER")),
+    ("Wiener Neustadt", ("wiener neustadt",)),
+    ("Sachsen-Anhalt und Niedersachsen", ("DE-ST", "DE-NI")),
+    ("Südtirol", ("SUEDTIROL",)),
+    ("Oberösterreich", ("AT-4",)),
+    ("Osteuropa", ("OSTEUROPA",)),
+    ("Sankt Pölten, St. Pölten und St.Pölten", ("st. poelten",)),
+    ("Französinnen, Russinnen und Türkinnen", ("FRA", "RUS", "TUR")),
+    ("die Europäische Union", ("EU",)),
+    ("Kosovaren im Kosovo", ("KOSOVO",)),
 ])
 def test_orte_erkennt(text, erwartet):
     from services._orte import orte
@@ -158,7 +180,7 @@ def test_orte_erkennt(text, erwartet):
 ])
 def test_orte_meldet_keinen_ort(text):
     from services._orte import orte
-    assert orte(text) == frozenset()
+    assert orte(text) == ()
 
 
 def test_jeder_laendername_wird_erkannt():

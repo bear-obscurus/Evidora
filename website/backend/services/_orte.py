@@ -28,9 +28,18 @@ Allein reicht sie nicht:
 Dort ergänzen geht auch nicht: 15 Konnektoren leiten aus der Tabelle ab,
 welches Land sie abfragen. Ein „Wien" darin würde ihr Verhalten ändern.
 
+DIE REIHENFOLGE ZÄHLT
+---------------------
+„Deutschland schuldet Griechenland Geld" und „Griechenland schuldet
+Deutschland Geld" nennen dieselben Orte und sagen das Gegenteil (cos 0,999).
+Beim Vergleich als Menge blieb der Tausch in 190 von 226 Testclaims mit zwei
+Orten unbemerkt. Deshalb liefert ``orte`` eine Folge. Der Preis: „Aus
+Frankreich bezieht Deutschland Strom" trifft „Deutschland bezieht Strom aus
+Frankreich" nicht mehr. Im Testkorpus kostet das 2 von 763 Treffern.
+
 EIN FALSCHER FUND SCHADET NICHT
 -------------------------------
-Die Ortsmenge wird nur verglichen, und eine Abweichung VERHINDERT einen
+Die Ortsfolge wird nur verglichen, und eine Abweichung VERHINDERT einen
 Treffer. Ein irrtümlich erkannter Ort („Hamburger" als Speise) kostet
 schlimmstenfalls einen Cache-Treffer, also einen normalen Lauf. Deshalb darf
 hier „us" stehen, das ``_laender`` wegen des englischen Pronomens auslässt.
@@ -289,17 +298,20 @@ def _verzeichnis() -> dict[str, tuple[re.Pattern[str], tuple[str, ...]]]:
 _WORTANFANG = re.compile(r"(?<![a-z0-9])[a-z]")
 
 
-def orte(text: str) -> frozenset[str]:
-    """Schlüssel aller im Text genannten Orte, leer wenn keiner genannt ist."""
+def orte(text: str) -> tuple[str, ...]:
+    """Schlüssel der genannten Orte in Satzreihenfolge, jeder einmal.
+
+    Leer, wenn keiner genannt ist.
+    """
     if not text:
-        return frozenset()
+        return ()
     verzeichnis = _verzeichnis()
     # ``__wrapped__``: ``normalisiere`` merkt sich seine Eingaben ohne
     # Ablauf. Ein Claim darf laut Datenschutzerklärung höchstens 30 Minuten
     # im Arbeitsspeicher bleiben, also geht er am Zwischenspeicher vorbei.
     # Aus demselben Grund hat auch diese Funktion keinen.
     heu = normalisiere.__wrapped__(text)
-    gefunden: set[str] = set()
+    gefunden: dict[str, None] = {}      # dict statt set: behält die Reihenfolge
     pos = 0
     while wort := _WORTANFANG.search(heu, pos):
         pos = wort.end()
@@ -309,6 +321,7 @@ def orte(text: str) -> frozenset[str]:
         muster, schluessel = eintrag
         fund = muster.match(heu, wort.start())
         if fund:
-            gefunden.add(schluessel[fund.lastindex - 1])
+            gefunden.setdefault(schluessel[fund.lastindex - 1])
             pos = fund.end()     # Fundstelle verbraucht, siehe _laender Regel 3
-    return frozenset(gefunden - {""})
+    gefunden.pop("", None)
+    return tuple(gefunden)
