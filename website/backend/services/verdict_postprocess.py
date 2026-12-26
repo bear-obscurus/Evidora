@@ -758,6 +758,35 @@ def _in_zeitangabe(zeitangaben, start, end):
 # die Pattern E, F und H; E liest dort nur Zahlen mit Prozentzeichen.
 _PROZENT_RE = re.compile(r"[\s-]*(?:%|prozent)")
 
+# Und umgekehrt (26.12.2026): Zaehlt die Schwelle etwas ("ueber 20 Hallen-
+# baeder", "9 Millionen", "1000 Euro"), ist ein Prozentwert nie der gesuchte.
+# "Zwoelf Hallenbaeder; 38 % der Besuche entfallen auf Kinder" bestaetigte in
+# E "ueber 20" und widerlegte in H "unter 20".
+#
+# Ein fehlendes Prozentzeichen allein genuegt nicht: "Die Inflation liegt
+# ueber 10" und "der HbA1c sollte unter 6,5 liegen" meinen Prozent. Gezaehlt
+# wird nur, wenn direkt hinter der Zahl eine Groessenordnung, eine Waehrung
+# oder ein Wort steht, das kein Funktionswort ist. Fehlt ein Wort in der
+# Liste, bleibt eine Korrektur aus; falsch gedreht wird dadurch nichts.
+_SCHWELLE_ZAEHLT_RE = re.compile(
+    r"\s*(?:€|\$|(?!(?:prozent\w*|"
+    r"der|die|das|des|dem|den|ein|eine|einem|einen|einer|"
+    r"und|oder|aber|sondern|bis|als|wie|weil|wenn|dass|"
+    r"auf|aus|bei|beim|für|fuer|gegen|laut|mit|nach|pro|seit|vom|von|vor|"
+    r"während|zum|zur|zwischen|über|ueber|unter|"
+    r"nicht|nie|auch|noch|nur|schon|heute|derzeit|aktuell|"
+    r"ist|sind|war|waren|sein|wird|werden|wurde|wurden|hat|haben|"
+    r"liegt|liegen|lag|lagen|gelegen|bleibt|bleiben|blieb|beträgt|betragen|"
+    r"betrug|steigt|steigen|stieg|gestiegen|sinkt|sinken|sank|gesunken|"
+    r"fällt|fallen|fiel|gefallen|gesenkt|geklettert|gewachsen|"
+    r"erreicht|erreichen|ausmacht|ausmachen|kommt|kommen|soll|sollte"
+    r")\b)[a-zäöüß]{3,})")
+
+# Das untere Ende einer Prozent-Spanne traegt sein Zeichen nicht selbst:
+# "35–40 %", "zwischen 58 und 80 %", "von 12 auf 38 %".
+_PROZENTWERT_RE = re.compile(
+    r"(?:\s*(?:–|-|bis|und|auf)\s*\d[\d.]*(?:,\d+)?)?[\s-]*(?:%|prozent)")
+
 
 def _n_inhaltswoerter(claim_lower):
     """Inhaltswoerter des Claims, normalisiert — der Anker fuer die
@@ -2445,6 +2474,7 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
             threshold_val = None
             threshold_unit = None  # None, "mio", "mrd"
             threshold_is_pct = False
+            threshold_counts = False
 
             # Step 1: extract threshold from claim
             # Try word-based numbers first ("über eine Million")
@@ -2456,6 +2486,8 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                 if word_m and not schwelle_verneint(claim_lower,
                                                     word_m.start()):
                     threshold_val = val
+                    threshold_counts = bool(_SCHWELLE_ZAEHLT_RE.match(
+                        claim_lower, word_m.end()))
                     break
 
             # Try digit-based thresholds ("über 1000", "über 1.000")
@@ -2478,6 +2510,9 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                         pass
                     threshold_is_pct = bool(
                         _PROZENT_RE.match(claim_lower, thr_match.end()))
+                    threshold_counts = bool(
+                        _SCHWELLE_ZAEHLT_RE.match(claim_lower,
+                                                  thr_match.end(1)))
                     # Check for Mio/Mrd multiplier
                     after_num = claim_lower[thr_match.end():]
                     if re.match(r"\s*(?:mio\.?|millionen?)", after_num):
@@ -2539,6 +2574,10 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                     # nicht die 102 aus "Eurobarometer 102". Von "35–40 %"
                     # bleibt das obere Ende, und das entscheidet hier.
                     if threshold_is_pct and not _PROZENT_RE.match(
+                            summary_lower, nm.end()):
+                        continue
+                    # Und eine Anzahl bestätigt kein Prozentwert.
+                    if threshold_counts and _PROZENTWERT_RE.match(
                             summary_lower, nm.end()):
                         continue
 
@@ -2997,7 +3036,7 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
             _h_confirm_ok = not _neg_elsewhere
             if _thr and _thr > 0:
                 _cands = []
-                _h_zeitwerte = []
+                _h_fremde = []
                 if _thr_is_pct:
                     _claim_ents = [
                         e for e in (_AT_BUNDESLAENDER
@@ -3021,6 +3060,8 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                     # >=2 Entitäten: ambig — Pattern-G-Territorium
                 else:
                     _h_zeitangaben = _zeitangaben(summary_lower)
+                    _thr_counts = bool(_SCHWELLE_ZAEHLT_RE.match(
+                        claim_lower, thr_m.end(2)))
                     for nm in re.finditer(
                             r"(\d{1,3}(?:[.\xa0 ]\d{3})+(?:,\d+)?"
                             r"|\d+(?:,\d+)?)", summary_lower):
@@ -3036,24 +3077,27 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                                     r"milliarden|%|prozent|€|euro|eur)",
                                     _tail)):
                             continue
-                        if _in_zeitangabe(_h_zeitangaben,
-                                          nm.start(), nm.end()):
-                            _h_zeitwerte.append(v)
+                        if (_in_zeitangabe(_h_zeitangaben,
+                                           nm.start(), nm.end())
+                                or (_thr_counts and _PROZENTWERT_RE.match(
+                                    summary_lower, nm.end()))):
+                            _h_fremde.append(v)
                             continue
                         _cands.append(v)
                 # Schwellen-Echo (die Schwelle selbst zitiert) +
                 # Größenordnungs-Fenster
-                _cands, _h_zeitwerte = (
+                _cands, _h_fremde = (
                     [v for v in werte
                      if abs(v - _thr) / _thr > 0.005
                      and _thr / 10 <= v <= _thr * 10]
-                    for werte in (_cands, _h_zeitwerte))
-                # Datumsteile (26.12.2026) sind nie der Wert: "unter 5
-                # Atomkraftwerke" + "(Stand 2026-10) keine mehr" machte aus
-                # true ein false. Liegen sie auf der anderen Seite der
-                # Schwelle als die echten Werte, schweigt H wie bisher —
-                # sonst urteilte es neu, wo es nur Altersangaben sieht.
-                if len({v > _thr for v in _cands + _h_zeitwerte}) > 1:
+                    for werte in (_cands, _h_fremde))
+                # Datumsteile sind nie der Wert, Prozentwerte sind es nicht
+                # bei Anzahlen (26.12.2026): "unter 5 Atomkraftwerke" +
+                # "(Stand 2026-10) keine mehr" machte aus true ein false.
+                # Liegen sie auf der anderen Seite der Schwelle als die
+                # echten Werte, schweigt H wie bisher — sonst urteilte es
+                # neu, wo es nur Altersangaben sieht.
+                if len({v > _thr for v in _cands + _h_fremde}) > 1:
                     _cands = []
                 if _cands:
                     _above = [v for v in _cands if v > _thr]
