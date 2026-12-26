@@ -545,6 +545,91 @@ def test_foerderbedarf_karte_nennt_jede_bezugsgroesse_und_passt_ins_budget():
                 assert "der Kinder mit Förderbescheid" in satz or "aller Kinder" in satz, satz
 
 
+# „In der Mittelschule besucht in Österreich ein Drittel der Kinder mit
+# Förderbedarf eine Sonderschule" bekam ``mostly_false`` (3 von 3, 26.12.2026):
+# Die Karte begann mit 46,6 % der Primarstufe, die gefragten 33,7 % standen
+# nur in der Beschreibung.
+
+@pytest.mark.parametrize("claim, land, anfang, danach", [
+    ("In der Mittelschule besucht in Österreich ein Drittel der Kinder mit Förderbedarf eine Sonderschule",
+     "AT", "33,7% der Kinder mit Förderbescheid lernen", "46,6% der Kinder mit Förderbescheid"),
+    ("In der Unterstufe werden in Österreich zwei Drittel der Kinder mit Förderbedarf inklusiv unterrichtet",
+     "AT", "66,3% der Kinder mit Förderbescheid inklusiv", "53,4% der Kinder mit Förderbescheid"),
+    ("In der Schweiz besucht in der Sekundarstufe mehr als die Hälfte der Kinder mit Förderbedarf eine Sonderschule",
+     "CH", "59,2% der Kinder mit Förderbescheid lernen", "49,4% der Kinder mit Förderbescheid"),
+    ("In der Sekundarstufe I gehen in Deutschland mehr Kinder in die Sonderschule als in Italien",
+     "DE", "3,1% aller Kinder lernen außerhalb der Regelschule — im Vergleich: IT 0,01% aller Kinder.",
+     "2,9% aller Kinder"),
+    ("An Hauptschulen in Deutschland ist die Inklusionsquote niedrig",
+     "DE", "53,7% (berechnet", "49,7% (berechnet"),
+])
+def test_frage_zur_mittelschule_beginnt_mit_der_sekundarstufe(claim, land, anfang, danach):
+    karte = _karte(claim, land)
+    assert karte["display_value"].startswith(f"{land}, Sekundarstufe I 2022/2023: {anfang}")
+    assert karte["indicator_name"].endswith("(Sekundarstufe I)")
+    assert karte["description"].startswith(f"Primarstufe 2022/2023: {danach}")
+    assert easie._fmt_pct(karte["value"]) in (None, anfang.split()[0])
+
+
+def test_mittelschul_vergleich_nennt_ueberall_dieselbe_stufe():
+    treffer = {r["indicator"]: r for r in _suche(
+        "Im EU-Vergleich besuchen in Österreichs Mittelschulen viele Kinder mit Förderbedarf eine Sonderschule")}
+    rang = treffer["easie_separate_ranking"]
+    assert rang["indicator_name"].endswith("Rangliste Sekundarstufe I: außerhalb der Regelschule")
+    assert rang["display_value"].startswith("Österreich 33,7% der Kinder mit Förderbescheid, Rang 5 von 22.")
+    mittel = treffer["easie_eu_average"]
+    assert mittel["value"] == 22.89 and "Sekundarstufe I 2022/2023: 22,9%" in mittel["display_value"]
+    assert mittel["description"].startswith("Primarstufe 2022/2023: 23,3%")
+    for r in treffer.values():
+        assert "Primarstufe" not in r["indicator_name"] + r["display_value"]
+
+
+@pytest.mark.parametrize("claim, land", [
+    ("In der Volksschule besucht in Österreich fast die Hälfte der Kinder mit Förderbedarf eine Sonderschule", "AT"),
+    ("In Österreich gehen viele Kinder mit Förderbedarf in die Sonderschule", "AT"),
+    ("In der Volksschule gehen in Österreich mehr Kinder mit Förderbedarf in die Sonderschule als in der Mittelschule", "AT"),
+    ("In der Sekundarstufe II gibt es in Österreich kaum Kinder mit Förderbedarf", "AT"),
+    ("Viele Sonderschüler in Deutschland bleiben ohne Hauptschulabschluss", "DE"),
+    # Schweizer Wortgebrauch: Mittelschule = Gymnasium, Unterstufe = 1. bis 3. Klasse
+    ("An Mittelschulen in der Schweiz gibt es kaum Kinder mit Förderbedarf", "CH"),
+    ("In der Unterstufe werden in der Schweiz viele Kinder mit Förderbedarf inklusiv beschult", "CH"),
+])
+def test_ohne_klare_frage_zur_sekundarstufe_bleibt_die_primarstufe_vorn(claim, land):
+    assert _karte(claim, land)["display_value"].startswith(f"{land}, Primarstufe 2022/2023:")
+
+
+def test_sekundarstufe_hat_dieselben_luecken_wie_die_primarstufe():
+    """Sonst stünde auf der umgestellten Karte „None aller Kinder"."""
+    for iso, land in LAENDER.items():
+        for feld in ("outside_mainstream_pct", "outside_mainstream_all_pupils_pct",
+                     "inclusive_enrolment_pct", "inclusive_enrolment_berechnet_pct"):
+            assert ((land["primarstufe"].get(feld) is None)
+                    == (land["sekundarstufe_1"].get(feld) is None)), (iso, feld)
+
+
+@pytest.mark.parametrize("sonderschule, mit_bedarf", [(False, False), (True, False), (True, True)])
+def test_sekundarstufen_karte_passt_mit_vier_laendern_ins_budget(sonderschule, mit_bedarf):
+    for iso, land in LAENDER.items():
+        if mit_bedarf and land["sekundarstufe_1"]["outside_mainstream_pct"] is None:
+            continue
+        for refs in combinations([i for i in ("LUX", "CHE", "BEL", "AUT", "FRA") if i != iso], 4):
+            text = easie._build_country_result(
+                iso, land, list(refs), LAENDER, DATEN, sonderschule, mit_bedarf,
+                ("sekundarstufe_1", "primarstufe"))["display_value"]
+            assert "None" not in text
+            assert len(text) <= 400, (len(text), text)
+
+
+def test_schweiz_hinweis_sagt_wofuer_die_schwelle_gilt():
+    """„ab 50 % statt ab 80 %" ließ offen, was ab dort zählt. Quelle: European
+    Agency, Schweiz, „Placement in a mainstream group/class implies over 50% of
+    the time" (26.12.2026)."""
+    note = LAENDER["CHE"]["note"]
+    satz = next(t for t in note.split(". ") if "80 %" in t)
+    assert "inklusiv beschult" in satz and "Regelklasse" in satz
+    assert "statt ab 80 %" not in note
+
+
 def test_auswahl_kommt_ohne_modell_aus(monkeypatch):
     """Der Seitenblick auf die Schulstatistik nimmt nur exakte Treffer."""
     from services import _topic_match
