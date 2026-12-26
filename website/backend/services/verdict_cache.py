@@ -44,6 +44,7 @@ from typing import Optional
 from services._reranker_backup import _get_model as _get_st_model
 from services._static_cache import get_data_version
 from services._log_redaktion import claim_kennung
+from services._menge_gruppe import andere_gruppe, andere_menge, andere_zahl
 from services._orte import orte
 
 logger = logging.getLogger("evidora")
@@ -332,7 +333,17 @@ def _polarity_mismatch(a: str, b: str) -> bool:
           die andere Richtung ('unter 300' vs. 'über 300'), ODER
       (7) sie nennen nicht dieselben ORTE ('Tschechien' vs. 'die Slowakei',
           'in Wien' vs. 'in Graz', 'in der EU' vs. 'in Europa') oder
-          dieselben in anderer Reihenfolge ('A schuldet B' vs. 'B schuldet A').
+          dieselben in anderer Reihenfolge ('A schuldet B' vs. 'B schuldet A'),
+          ODER
+      (8) beide nennen eine MENGE, aber nicht dieselbe ('fast die Hälfte' vs.
+          'die Mehrheit'), ODER
+      (9) beide nennen eine GRUPPE, aber nicht dieselbe ('Volksschule' vs.
+          'Mittelschule', 'Frauen' vs. 'Männer') oder mit vertauschten
+          Rollen, ODER
+     (10) jede Seite nennt eine ZAHL, die der anderen fehlt. (2) sieht das
+          nicht, sobald beide das Jahr teilen ('2024 … 40' vs. '2024 … 80').
+
+    (8) bis (10) stehen mit Messung und Grenzen in `_menge_gruppe.py`.
 
     (3) und (4) kamen 2026-07-27 dazu, nachdem die Live-Verifikation der
     QA100-Fixes zeigte, dass Satz-Embeddings die Argument-Reihenfolge
@@ -361,6 +372,8 @@ def _polarity_mismatch(a: str, b: str) -> bool:
     if _threshold_claims(a) != _threshold_claims(b):
         return True
     if _place_mismatch(a, b):
+        return True
+    if andere_menge(a, b) or andere_gruppe(a, b) or andere_zahl(a, b):
         return True
     return False
 
@@ -484,18 +497,22 @@ def get(claim: str, lang: str = "de") -> Optional[dict]:
         # Eintrag. Siehe die Begruendung an _schluessel().
         if key[0] != lang:
             continue
+        # Cosine: beide normalisiert -> Skalarprodukt. Zuerst gerechnet, weil
+        # es ein Bruchteil der Regeln kostet: Die laufen dann nur für die
+        # wenigen Kandidaten über der Schwelle statt für jeden Eintrag. Der
+        # Ausgang ist derselbe, und die Event-Loop steht nicht still.
+        score = float(np.dot(query_emb, emb))
+        if score < SEMANTIC_THRESHOLD or score <= best_score:
+            continue
         # Negations-/Polaritäts-Guard: MiniLM ist negations-blind, ein
         # semantischer Treffer auf eine GEGENTEILIGE Aussage würde das
         # invertierte Verdict liefern. Solche Kandidaten überspringen —
         # der Claim läuft dann durch die volle Pipeline (sicher).
         if _polarity_mismatch(claim, key[1]):
             continue
-        # Cosine: beide normalisiert -> Skalarprodukt
-        score = float(np.dot(query_emb, emb))
-        if score > best_score:
-            best_score = score
-            best_key = key
-            best_result = result
+        best_score = score
+        best_key = key
+        best_result = result
 
     if best_score >= SEMANTIC_THRESHOLD and best_result is not None:
         logger.info(
