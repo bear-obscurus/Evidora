@@ -27,7 +27,8 @@ Was fehlt, wird genannt, nicht uebergangen
 - Zeilen eines Modellaufrufs ohne Tokenangabe, getrennt nach Grund. Eine
   Ablehnung (``MISTRAL_CREDITS_EXHAUSTED``) hat nichts verbraucht; bei allen
   anderen ist der Verbrauch unbekannt und die Summe eine Untergrenze. Dazu
-  zaehlt auch die Ausgabe von ``analyse_lauf.py``, das keine Tokens mitschreibt.
+  zaehlt auch die Ausgabe von ``analyse_lauf.py`` bis zum 26.12.2026; seither
+  schreibt es ``usage`` mit.
 - Zeilen ohne ``zeit_utc``: Der Monat kommt dann aus dem Dateidatum.
 - Unlesbare Zeilen, doppelte Zeilen (Kopien), Tage ohne Prod-Log.
 
@@ -149,7 +150,7 @@ def angaben(zeile) -> list | None:
         if feld in zeile:
             wert = zeile[feld]
             return wert if isinstance(wert, list) else [wert]
-    if "analysis" in zeile and "dauer_s" in zeile:     # analyse_lauf.py: Aufruf ohne Zaehler
+    if "analysis" in zeile and "dauer_s" in zeile:     # analyse_lauf.py bis 26.12.2026: ohne Zaehler
         return []
     return None
 
