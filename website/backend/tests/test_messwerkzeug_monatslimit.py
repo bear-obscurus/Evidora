@@ -8,6 +8,7 @@ nichts mehr. Zwei Dinge fehlten:
    auch, was es nicht zaehlen kann.
 2. Das Laufskript machte nach der ersten Ablehnung weiter, 54 von 78 Aufrufen
    scheiterten nacheinander -> ``synthese_lauf.py`` und ``synthese_lauf.sh``.
+   ``analyse_lauf.py`` tat dasselbe und versuchte jede Eingabe zweimal.
 
 Modellfrei: Mistral ist ein ``httpx.MockTransport`` bzw. eine Attrappe, ssh, scp
 und docker sind Attrappen im PATH. Kein Netz, kein Server.
@@ -30,9 +31,10 @@ import pytest
 TOOLS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "messung")
 sys.path.insert(0, TOOLS)
 
+import analyse_lauf as al           # noqa: E402
 import synthese_lauf as sl          # noqa: E402
 import verbrauch as vb              # noqa: E402
-from services import ollama         # noqa: E402
+from services import claim_analyzer, ollama   # noqa: E402
 
 ECHTER_CLIENT = httpx.AsyncClient
 LIMIT = "MISTRAL_CREDITS_EXHAUSTED"
@@ -157,6 +159,140 @@ def test_der_echte_client_loest_den_abbruch_aus_und_der_status_steht_dabei(tmp_p
     z = zeilen(tmp_path / "synthese.jsonl")
     assert len(z) == 11 and len({x["id"] for x in z if x["content"]}) == 10
     assert all(len(x["usage"]) == 1 for x in z if x["content"])
+
+
+# --- analyse_lauf.py -----------------------------------------------------------
+
+def _eingaben(n):
+    return [{"id": str(i), "claim": f"Behauptung {i}"} for i in range(n)]
+
+
+def _ohne_warten(monkeypatch):
+    """Ersetzt die Wartezeiten; die Liste sagt, worauf gewartet wurde."""
+    gewartet, echt = [], asyncio.sleep
+
+    async def sofort(sekunden):
+        if sekunden:
+            gewartet.append(sekunden)
+        await echt(0)
+
+    monkeypatch.setattr(asyncio, "sleep", sofort)
+    return gewartet
+
+
+def test_analyse_nach_der_ersten_ablehnung_startet_keine_eingabe_mehr(monkeypatch):
+    """78 Eingaben, nach 24 Aufrufen ist das Limit erreicht. Der alte Stand rief
+    132-mal: jede der 54 abgelehnten Eingaben zweimal."""
+    gewartet = _ohne_warten(monkeypatch)
+    gerufen, geschrieben = [], []
+
+    async def analysiere(claim):
+        gerufen.append(claim)
+        nr = len(gerufen)
+        await asyncio.sleep(0)
+        if nr > 24:
+            raise ValueError(LIMIT)
+        return {"claim": claim}
+
+    stand = asyncio.run(al.lauf(_eingaben(78), analysiere, geschrieben.append))
+    assert len(gerufen) <= 24 + al.PARALLEL, "nur was schon lief, darf noch scheitern"
+    assert gewartet == [], "eine Ablehnung wird nicht wiederholt"
+    z = [json.loads(x) for x in geschrieben]
+    assert sum(x["analysis"] is not None for x in z) == 24
+    assert len(z) == len(gerufen) and stand["nicht_gestartet"] == 78 - len(z)
+    assert LIMIT in stand["abbruch"]
+
+
+def test_analyse_was_schon_laeuft_wird_fertig(monkeypatch):
+    monkeypatch.setattr(al, "PARALLEL", 2)
+    geschrieben = []
+
+    async def analysiere(claim):
+        if claim == "Behauptung 0":
+            await asyncio.sleep(0.02)
+            return {"bezahlt": True}
+        raise ValueError(LIMIT)
+
+    stand = asyncio.run(al.lauf(_eingaben(3), analysiere, geschrieben.append))
+    assert {x["id"]: x["analysis"] for x in map(json.loads, geschrieben)} == {"0": {"bezahlt": True}, "1": None}
+    assert stand["nicht_gestartet"] == 1
+
+
+def test_analyse_nach_dem_abbruch_kein_zweiter_versuch(monkeypatch):
+    """Wer wegen eines anderen Fehlers gerade wartet, ruft danach nicht mehr an."""
+    monkeypatch.setattr(al, "PARALLEL", 2)
+    _ohne_warten(monkeypatch)
+    gerufen, geschrieben = [], []
+
+    async def analysiere(claim):
+        gerufen.append(claim)
+        raise RuntimeError("502") if claim == "Behauptung 0" else ValueError(LIMIT)
+
+    asyncio.run(al.lauf(_eingaben(2), analysiere, geschrieben.append))
+    assert gerufen == ["Behauptung 0", "Behauptung 1"]
+    assert "502" in {x["id"]: x["fehler"] for x in map(json.loads, geschrieben)}["0"]
+
+
+def _analyse_main(tmp_path, monkeypatch, n):
+    pfad = tmp_path / "eingaben.json"
+    pfad.write_text(json.dumps(_eingaben(n)), encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["analyse_lauf.py", str(pfad)])
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    monkeypatch.setattr(al, "PARALLEL", 1)
+    # main() legt eine Huelle um den Filter; monkeypatch stellt das Original wieder her.
+    monkeypatch.setattr(claim_analyzer, "jahre_nachfiltern", claim_analyzer.jahre_nachfiltern)
+    return al.main()
+
+
+def _analyse_antwort(inhalt='{"claim": "x", "entities": []}'):
+    return httpx.Response(200, json={
+        "choices": [{"message": {"content": inhalt}}],
+        "usage": {"prompt_tokens": 1900, "completion_tokens": 200, "total_tokens": 2100}})
+
+
+@pytest.mark.parametrize("status", [402, 429, 401])
+def test_analyse_mit_dem_echten_dienst_bricht_ab_und_schreibt_tokens_mit(tmp_path, monkeypatch, capsys, status):
+    gewartet = _ohne_warten(monkeypatch)
+    gerufen = _mistral(monkeypatch, lambda nr: _analyse_antwort() if nr <= 3 else httpx.Response(status, json={}))
+    assert _analyse_main(tmp_path, monkeypatch, 10) == 3
+    assert len(gerufen) == 4 and gewartet == []
+
+    aus = capsys.readouterr()
+    z = [json.loads(x) for x in aus.out.splitlines()]      # stdout bleibt reines JSONL
+    assert [x["http_status"] for x in z] == [200, 200, 200, status]
+    assert [x["analysis"] is None for x in z] == [False, False, False, True]
+    assert f"HTTP {status}" in aus.err and "6 von 10" in aus.err
+    assert f"LLM API error: {status}" in aus.err, "Fehler des Dienstes bleiben auf stderr sichtbar"
+
+    # verbrauch.py zaehlt die drei bezahlten Aufrufe und die eine Ablehnung.
+    (tmp_path / "mess").mkdir()
+    (tmp_path / "mess" / "analyse.jsonl").write_text(aus.out, encoding="utf-8")
+    m = vb.messlaeufe_lesen(str(tmp_path / "mess"), z[0]["zeit_utc"][:7])
+    assert m["summe"].arten == {"analysis": Counter(aufrufe=3, eingabe=5700, cache=0, ausgabe=600)}
+    assert m["ohne"] == Counter({vb.MIT_FEHLER if status == 401 else vb.ABGELEHNT: 1})
+
+
+def test_analyse_erkennt_die_ablehnung_hinter_der_notfall_antwort(tmp_path, monkeypatch, capsys):
+    """Erste Antwort kein JSON, der zweite Modellaufruf wird abgelehnt: analyze_claim
+    faengt das ab und liefert die Notfall-Antwort. Sie ist kein Ergebnis."""
+    _ohne_warten(monkeypatch)
+    gerufen = _mistral(monkeypatch, lambda nr: _analyse_antwort("kein JSON") if nr == 1
+                       else httpx.Response(402, json={}))
+    assert _analyse_main(tmp_path, monkeypatch, 5) == 3
+    assert len(gerufen) == 2
+    z = [json.loads(x) for x in capsys.readouterr().out.splitlines()]
+    assert len(z) == 1 and z[0]["analysis"] is None and LIMIT in z[0]["fehler"]
+    assert len(z[0]["usage"]) == 1, "der erste Aufruf ist bezahlt"
+
+
+def test_analyse_ohne_ablehnung_laeuft_durch(tmp_path, monkeypatch, capsys):
+    """Auch die Notfall-Antwort nach zwei unlesbaren Antworten bleibt ein Ergebnis."""
+    gerufen = _mistral(monkeypatch, lambda nr: _analyse_antwort("kein JSON" if nr <= 2 else '{"claim": "x"}'))
+    assert _analyse_main(tmp_path, monkeypatch, 3) == 0
+    assert len(gerufen) == 4
+    z = [json.loads(x) for x in capsys.readouterr().out.splitlines()]
+    assert [bool(x["analysis"].get("_fallback")) for x in z] == [True, False, False]
+    assert [x["fehler"] for x in z] == [None] * 3
 
 
 def test_import_laedt_kein_backend():

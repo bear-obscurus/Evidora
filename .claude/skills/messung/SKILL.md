@@ -65,7 +65,7 @@ Eingabe-Tokens je Aufruf, Synthese rund 20.000, eine Prüfung gegen Prod rund
   | `prod_pruefen.py` | Prüfungen gegen Prod mit Test-Key: lokal starten, fortsetzbar, schreibt das Zeitfenster mit |
   | `verbrauch.py` | Tokens des Monats aus Prod-Logs und Messordnern, dazu der geplante Lauf (Schritt 2) |
   | `synthese_lauf.sh` | nur die Synthese auf festen Nachrichten, im Wartungs-Container: `synthese_lauf.sh <ordner> [laeufe] [parallel]`. Zeigt vorher den Verbrauch, bricht beim Limit ab, derselbe Aufruf holt Fehlendes nach. Im Hintergrund starten |
-  | `analyse_lauf.py` | nur die Analyse-Stufe, im Wartungs-Container mit flock (Aufruf in `CLAUDE.local.md`). Schreibt keine Tokens mit und bricht beim Limit nicht ab |
+  | `analyse_lauf.py` | nur die Analyse-Stufe, im Wartungs-Container mit flock (Aufruf im Kopf der Datei; `synthese_lauf.py` muss mit hinauf). Schreibt Tokens mit und bricht beim Limit ab (Exit 3), holt aber nichts von selbst nach |
   | `latenz_probe.sh` | Latenz von `/api/legal` und `/api/health/full` im Takt, auf dem Server mit `nohup` |
   | `latenz_auswerten.py` | Probe-Log je Zeitfenster: n, OK, Fehlschläge, Median, p95, Maximum, Ausfallfenster |
   | `rekonstruktion.py` | baut aus der Prod-Antwort die Nachricht nach, die das Modell gesehen hat, für Läufe nur mit der Synthese |
