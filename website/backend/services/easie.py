@@ -393,6 +393,7 @@ def _build_country_result(
     sonderschule: bool = False,
     mit_bedarf: bool = False,
     stufen: tuple[str, str] = ("primarstufe", "sekundarstufe_1"),
+    unterstufe: bool = False,
 ) -> dict | None:
     """Baue einen Result-Eintrag pro Land.
 
@@ -409,6 +410,14 @@ def _build_country_result(
     ``stufen`` nennt zuerst die Schulstufe, nach der gefragt ist (``_stufen_folge``).
     „Ein Drittel" in der Mittelschule bekam ``mostly_false``, solange die Karte
     mit den 46,6 % der Primarstufe begann statt mit 33,7 %.
+
+    ``unterstufe`` schreibt das Wort des Claims an die Schulstufe. Es stand in
+    keinem Beleg, und das Modell riet: Zu „nur ein Drittel" erklärte es die
+    Unterstufe in 12 von 12 Antworten als Volksschule oder als „Volksschule +
+    Sekundarstufe I" (26.12.2026). In Österreich ist sie die Sekundarstufe I
+    (OeAD, bildungssystem.oead.at: ISCED 2). Mit „(Mittelschule,
+    AHS-Unterstufe)" statt „(Unterstufe)" schrieb es ihr öfter die 63,4 % aller
+    Pflichtschulen zu.
     """
     erste, zweite = (rating.get(s) or {} for s in stufen)
     if not erste:
@@ -445,7 +454,8 @@ def _build_country_result(
             teile = (_stufe_text(stufe), f"{_alle_kinder_text(stufe)}{vergleich}")
         return ". ".join(t for t in teile if t)
 
-    display_value = f"{iso2}, {erste_name} {jahr}: {saetze(erste, ref)}"
+    zusatz = " (Unterstufe)" if unterstufe and stufen[0] == "sekundarstufe_1" else ""
+    display_value = f"{iso2}, {erste_name}{zusatz} {jahr}: {saetze(erste, ref)}"
     # Über 400 Zeichen kürzt der Prompt ganze Sätze weg. Mit vier Vergleichs-
     # ländern fehlen in der Sekundarstufe I zwei Zeichen; die Quelle steht auch
     # im Titel.
@@ -771,8 +781,9 @@ async def search_easie(analysis: dict) -> dict:
         if not rating:
             continue
         display_refs = _select_display_countries(requested, country_data, iso3)
-        row = _build_country_result(iso3, rating, display_refs, country_data, data,
-                                    sonderschule, mit_bedarf, stufen)
+        row = _build_country_result(
+            iso3, rating, display_refs, country_data, data, sonderschule, mit_bedarf,
+            stufen, unterstufe=iso3 == "AUT" and "unterstufe" in original_lc)
         if row:
             results.append(row)
 
