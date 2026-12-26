@@ -344,6 +344,48 @@ def test_quelle_und_jahr_passen_zusammen():
         assert "2018" not in r["display_value"] + r["description"]
 
 
+# Kinder mit SPF 2023/24, Statistik Austria (Tabelle vom 3.12.2024, Klassentypen
+# berichtigt am 30.5.2025): Volksschule, Mittelschule, Polytechnische, Sonderschule.
+SPF_NACH_LEHRPLAN = (5524, 8374, 801, 15050)
+SPF_NACH_KLASSE = (7256, 10437, 967, 11089)
+
+
+def test_hinweis_warnt_vor_dem_schuljahr_2023_24():
+    """Der Hinweis riet, beim nächsten Bericht „dieselben Tabellen" zu übernehmen.
+
+    Für 2023/2024 käme so ein Fehler herein: EASIE nimmt bei Österreich die
+    Gesamtzahl nach Klasse und die Regelschule nach Lehrplan (geprüft 26.12.2026).
+    """
+    flag = DATEN["audit_flag"]
+    assert "dieselben Tabellen übernehmen" not in flag
+    assert "2023/2024 NICHT übernehmen" in flag
+
+    vs, ms, pts, sonder = SPF_NACH_KLASSE
+    assert sum(SPF_NACH_LEHRPLAN) == sum(SPF_NACH_KLASSE) == 29749
+    # Die Meldung an EASIE: (mit Förderbescheid, an Regelschulen) je Stufe.
+    gemeldet = ((vs, 5524), (ms + sonder, 8374), (pts, 801))
+    assert gemeldet[1][0] == 21526
+    separat = sum(alle - regel for alle, regel in gemeldet)
+    assert separat == SPF_NACH_LEHRPLAN[3]
+
+    def tausend(n):
+        return f"{n:,}".replace(",", ".")
+
+    def prozent(anteil):
+        return f"{100 * anteil:.1f} %".replace(".", ",")
+
+    for zahl in (tausend(separat), tausend(sonder), tausend(separat - sonder),
+                 prozent(8374 / 21526), prozent(1 - sonder / 29749)):
+        assert zahl in flag, f"{zahl} fehlt im Hinweis"
+
+
+def test_oesterreich_traegt_nicht_die_fehlerhaften_werte_2023_24():
+    """Mit 2023/2024 wären es 23,87 % (Primarstufe) und 61,10 % (Sekundarstufe I)."""
+    at = LAENDER["AUT"]
+    assert at["primarstufe"]["outside_mainstream_pct"] > 35
+    assert at["sekundarstufe_1"]["outside_mainstream_pct"] < 50
+
+
 # Live-Probe zu #338 (25.12.2026): Auf „Anteil der Kinder mit SPF in Österreich,
 # die in eine Sonderschule gehen" nannte das Verdict EASIE 2022/2023 (46,6 %
 # Primarstufe), obwohl die Schulstatistik 2025/26 (36,6 %) danebenstand.
