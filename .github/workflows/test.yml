@@ -718,6 +718,10 @@ jobs:
     #                                  Antwort zur Slowakei; anderer Ort,
     #                                  anderes Bundesland, EU statt Europa
     #                                  sind kein Treffer mehr)
+    #   - test_verdict_cache_menge    (Cache: „die Mehrheit" bekam woertlich die
+    #                                  Antwort auf „fast die Haelfte",
+    #                                  „Mittelschule" die zur Volksschule;
+    #                                  gleiches Jahr mit anderer Zahl auch)
     # Together these pin the trigger logic AND the verdict pipeline —
     # a regression in either breaks many claims at once, so this is
     # the highest-value coverage a PR check can buy at this cost.
@@ -789,6 +793,7 @@ jobs:
             tests/test_verdict_cache_polarity.py \
             tests/test_verdict_cache_sprache.py \
             tests/test_verdict_cache_orte.py \
+            tests/test_verdict_cache_menge.py \
             tests/test_cron_aufrufe.py \
             tests/test_canary_langsamkeit.py \
             tests/test_stichtag_speicher.py \
