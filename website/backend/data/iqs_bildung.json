@@ -417,6 +417,7 @@
       "secondary_url": "https://www.iqs.gv.at/nbb2024",
       "source_label": "Statistik Austria, Schulstatistik 2025/26 (Schüler:innen mit sonderpädagogischem Förderbedarf an allgemein bildenden Pflichtschulen, 16.12.2026)",
       "headline": "AT-SPF-Bestand 2025/26: 33.179 Schüler:innen mit sonderpädagogischem Förderbedarf, 5,3 % aller Schüler:innen an allgemein bildenden Pflichtschulen; davon 12.152 (36,6 %) in Sonderschulklassen und 21.027 (63,4 %) integriert unterrichtet (Statistik Austria)",
+      "titel_zusatz_unterstufe": "gilt für alle Pflichtschulen zusammen, nicht für die Unterstufe allein",
       "data": {
         "kernsatz_fuer_synthesizer": "Deskriptive Eckwerte zum Sonderpädagogischen Förderbedarf (SPF) in AT, Schuljahr 2025/26 (Statistik Austria): 33.179 Schüler:innen mit SPF, das sind 5,3 % aller 629.252 Schüler:innen an allgemein bildenden Pflichtschulen. Davon sind 12.152 (36,6 %) in Sonderschulklassen und 21.027 (63,4 %) werden integriert unterrichtet, also in Volksschul-, Mittelschul- oder Polytechnischen Klassen. Bundesländer, Anteil integriert: von 50,3 % in Wien bis 84,4 % in der Steiermark. Andere Zählungen (Bildungsministerium, Nationaler Bildungsbericht) haben eine andere Grundgesamtheit und weichen deshalb ab. Pack vermeidet Wertung 'Inklusion gut/schlecht' und nennt nur Quoten.",
         "spf_quote_at_pflicht": "SPF-Quote AT 2025/26: 5,3 % der Schüler:innen an allgemein bildenden Pflichtschulen (33.179 von 629.252, Statistik Austria).",

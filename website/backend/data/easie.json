@@ -59,7 +59,8 @@
       "country_name": "Österreich",
       "primarstufe": {"identified_sen_rate_pct": 3.47, "inclusive_enrolment_pct": 53.40, "mainstream_enrolment_pct": 53.40, "separate_classes_pct": null, "outside_mainstream_pct": 46.60, "inclusive_all_pupils_pct": 1.85, "outside_mainstream_all_pupils_pct": 1.62},
       "sekundarstufe_1": {"identified_sen_rate_pct": 4.26, "inclusive_enrolment_pct": 66.26, "mainstream_enrolment_pct": 66.26, "separate_classes_pct": null, "outside_mainstream_pct": 33.74, "inclusive_all_pupils_pct": 2.82, "outside_mainstream_all_pupils_pct": 1.44},
-      "note": "Österreich misst die 80-%-Schwelle nicht. Das Ministerium geht davon aus, dass Kinder mit Förderbescheid in Regelklassen durchgehend dort lernen. Bundesländer weist EASIE nicht aus."
+      "note": "Österreich misst die 80-%-Schwelle nicht. Das Ministerium geht davon aus, dass Kinder mit Förderbescheid in Regelklassen durchgehend dort lernen. Bundesländer weist EASIE nicht aus.",
+      "note_inklusion": "Österreich zählt jedes Kind mit Förderbescheid in einer Regelklasse als inklusiv beschult; die 80-%-Schwelle von EASIE misst es nicht. Das Ministerium geht davon aus, dass diese Kinder durchgehend dort lernen. Bundesländer weist EASIE nicht aus."
     },
     "DEU": {
       "country_name": "Deutschland",

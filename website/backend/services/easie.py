@@ -462,11 +462,18 @@ def _build_country_result(
     if len(display_value) <= 392:
         display_value += " (EASIE)"
 
+    # Von „Viele Länder messen das nicht" blieb nach der Kürzung nur die Definition
+    # davor stehen („mindestens 80 % der Schulwoche"). Das Modell zitierte sie in
+    # 47 von 48 Antworten zur Unterstufe, obwohl Österreich anders zählt. Nur bei
+    # „Unterstufe": Sonst schrieb es diese Zählweise der EASIE-Methodik zu (3 von 6).
+    eigene_zaehlung = (rating.get("note_inklusion")
+                       if zusatz and not (sonderschule or mit_bedarf) else None)
+    hinweis = eigene_zaehlung or rating.get("note")
     description = " — ".join(p for p in (
         f"{zweite_name} {jahr}: {saetze(zweite)}" if zweite else "",
         _ZAEHL_HINWEIS if sonderschule and not mit_bedarf else "",
-        f"Länder-Hinweis: {rating['note']}" if rating.get("note") else "",
-        data.get("methodology_note") or "",
+        f"Länder-Hinweis: {hinweis}" if hinweis else "",
+        "" if eigene_zaehlung else data.get("methodology_note") or "",
         _VERGLEICHS_HINWEIS,
         _LIZENZ_HINWEIS,
     ) if p)

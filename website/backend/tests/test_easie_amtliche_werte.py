@@ -614,6 +614,68 @@ def test_unterstufe_mit_vier_vergleichslaendern_bleibt_unter_der_kuerzung():
     assert len(karte["display_value"]) <= 400
 
 
+_ZAEHLT_ANDERS = "Österreich zählt jedes Kind mit Förderbescheid in einer Regelklasse als inklusiv beschult"
+_DEFINITION = "mindestens 80 % der Schulwoche"
+
+
+@pytest.mark.parametrize("claim", [
+    "In der Unterstufe werden in Österreich zwei Drittel der Kinder mit Förderbedarf inklusiv unterrichtet",
+    "In der Unterstufe wird in Österreich nur ein Drittel der Kinder mit Förderbedarf inklusiv unterrichtet",
+    "Sitzen in der AHS-Unterstufe in Österreich eh die meisten Kinder mit Förderbedarf in inklusiven Klassen?",
+])
+def test_unterstufe_nennt_die_oesterreichische_zaehlweise_auch_nach_der_kuerzung(claim):
+    """Nach der Kürzung blieb „mindestens 80 % der Schulwoche" stehen, und das
+    Modell zitierte es in 47 von 48 Antworten, obwohl Österreich das nicht misst."""
+    from services.synthesizer import _claim_centered_truncate, _prompt_claim_terms
+    text = _karte(claim, "AT")["description"]
+    assert _DEFINITION not in text
+    gekuerzt = _claim_centered_truncate(text, _prompt_claim_terms({"original_claim": claim}, claim), 400)
+    assert _ZAEHLT_ANDERS in gekuerzt and "misst es nicht" in gekuerzt
+
+
+@pytest.mark.parametrize("claim, land", [
+    # Ohne „Unterstufe" schrieb das Modell die Zählweise der EASIE-Methodik zu (3 von 6).
+    ("In Österreich wird mehr als die Hälfte der Kinder mit Förderbedarf inklusiv unterrichtet", "AT"),
+    ("In der Unterstufe besucht in Österreich ein Drittel der Kinder mit Förderbedarf eine Sonderschule", "AT"),
+    ("In der Unterstufe werden in Österreich mehr Kinder mit Förderbedarf inklusiv unterrichtet als in der Schweiz", "AT"),
+    ("In der Unterstufe werden in Deutschland viele Kinder mit Förderbedarf inklusiv unterrichtet", "DE"),
+])
+def test_andere_karten_behalten_hinweis_und_definition(claim, land):
+    text = _karte(claim, land)["description"]
+    assert _DEFINITION in text and _ZAEHLT_ANDERS not in text
+    if land == "AT":
+        assert "Länder-Hinweis: Österreich misst die 80-%-Schwelle nicht." in text
+
+
+def _spf_titel(claim):
+    r = asyncio.run(iqs_bildung.search_iqs_bildung({"claim": claim, "original_claim": claim}))["results"]
+    treffer = [x for x in r if x["indicator_name"].startswith("AT-SPF-Bestand")]
+    assert len(treffer) == 1, claim
+    assert treffer[0]["display_value"].startswith(treffer[0]["indicator_name"] + ". ")
+    return treffer[0]["indicator_name"]
+
+
+@pytest.mark.parametrize("claim", [
+    "Inklusions-Anteil in der Unterstufe in Österreich",
+    "Wie hoch ist in der AHS-Unterstufe in Österreich der Anteil der Sonderschüler?",
+])
+def test_schulstatistik_sagt_dass_sie_nicht_fuer_die_unterstufe_allein_gilt(claim):
+    """Die 63,4 % aller Pflichtschulen standen in 4 von 12 Antworten als Wert der
+    Unterstufe da. Im Titel, weil der Prompt andere Felder kürzt."""
+    titel = _spf_titel(claim)
+    assert titel.endswith("; gilt für alle Pflichtschulen zusammen, nicht für die Unterstufe allein")
+    assert "21.027 (63,4 %)" in titel and len(titel) <= 400
+
+
+@pytest.mark.parametrize("claim", [
+    "SPF-Quote Österreich",
+    "Inklusions-Anteil in der Volksschule in Österreich",
+    "Inklusions-Anteil in der Mittelschule in Österreich",
+])
+def test_schulstatistik_bleibt_ohne_das_wort_unterstufe_wie_sie_war(claim):
+    assert _spf_titel(claim).endswith("integriert unterrichtet (Statistik Austria)")
+
+
 def test_mittelschul_vergleich_nennt_ueberall_dieselbe_stufe():
     treffer = {r["indicator"]: r for r in _suche(
         "Im EU-Vergleich besuchen in Österreichs Mittelschulen viele Kinder mit Förderbedarf eine Sonderschule")}
