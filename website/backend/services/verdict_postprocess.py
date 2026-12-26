@@ -826,7 +826,12 @@ def zahl_zum_claim_gegenstand(claim_lower, summary_lower, schwelle_roh):
         wert = _parse_de_number(roh, tail)
         if wert is None:
             continue
-        if _in_zeitangabe(zeitangaben, m.start(), m.end()):
+        # Die 35 aus "35–40 %" traegt ihr Prozentzeichen nicht selbst und kam
+        # deshalb an der Einheiten-Pruefung oben vorbei: In 15 von 101 alten
+        # Texten las N genau so eine Zahl. Wie die Zeitangaben bleibt sie ohne
+        # Wert stehen, damit N nur seltener feuert.
+        if (_in_zeitangabe(zeitangaben, m.start(), m.end())
+                or _PROZENTWERT_RE.match(summary_lower, m.end())):
             wert = None                                # kein Wert, aber s. u.
         fenster = normalisiere(summary_lower[max(0, m.start() - 70):m.end() + 70])
         treffer = {w for w in woerter if w in fenster}
