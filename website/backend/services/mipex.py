@@ -102,7 +102,7 @@ WIRING (NICHT in dieser Datei — vom Hauptprozess manuell):
   - reranker.py: Marker "MIPEX", "Migrant Integration Policy Index",
     "Integrations-Index" als Live-Quellen-Whitelist möglich.
 
-24h-Cache via services/cache.py.
+Cache via services/cache.py.
 """
 
 from __future__ import annotations
@@ -130,9 +130,6 @@ STATIC_JSON_PATH = os.path.join(
     "data",
     "mipex.json",
 )
-
-# 24-Hour-Cache-TTL (Static-JSON ändert sich nur bei Refresh).
-CACHE_TTL_SECONDS = 86400
 
 # Hard-Trigger-Keywords (DE + EN). Bei Match → MIPEX-Pipeline aktiviert.
 _MIPEX_KEYWORDS = norm_terme(
@@ -702,7 +699,7 @@ async def search_mipex(analysis: dict) -> dict:
         "results": [...],   # max MAX_PRIMARY_COUNTRIES Country-Results
       }
 
-    24h-Cache via services/cache.py.
+    Cache via services/cache.py.
     """
     empty = {"source": "MIPEX", "type": "integration_policy_index", "results": []}
 
@@ -717,7 +714,7 @@ async def search_mipex(analysis: dict) -> dict:
     if not claim:
         return empty
 
-    cached = cache.get("MIPEX", analysis, ttl=CACHE_TTL_SECONDS)
+    cached = cache.get("MIPEX", analysis)
     if cached is not None:
         return cached
 

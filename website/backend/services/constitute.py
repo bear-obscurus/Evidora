@@ -65,7 +65,6 @@ import asyncio
 import logging
 import re
 import time
-from functools import lru_cache
 
 from services._http_polite import polite_client
 from services._schreibweise import normalisiere, norm_terme
@@ -187,9 +186,8 @@ def _claim_mentions_constitute(claim_lc: str) -> bool:
     return False
 
 
-@lru_cache(maxsize=2048)
 def claim_mentions_constitute_cached(claim: str) -> bool:
-    """LRU-gecachter Trigger-Check (Hot-Path-friendly)."""
+    """Trigger-Check für main.py. Merkt sich den Claim nicht (_claim_speicher.py)."""
     return _claim_mentions_constitute(normalisiere(claim or ""))
 
 

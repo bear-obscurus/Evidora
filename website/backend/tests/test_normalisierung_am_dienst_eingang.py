@@ -38,9 +38,8 @@ einer Probe, die den Fix testweise zurücknimmt und sich selbst findet.
 Betroffen waren aiid, eba, era5, global_carbon_budget, mitre_attack, noaa,
 nvd, observatory, osv, wcag22, webaim, wid, wjp_rol — alle dreizehn
 gepatcht. Dazu ``_claim_mentions_eba_lru``: ein LRU-Wrapper, den niemand
-aufruft und der seinen Claim ungefaltet weitergab; er normalisiert jetzt
-wie sein Gegenstück in era5, damit er für den ersten Caller keine Falle
-ist.
+aufrief und der seinen Claim ungefaltet weitergab; seit dem 26.12.2026 ist
+er gelöscht (``services/_claim_speicher.py``).
 
 Es ist die Fortsetzung von #143/#144 und #147/#152 — dort wurden die
 VOKABELN gefaltet, hier fehlte die Faltung auf der CLAIM-Seite am Eingang.

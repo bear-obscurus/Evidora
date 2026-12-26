@@ -43,6 +43,7 @@ import logging
 import re
 import time
 
+from services._claim_speicher import claim_speicher
 from services._http_polite import polite_client
 from services._schreibweise import normalisiere, norm_terme
 from services._flexion import trifft as _flexion_trifft
@@ -55,10 +56,10 @@ WEBAIM_REPORT_URL = "https://webaim.org/projects/million/"
 
 TIMEOUT_S = 15.0
 MAX_DOMAINS = 2
-CACHE_TTL_S = 24 * 60 * 60  # 24 h — Million-Snapshot ist jaehrlich, Cache ist grosszuegig
+CACHE_TTL_S = 24 * 60 * 60  # 24 h, wirksam sind 10 min (_claim_speicher.py)
 
 # Modul-Level Cache: domain_lc -> (ts, payload | None)
-_lookup_cache: dict[str, tuple[float, dict | None]] = {}
+_lookup_cache: dict[str, tuple[float, dict | None]] = claim_speicher({})
 
 
 # ---------------------------------------------------------------------------
@@ -379,7 +380,7 @@ def _parse_lookup_html(html: str, domain: str) -> dict | None:
 
 
 async def _fetch_lookup(client, domain: str) -> dict | None:
-    """GET WebAIM-Lookup fuer eine Domain (24 h Cache)."""
+    """GET WebAIM-Lookup fuer eine Domain (mit Cache)."""
     key = domain.lower()
     cached = _lookup_cache.get(key)
     if cached and (time.time() - cached[0]) < CACHE_TTL_S:

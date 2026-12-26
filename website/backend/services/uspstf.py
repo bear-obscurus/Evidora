@@ -63,7 +63,6 @@ import logging
 import os
 import re
 import time
-from functools import lru_cache
 
 import httpx
 
@@ -369,9 +368,8 @@ def _claim_mentions_uspstf(claim_lc: str) -> bool:
     return False
 
 
-@lru_cache(maxsize=2048)
 def claim_mentions_uspstf_cached(claim: str) -> bool:
-    """Public cache-fähiger Trigger-Check (LRU pro normalisiertem Claim)."""
+    """Trigger-Check für main.py. Merkt sich den Claim nicht (_claim_speicher.py)."""
     return _claim_mentions_uspstf(normalisiere(claim or ""))
 
 

@@ -48,6 +48,7 @@ import time
 from datetime import date as _date
 from urllib.parse import quote
 
+from services._claim_speicher import claim_speicher
 from services._http_polite import polite_client
 from services._ausfall import melde_ausfall, melde_http_ausfall
 from services._flexion import substring_mit_wortgrenze, wortgrenzen_fassung
@@ -62,13 +63,15 @@ WIKIDATA_ENTITY_DATA_URL = (
 )
 
 # In-Memory-Cache: entity-key → (timestamp, result)
-_CACHE: dict[str, tuple[float, dict]] = {}
-_CACHE_TTL_S = 3600.0  # 1h
+_CACHE: dict[str, tuple[float, dict]] = claim_speicher({})
+_CACHE_TTL_S = 3600.0  # 1 h, wirksam sind 10 min (_claim_speicher.py)
 # Last-Good-Fallback (QA50B #25-Rest, 2026-07-12): WDQS timeoutet
 # transient; Amts-/Stichtagsdaten sind slow-moving. Letztes erfolgreiches
-# Ergebnis pro (template, entity) wird ohne TTL vorgehalten und bei
-# SPARQL-Fehlern serviert — deterministisch statt Quellen-Lotterie.
-_LAST_GOOD: dict[str, dict] = {}
+# Ergebnis pro (template, entity) wird vorgehalten und bei SPARQL-Fehlern
+# serviert — deterministisch statt Quellen-Lotterie. Seit 26.12.2026 nur noch
+# bis zu 10 min statt bis zum Neustart: Der Schluessel ist ein Name aus dem
+# Claim, auch der einer Person (_claim_speicher.py).
+_LAST_GOOD: dict[str, dict] = claim_speicher({})
 # Zwei Versuche. Der ZWEITE bekommt mehr Zeit als der erste — bis zum
 # 30.10.2026 war es umgekehrt (12s dann 8s), und das ist verkehrt herum:
 # Ein Retry laeuft genau dann, wenn der Dienst gerade langsam ist.

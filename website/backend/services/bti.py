@@ -96,8 +96,7 @@ WIRING (NICHT in dieser Datei — vom Hauptprozess manuell):
     AUTHORITATIVE-Pack-Markern).
   - confidence_calibration.py: optional, BTI als Demokratie-Cluster-Boost.
 
-24h-Cache: Service-Result wird via services/cache.py mit ttl=86400 gehalten
-(Static-First-JSON ändert sich nur bei Refresh, also kann 24h gecachet werden).
+Cache: Service-Result wird via services/cache.py gehalten, höchstens 30 min.
 """
 
 from __future__ import annotations
@@ -124,9 +123,6 @@ STATIC_JSON_PATH = os.path.join(
     "data",
     "bti.json",
 )
-
-# 24-Hour-Cache-TTL (BTI-JSON ändert sich nur bei Refresh alle 2 Jahre).
-CACHE_TTL_SECONDS = 86400
 
 # Trigger-Keywords (DE + EN). Bei Match + Land → konkretes BTI-Result.
 # Bei Match ohne Land → BTI-Top/Bottom-Overview.
@@ -498,8 +494,8 @@ async def search_bti(analysis: dict) -> dict:
     if not claim:
         return empty
 
-    # 24h-Cache-Hit?
-    cached = cache.get("BTI", analysis, ttl=CACHE_TTL_SECONDS)
+    # Cache-Hit?
+    cached = cache.get("BTI", analysis)
     if cached is not None:
         return cached
 

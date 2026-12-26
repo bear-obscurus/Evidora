@@ -84,7 +84,6 @@ import logging
 import os
 import re
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
-from functools import lru_cache
 
 from services import _laender as _LAENDER
 from services._static_cache import load_json_mtime_aware
@@ -203,9 +202,8 @@ _NORMATIVE_BLOCKLIST = norm_terme(
 )
 
 
-@lru_cache(maxsize=2048)
 def claim_mentions_easie_cached(claim: str) -> bool:
-    """LRU-gecachter Trigger-Check für die main.py-Pipeline.
+    """Trigger-Check für main.py. Merkt sich den Claim nicht (_claim_speicher.py).
 
     True wenn:
       1. Claim enthält EASIE-/Inklusions-/SEN-Keyword (siehe _EASIE_KEYWORDS)

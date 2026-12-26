@@ -52,6 +52,8 @@ Rein string-basiert, kein Modell, deterministisch.
 import re
 from functools import lru_cache
 
+from services._claim_speicher import claim_speicher
+
 __all__ = ["entumlaute", "plural_woerter", "plural_trifft", "ENDUNGEN"]
 
 # Plural- und Dativ-Plural-Endungen. Das leere Wort deckt die Faelle ohne
@@ -81,6 +83,7 @@ def entumlaute(text: str) -> str:
     return text
 
 
+@claim_speicher
 @lru_cache(maxsize=4096)
 def plural_woerter(claim_n: str) -> tuple[str, ...]:
     """Die entumlauteten Einzelwoerter des Claims — einmal pro Claim.

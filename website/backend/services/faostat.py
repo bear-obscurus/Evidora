@@ -39,7 +39,6 @@ from __future__ import annotations
 
 import logging
 import time
-from functools import lru_cache
 from urllib.parse import urlencode
 
 from services._http_polite import polite_client
@@ -288,9 +287,8 @@ def _claim_mentions_faostat(claim_lc: str) -> bool:
     return False
 
 
-@lru_cache(maxsize=512)
 def claim_mentions_faostat_cached(claim: str) -> bool:
-    """LRU-gecachter Wrapper für Trigger-Check."""
+    """Trigger-Check für main.py. Merkt sich den Claim nicht (_claim_speicher.py)."""
     return _claim_mentions_faostat(normalisiere(claim or ""))
 
 

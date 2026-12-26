@@ -75,14 +75,14 @@ Politische Guardrails (project_political_guardrails.md):
 #   "cara_" als Whitelist-Prefix in INDICATOR_WHITELIST_PREFIXES.
 #
 # WIRING fuer services/data_updater.py: KEIN Prefetch noetig — die
-# kuratierten Eckwerte sind embedded; 24-h-In-Memory-Cache reicht.
+# kuratierten Eckwerte sind embedded; In-Memory-Cache reicht.
 
 from __future__ import annotations
 
 import logging
 import time
-from functools import lru_cache
 
+from services._claim_speicher import claim_speicher
 from services._http_polite import polite_client  # noqa: F401  (held for future live-verify)
 from services._schreibweise import normalisiere, norm_terme
 
@@ -99,10 +99,10 @@ VATICAN_ANNUARIUM_URL = (
 
 TIMEOUT_S = 15.0
 MAX_RESULTS = 5
-CACHE_TTL_S = 24 * 60 * 60  # 24 h
+CACHE_TTL_S = 24 * 60 * 60  # 24 h, wirksam sind 10 min (_claim_speicher.py)
 
-# In-Memory-Cache: cache-key (claim_lc gehasht) -> (ts, payload)
-_search_cache: dict[str, tuple[float, dict]] = {}
+# In-Memory-Cache: normalisierter Claim -> (ts, payload)
+_search_cache: dict[str, tuple[float, dict]] = claim_speicher({})
 
 
 # ---------------------------------------------------------------------------
@@ -254,9 +254,8 @@ def _claim_mentions_cara(claim_lc: str) -> bool:
     return False
 
 
-@lru_cache(maxsize=2048)
 def claim_mentions_cara_cached(claim: str) -> bool:
-    """LRU-gecachter Trigger-Check (Hot-Path-friendly)."""
+    """Trigger-Check für main.py. Merkt sich den Claim nicht (_claim_speicher.py)."""
     return _claim_mentions_cara(normalisiere(claim or ""))
 
 
@@ -633,7 +632,7 @@ async def search_cara(analysis: dict) -> dict:
     if not _claim_mentions_cara(matchable):
         return empty
 
-    # 24-h-In-Memory-Cache: Schluessel ist gehashter claim_lc
+    # In-Memory-Cache: Schluessel ist der normalisierte Claim selbst
     cache_key = matchable
     now = time.time()
     cached = _search_cache.get(cache_key)

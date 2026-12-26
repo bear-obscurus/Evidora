@@ -120,27 +120,24 @@ def _extract_keywords(doc, lang: str) -> list[str]:
     return keywords
 
 
-def enrich_entities(claim_text: str, analysis: dict) -> dict:
-    """Enrich analysis with SpaCy NER entities and extracted keywords.
+def _werte_aus(nlp, claim_text: str, lang: str) -> tuple[dict, list[str]]:
+    """Entitäten und Schlagwörter als einfache Strings, ohne Rest im Modell.
 
-    Adds deterministic entity extraction and keyword extraction on top of
-    the LLM's output. Merges into analysis["entities"], adds
-    analysis["ner_entities"] with typed entity groups, and supplements
-    analysis["factcheck_queries"] with extracted keywords.
+    spaCy trägt jedes neue Wort in das Vokabular des Modells ein und behält es
+    bis zum Neustart (gemessen 26.12.2026) — auch Namen aus Claims.
+    ``memory_zone`` verwirft diese Einträge beim Verlassen. Danach ist auch
+    ``doc`` ungültig, deshalb verlässt ihn hier nur kopierter Text.
 
-    Gracefully returns the original analysis if SpaCy is not available.
+    Ohne Lemmatizer: Der englische merkt sich Grundformen in einem eigenen
+    Cache, den ``memory_zone`` nicht kennt, und niemand hier liest sie.
     """
-    if _nlp_de is None and not _load_failed:
-        _load_models()
+    with nlp.memory_zone():
+        doc = nlp(claim_text, disable=["lemmatizer"])
+        return _ner_entities(doc), _extract_keywords(doc, lang)
 
-    if _nlp_de is None or _nlp_en is None:
-        return analysis
 
-    lang = _detect_language(claim_text)
-    nlp = _nlp_de if lang == "de" else _nlp_en
-    doc = nlp(claim_text)
-
-    # --- NER ---
+def _ner_entities(doc) -> dict:
+    """Entitäten nach Art gruppiert, ohne Wiederholungen."""
     ner_entities = {
         "countries": [],
         "dates": [],
@@ -166,9 +163,28 @@ def enrich_entities(claim_text: str, analysis: dict) -> dict:
         elif label in ("PER", "PERSON"):
             ner_entities["persons"].append(text)
 
-    # Deduplicate within each group
-    for key in ner_entities:
-        ner_entities[key] = list(dict.fromkeys(ner_entities[key]))
+    return {k: list(dict.fromkeys(v)) for k, v in ner_entities.items()}
+
+
+def enrich_entities(claim_text: str, analysis: dict) -> dict:
+    """Enrich analysis with SpaCy NER entities and extracted keywords.
+
+    Adds deterministic entity extraction and keyword extraction on top of
+    the LLM's output. Merges into analysis["entities"], adds
+    analysis["ner_entities"] with typed entity groups, and supplements
+    analysis["factcheck_queries"] with extracted keywords.
+
+    Gracefully returns the original analysis if SpaCy is not available.
+    """
+    if _nlp_de is None and not _load_failed:
+        _load_models()
+
+    if _nlp_de is None or _nlp_en is None:
+        return analysis
+
+    lang = _detect_language(claim_text)
+    nlp = _nlp_de if lang == "de" else _nlp_en
+    ner_entities, keywords = _werte_aus(nlp, claim_text, lang)
 
     # Merge into existing entities (deduplicate)
     existing = set(e.lower() for e in analysis.get("entities", []))
@@ -186,8 +202,7 @@ def enrich_entities(claim_text: str, analysis: dict) -> dict:
     analysis["entities"] = new_entities
     analysis["ner_entities"] = ner_entities
 
-    # --- Keyword extraction ---
-    keywords = _extract_keywords(doc, lang)
+    # --- Keywords ---
     if keywords:
         existing_queries = set(q.lower() for q in analysis.get("factcheck_queries", []))
         new_queries = list(analysis.get("factcheck_queries", []))

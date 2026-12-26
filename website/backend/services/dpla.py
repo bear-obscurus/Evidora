@@ -46,8 +46,8 @@ import asyncio
 import logging
 import os
 import time
-from functools import lru_cache
 
+from services._claim_speicher import claim_speicher
 from services._http_polite import polite_client
 from services._schreibweise import normalisiere, norm_terme
 from services._flexion import trifft as _flexion_trifft
@@ -61,8 +61,8 @@ HTTP_TIMEOUT_S = 20.0
 RESULT_LIMIT = 5
 
 # In-Memory-Cache: term -> (timestamp, result-dict)
-_CACHE: dict[str, tuple[float, dict]] = {}
-_CACHE_TTL_S = 24 * 3600.0  # 24 h
+_CACHE: dict[str, tuple[float, dict]] = claim_speicher({})
+_CACHE_TTL_S = 24 * 3600.0  # 24 h, wirksam sind 10 min (_claim_speicher.py)
 
 
 # ---------------------------------------------------------------------------
@@ -198,9 +198,8 @@ def _claim_mentions_dpla(claim_lc: str) -> bool:
     return False
 
 
-@lru_cache(maxsize=2048)
 def claim_mentions_dpla_cached(claim: str) -> bool:
-    """LRU-gecachter Trigger-Check (Hot-Path-friendly)."""
+    """Trigger-Check für main.py. Merkt sich den Claim nicht (_claim_speicher.py)."""
     return _claim_mentions_dpla(normalisiere(claim or ""))
 
 

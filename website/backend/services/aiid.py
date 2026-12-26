@@ -46,6 +46,7 @@ import logging
 import re
 import time
 
+from services._claim_speicher import claim_speicher
 from services._http_polite import polite_client
 from services._schreibweise import normalisiere, norm_terme
 from services._flexion import trifft as _flexion_trifft
@@ -75,11 +76,11 @@ _AIID_HEADERS: dict[str, str] = {
 
 TIMEOUT_S = 15.0
 MAX_RESULTS = 5
-CACHE_TTL_S = 24 * 60 * 60  # 24 h
+CACHE_TTL_S = 24 * 60 * 60  # 24 h, wirksam sind 10 min (_claim_speicher.py)
 
 # Modul-Level Cache: cache-key → (ts, payload)
-_search_cache: dict[str, tuple[float, list[dict]]] = {}
-_incident_cache: dict[int, tuple[float, dict | None]] = {}
+_search_cache: dict[str, tuple[float, list[dict]]] = claim_speicher({})
+_incident_cache: dict[int, tuple[float, dict | None]] = claim_speicher({})
 
 
 # ---------------------------------------------------------------------------
@@ -340,7 +341,7 @@ async def _post_graphql(client, query: str, variables: dict | None = None) -> di
 async def _fetch_by_incident_id(client, incident_id: int) -> dict | None:
     """Direkter Incident-Lookup über `incident_id: { EQ: N }`.
 
-    Mit 24 h-Cache.
+    Mit Cache.
     """
     cached = _incident_cache.get(incident_id)
     if cached and (time.time() - cached[0]) < CACHE_TTL_S:
@@ -368,7 +369,7 @@ async def _fetch_by_incident_id(client, incident_id: int) -> dict | None:
 async def _search_by_keywords(client, regex_pattern: str) -> list[dict]:
     """Keyword-Search via REGEX-Filter auf title (Fallback: description).
 
-    Sortiert nach date DESC. Mit 24 h-Cache.
+    Sortiert nach date DESC. Mit Cache.
     """
     cache_key = regex_pattern
     cached = _search_cache.get(cache_key)

@@ -68,7 +68,6 @@ import json
 import logging
 import os
 import time
-from functools import lru_cache
 
 # polite_client wird hier importiert, damit ein künftiger Switch auf einen
 # ARDA-Live-Mirror (z. B. ARDA Open Data S3-Bucket) ohne Service-Rewrite
@@ -190,9 +189,8 @@ def _claim_mentions_arda(claim_lc: str) -> bool:
     return False
 
 
-@lru_cache(maxsize=2048)
 def claim_mentions_arda_cached(claim: str) -> bool:
-    """Public cache-fähiger Trigger-Check (LRU pro normalisiertem Claim)."""
+    """Trigger-Check für main.py. Merkt sich den Claim nicht (_claim_speicher.py)."""
     return _claim_mentions_arda(normalisiere(claim or ""))
 
 

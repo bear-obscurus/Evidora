@@ -239,29 +239,14 @@ def _claim_mentions_unesco_uis(claim_lc: str) -> bool:
     return False
 
 
-# Trigger-Resolve-Cache: { claim_lc: (ts, bool) }
-_TRIGGER_CACHE: dict[str, tuple[float, bool]] = {}
-
-
 def claim_mentions_unesco_uis_cached(claim: str) -> bool:
-    """24h-Cache-Wrapper fuer den Trigger-Check."""
+    """Trigger-Check für main.py. Merkt sich den Claim nicht (_claim_speicher.py)."""
     if not claim:
         return False
     key = normalisiere(claim)
     if not key:
         return False
-    now = time.time()
-    cached = _TRIGGER_CACHE.get(key)
-    if cached and (now - cached[0]) < CACHE_TTL_S:
-        return cached[1]
-    result = _claim_mentions_unesco_uis(key)
-    # Cache-Hygiene
-    if len(_TRIGGER_CACHE) > 512:
-        oldest = sorted(_TRIGGER_CACHE.items(), key=lambda kv: kv[1][0])[:100]
-        for k, _ in oldest:
-            _TRIGGER_CACHE.pop(k, None)
-    _TRIGGER_CACHE[key] = (now, result)
-    return result
+    return _claim_mentions_unesco_uis(key)
 
 
 # ---------------------------------------------------------------------------

@@ -75,6 +75,7 @@ import time
 import xml.etree.ElementTree as ET
 from urllib.parse import quote_plus
 
+from services._claim_speicher import claim_speicher
 from services._http_polite import polite_client
 from services._schreibweise import normalisiere, norm_terme
 from services._flexion import trifft as _flexion_trifft
@@ -87,7 +88,7 @@ OEAW_OAI_URL = "https://epub.oeaw.ac.at/oai"
 MAX_RESULTS = 5
 TIMEOUT_S = 25.0
 SET_CACHE_TTL_S = 24 * 60 * 60  # 24 h pro Set-XML
-QUERY_CACHE_TTL_S = 24 * 60 * 60  # 24 h pro Claim-Query
+QUERY_CACHE_TTL_S = 24 * 60 * 60  # 24 h, wirksam sind 10 min (_claim_speicher.py)
 
 # XML-Namespaces fuer ElementTree-Parsing.
 _NS = {
@@ -100,10 +101,7 @@ _NS = {
 _SET_CACHE: dict[str, tuple[float, list[dict]]] = {}
 
 # Query-Cache: { (set_spec, query_key): (timestamp, results) }
-_QUERY_CACHE: dict[tuple[str, str], tuple[float, list[dict]]] = {}
-
-# Trigger-Resolve-Cache: { claim_lc: bool }
-_TRIGGER_CACHE: dict[str, bool] = {}
+_QUERY_CACHE: dict[tuple[str, str], tuple[float, list[dict]]] = claim_speicher({})
 
 
 # ---------------------------------------------------------------------------
@@ -208,18 +206,11 @@ def _claim_mentions_oeaw(claim_lc: str) -> bool:
 
 
 def claim_mentions_oeaw_cached(claim: str) -> bool:
-    """Cached Wrapper — Trigger-Resolve cached pro Claim-String."""
+    """Trigger-Check für main.py. Merkt sich den Claim nicht (_claim_speicher.py)."""
     if not claim:
         return False
     key = normalisiere(claim)
-    cached = _TRIGGER_CACHE.get(key)
-    if cached is not None:
-        return cached
-    result = _claim_mentions_oeaw(key)
-    if len(_TRIGGER_CACHE) > 2048:
-        _TRIGGER_CACHE.clear()
-    _TRIGGER_CACHE[key] = result
-    return result
+    return _claim_mentions_oeaw(key)
 
 
 # ---------------------------------------------------------------------------

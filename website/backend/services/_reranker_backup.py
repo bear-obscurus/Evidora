@@ -34,6 +34,8 @@ intakt.
 import logging
 from collections import OrderedDict
 
+from services._claim_speicher import claim_speicher
+
 logger = logging.getLogger("evidora")
 
 _topic_embedding_cache: dict[tuple, "torch.Tensor"] = {}  # noqa: F821 — lazy import
@@ -47,7 +49,7 @@ _topic_embedding_cache: dict[tuple, "torch.Tensor"] = {}  # noqa: F821 — lazy 
 # Cache kollabiert das auf 1 Encode pro Claim-String. Bounded LRU, damit
 # der Store über viele verschiedene Claims nicht unbegrenzt wächst.
 _CLAIM_EMB_CACHE_MAX = 128
-_claim_emb_cache: "OrderedDict[str, object]" = OrderedDict()
+_claim_emb_cache: "OrderedDict[str, object]" = claim_speicher(OrderedDict())
 
 
 def _get_model():

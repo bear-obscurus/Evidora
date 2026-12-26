@@ -62,7 +62,6 @@ import logging
 import os
 import re
 import time
-from functools import lru_cache
 
 from services._http_polite import polite_client
 from services._schreibweise import normalisiere, norm_terme
@@ -170,9 +169,8 @@ def _claim_mentions_noaa(claim_lc: str) -> bool:
     return False
 
 
-@lru_cache(maxsize=512)
 def claim_mentions_noaa_cached(claim: str) -> bool:
-    """Public-Wrapper für Trigger-Check (case-normalisiert, LRU-gecached)."""
+    """Trigger-Check für main.py. Merkt sich den Claim nicht (_claim_speicher.py)."""
     return _claim_mentions_noaa(normalisiere(claim or ""))
 
 

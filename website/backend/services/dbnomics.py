@@ -44,6 +44,7 @@ import logging
 import time
 from urllib.parse import quote_plus
 
+from services._claim_speicher import claim_speicher
 from services._http_polite import polite_client
 from services._schreibweise import normalisiere, norm_terme
 from services._flexion import trifft as _flexion_trifft
@@ -54,7 +55,7 @@ logger = logging.getLogger("evidora")
 DBNOMICS_API = "https://api.db.nomics.world/v22"
 TIMEOUT_S = 15.0
 MAX_RESULTS = 3
-CACHE_TTL_S = 24 * 3600  # 24h
+CACHE_TTL_S = 24 * 3600  # 24 h, wirksam sind 10 min (_claim_speicher.py)
 
 # ---------------------------------------------------------------------------
 # Provider-Code-Mapping (deutsche/englische Trigger-Wörter → Provider-Code)
@@ -220,33 +221,18 @@ def _claim_mentions_dbnomics(claim_lc: str) -> bool:
     return False
 
 
-# Modul-Level-Cache: (claim_lc) → (ts, result)
-_trigger_cache: dict[str, tuple[float, bool]] = {}
-
-
 def claim_mentions_dbnomics_cached(claim: str) -> bool:
-    """24h-Cache-Wrapper für den Trigger-Check."""
+    """Trigger-Check für main.py. Merkt sich den Claim nicht (_claim_speicher.py)."""
     claim_lc = normalisiere(claim or "")
     if not claim_lc:
         return False
-    now = time.time()
-    cached = _trigger_cache.get(claim_lc)
-    if cached and (now - cached[0]) < CACHE_TTL_S:
-        return cached[1]
-    result = _claim_mentions_dbnomics(claim_lc)
-    _trigger_cache[claim_lc] = (now, result)
-    # Cache-Hygiene: bei >500 Einträgen ältere 100 droppen
-    if len(_trigger_cache) > 500:
-        oldest = sorted(_trigger_cache.items(), key=lambda kv: kv[1][0])[:100]
-        for k, _ in oldest:
-            _trigger_cache.pop(k, None)
-    return result
+    return _claim_mentions_dbnomics(claim_lc)
 
 
 # ---------------------------------------------------------------------------
-# Result-Cache (24h pro Query-Key)
+# Result-Cache (Schlüssel: Suchbegriffe, sonst der Anfang des Claims)
 # ---------------------------------------------------------------------------
-_result_cache: dict[str, tuple[float, list[dict]]] = {}
+_result_cache: dict[str, tuple[float, list[dict]]] = claim_speicher({})
 
 
 def _cache_get(key: str) -> list[dict] | None:

@@ -66,22 +66,14 @@ from __future__ import annotations
 
 import logging
 import os
-import time
 
 from services import _laender as _LAENDER
 from services._static_cache import load_json_mtime_aware
 from services._schreibweise import normalisiere, norm_terme
-from functools import lru_cache as _lru_für_wortgrenze
-
 from services._flexion import (
     trifft_mit_wortgrenze as _trifft_mit_grenze,
     wortgrenzen_fassung as _grenzfassung,
 )
-
-
-@_lru_für_wortgrenze(maxsize=256)
-def _wortgrenzen(claim_n: str) -> str:
-    return _grenzfassung(claim_n)
 
 
 def _flexion_trifft(claim_lc: str, term) -> bool:
@@ -94,7 +86,7 @@ def _flexion_trifft(claim_lc: str, term) -> bool:
     einem Dienst-Vokabular nicht sicher bindbar: `" dina "` haette
     „DINA zeigt …" am Satzanfang verloren. Siehe _flexion.WORTGRENZEN.
     """
-    return _trifft_mit_grenze(claim_lc, _wortgrenzen(claim_lc), term)
+    return _trifft_mit_grenze(claim_lc, _grenzfassung(claim_lc), term)
 
 logger = logging.getLogger("evidora")
 
@@ -103,9 +95,6 @@ STATIC_JSON_PATH = os.path.join(
     "data",
     "wid.json",
 )
-
-# 24h cache TTL — WID-Snapshots aendern sich nur jaehrlich.
-CACHE_TTL_S = 24 * 3600
 
 # Default-Laender (AT-Bias + DACH), wenn Claim WID-Term aber kein Land nennt.
 _DEFAULT_COUNTRIES = ("AUT", "DEU", "CHE")
@@ -397,27 +386,12 @@ def _claim_mentions_wid(claim_lc: str) -> bool:
     return False
 
 
-# Trigger-Cache (claim_lc -> (ts, result))
-_trigger_cache: dict[str, tuple[float, bool]] = {}
-
-
 def claim_mentions_wid_cached(claim: str) -> bool:
-    """24h-Cache-Wrapper fuer den Trigger-Check."""
+    """Trigger-Check für main.py. Merkt sich den Claim nicht (_claim_speicher.py)."""
     claim_lc = normalisiere(claim or "").strip()
     if not claim_lc:
         return False
-    now = time.time()
-    cached = _trigger_cache.get(claim_lc)
-    if cached and (now - cached[0]) < CACHE_TTL_S:
-        return cached[1]
-    result = _claim_mentions_wid(claim_lc)
-    _trigger_cache[claim_lc] = (now, result)
-    # Cache-Hygiene
-    if len(_trigger_cache) > 500:
-        oldest = sorted(_trigger_cache.items(), key=lambda kv: kv[1][0])[:100]
-        for k, _ in oldest:
-            _trigger_cache.pop(k, None)
-    return result
+    return _claim_mentions_wid(claim_lc)
 
 
 # ---------------------------------------------------------------------------

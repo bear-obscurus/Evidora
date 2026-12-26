@@ -361,7 +361,7 @@ const TRANSLATIONS = {
 
             <h4>a) Deine Behauptung</h4>
             <p>Deine Behauptung wird an unseren Server gesendet und dort geprüft. Für die KI-Analyse übermittelt unser Server sie an die API von <strong>Mistral AI</strong> (Paris, Frankreich). Mistral verarbeitet diese Daten in der EU und bewahrt Ein- und Ausgaben der API nach eigenen Angaben 30 Tage zur Missbrauchserkennung auf (<a href="https://legal.mistral.ai/terms/privacy-policy/" target="_blank" rel="noopener">Datenschutzrichtlinie von Mistral</a>). In unseren Kontoeinstellungen bei Mistral ist die Nutzung unserer API-Aufrufe zum Training der Modelle ausgeschaltet; sogenannte Labs-Modelle, für die das nicht gilt, sind nicht aktiviert.</p>
-            <p>Auf unserem Server wird deine Behauptung <strong>nicht dauerhaft gespeichert</strong>: Damit eine gleiche Frage nicht doppelt geprüft wird, bleiben Behauptung und Ergebnis bis zu 30 Minuten im Arbeitsspeicher und werden danach verworfen, spätestens bei einem Neustart des Dienstes.</p>
+            <p>Auf unserem Server wird deine Behauptung <strong>nicht dauerhaft gespeichert</strong>: Damit eine gleiche Frage nicht doppelt geprüft wird, bleiben Behauptung, daraus gebildete Suchbegriffe und Ergebnis nach der Prüfung bis zu 30 Minuten im Arbeitsspeicher und werden danach verworfen, auch bei einem Neustart des Dienstes.</p>
 
             <h4>b) Externe Quellenabfragen</h4>
             <p>Um Fakten zu prüfen, schickt unser Server <strong>Suchbegriffe</strong>, die aus deiner Behauptung gebildet werden, an öffentliche Dienste, die Evidora live abfragt — unter anderem an:</p>
@@ -790,7 +790,7 @@ const TRANSLATIONS = {
 
             <h4>a) Your claim</h4>
             <p>Your claim is sent to our server and checked there. For the AI analysis, our server transmits it to the API of <strong>Mistral AI</strong> (Paris, France). Mistral processes this data in the EU and, according to its own statements, keeps API inputs and outputs for 30 days for abuse monitoring (<a href="https://legal.mistral.ai/terms/privacy-policy/" target="_blank" rel="noopener">Mistral's privacy policy</a>). In our Mistral account settings, the use of our API calls for training the models is switched off; so-called Labs models, to which this does not apply, are not enabled.</p>
-            <p>On our server, your claim is <strong>not stored permanently</strong>: so that the same question is not checked twice, the claim and its result stay in memory for up to 30 minutes and are then discarded, at the latest when the service restarts.</p>
+            <p>On our server, your claim is <strong>not stored permanently</strong>: so that the same question is not checked twice, the claim, the search terms derived from it and its result stay in memory for up to 30 minutes after the check and are then discarded, as they are whenever the service restarts.</p>
 
             <h4>b) External source queries</h4>
             <p>To verify facts, our server sends <strong>search terms</strong> derived from your claim to public services that Evidora queries live — among others:</p>

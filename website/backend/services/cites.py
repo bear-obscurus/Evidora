@@ -59,7 +59,6 @@ from __future__ import annotations
 import logging
 import os
 import time
-from functools import lru_cache
 from urllib.parse import quote
 
 from services._http_polite import polite_client
@@ -507,9 +506,8 @@ def _claim_mentions_cites(claim_lc: str) -> bool:
     return has_species
 
 
-@lru_cache(maxsize=512)
 def claim_mentions_cites_cached(claim: str) -> bool:
-    """LRU-gecachter Wrapper für Trigger-Check."""
+    """Trigger-Check für main.py. Merkt sich den Claim nicht (_claim_speicher.py)."""
     return _claim_mentions_cites((claim or "").lower())
 
 

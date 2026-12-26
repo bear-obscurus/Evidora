@@ -67,7 +67,6 @@ import logging
 import re
 import time
 import xml.etree.ElementTree as ET
-from functools import lru_cache
 from html.parser import HTMLParser
 
 from services._http_polite import polite_client
@@ -237,9 +236,8 @@ def _claim_mentions_world_heritage(claim_lc: str) -> bool:
     return False
 
 
-@lru_cache(maxsize=2048)
 def claim_mentions_world_heritage_cached(claim: str) -> bool:
-    """LRU-gecachter Trigger-Check (Hot-Path-friendly)."""
+    """Trigger-Check für main.py. Merkt sich den Claim nicht (_claim_speicher.py)."""
     return _claim_mentions_world_heritage(normalisiere(claim or ""))
 
 
