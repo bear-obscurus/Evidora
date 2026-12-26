@@ -751,6 +751,12 @@ jobs:
     #                                  Antwort auf „fast die Haelfte",
     #                                  „Mittelschule" die zur Volksschule;
     #                                  gleiches Jahr mit anderer Zahl auch)
+    #   - test_messwerkzeug_monatslimit (Messlaeufe erschoepften am
+    #                                  26.12.2026 das Mistral-Limit und
+    #                                  legten Prod lahm; das Laufskript
+    #                                  bricht nach der ersten Ablehnung ab,
+    #                                  verbrauch.py zaehlt vorher und nennt,
+    #                                  was es nicht zaehlen kann)
     # Together these pin the trigger logic AND the verdict pipeline —
     # a regression in either breaks many claims at once, so this is
     # the highest-value coverage a PR check can buy at this cost.
@@ -789,6 +795,7 @@ jobs:
             tests/test_datacommons_feed_speicher.py \
             tests/test_messwerkzeuge.py \
             tests/test_messwerkzeug_rekonstruktion.py \
+            tests/test_messwerkzeug_monatslimit.py \
             tests/test_cordis_zip_formats.py \
             tests/test_freshness_cache_health.py \
             tests/test_sipri_percapita.py \
