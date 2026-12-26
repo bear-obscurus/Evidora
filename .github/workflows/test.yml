@@ -76,6 +76,10 @@ jobs:
     #   - test_verneinte_schwelle      ("nicht ueber 10" in E, F, H und N:
     #                                  eine gebundene Verneinung kehrt die
     #                                  Schwelle um, 26.12.2026)
+    #   - test_schlussformel_gegen_schwelle (Muster S: "ist damit
+    #                                  korrekt" gegen die eigenen Zahlen,
+    #                                  "nicht unter 10" bei 1,7 %,
+    #                                  26.12.2026)
     #   - test_pattern_k_dismissals    (Pattern K: Dismissal-Abdeckung +
     #                                  Kopula-Gate mit Artikel/Verstaerker,
     #                                  plus Ueberkorrektur-Gegenproben — QA50D #305)
@@ -787,6 +791,7 @@ jobs:
             tests/test_pattern_e_bound_age_guard.py \
             tests/test_pattern_h_negierte_schwelle.py \
             tests/test_verneinte_schwelle.py \
+            tests/test_schlussformel_gegen_schwelle.py \
             tests/test_pattern_a_generische_attribution.py \
             tests/test_pattern_k_dismissals.py \
             tests/test_llm_auth_probe.py \
