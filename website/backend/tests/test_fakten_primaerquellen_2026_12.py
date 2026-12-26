@@ -98,9 +98,15 @@ def test_taxonomie_urteil_kommt_beim_modell_an():
     assert "10. September 2025" in text and "C-739/25 P" in text
 
 
+def _pakt(claim="eu-pakt erheblich gefordert"):
+    """Die Solidaritaets-Treffer je Pooljahr, so wie sie beim Modell ankommen."""
+    return {e["year"]: e for e in _build_eu_pakt_results(PAKT, claim)
+            if e["indicator"] == "factbook_eu_pakt_solidaritaet"}
+
+
 def test_asylpakt_ausnahme_kommt_beim_modell_an():
-    e = _build_eu_pakt_results(PAKT, "eu-pakt erheblich gefordert")[0]
-    text = e["display_value"] + e["description"] + e["indicator_name"]
+    text = " ".join(e["display_value"] + e["description"] + e["indicator_name"]
+                    for e in _pakt().values())
     for soll in ("Art. 62", "2025/2323", "2025/2642", "11. November 2025",
                  "6. November 2026", "zweiter Stelle hinter Zypern", "21.000"):
         assert soll in text
@@ -137,8 +143,7 @@ def test_rde_faktoren():
 # (4 von 6 Verdicts vermischten weiter). Darum steht je Beleg nur ein Zeitraum.
 
 def test_asylpakt_beleg_ohne_antragszahl():
-    e = _build_eu_pakt_results(PAKT, "eu-pakt erheblich gefordert")[0]
-    for text in (json.dumps(e, ensure_ascii=False), json.dumps(PAKT, ensure_ascii=False)):
+    for text in (json.dumps(_pakt(), ensure_ascii=False), json.dumps(PAKT, ensure_ascii=False)):
         assert "242.100" not in text and "Juni 2021" not in text
         assert "Juli 2021" not in text
 
@@ -146,21 +151,43 @@ def test_asylpakt_beleg_ohne_antragszahl():
 def test_asylpakt_ausnahme_2027_ist_beschlossen():
     """Der Rat nahm Pool und Ausnahmen fuer 2027 am 15.12.2026 an. Der Beleg
     sprach noch von einer politischen Einigung."""
-    e = _build_eu_pakt_results(PAKT, "eu-pakt erheblich gefordert")[0]
-    assert e["display_value"].startswith(
-        "Österreich leistet 2026 und 2027 keinen Beitrag zum EU-Solidaritätspool")
-    assert "15. Dezember 2026" in e["display_value"]
-    assert "2026 und 2027" in e["indicator_name"]
-    for text in (json.dumps(e, ensure_ascii=False), json.dumps(PAKT, ensure_ascii=False)):
+    text = _pakt()["2027"]["display_value"]
+    assert "keinen Beitrag zum EU-Solidaritätspool" in text
+    assert "der Rat nahm die Ausnahme am 15. Dezember 2026 an" in text
+    for text in (json.dumps(_pakt(), ensure_ascii=False), json.dumps(PAKT, ensure_ascii=False)):
         assert "politische Einigung" not in text and "politisch erneut" not in text
 
 
-def test_asylpakt_jedes_datum_steht_bei_seinem_pooljahr():
-    text = _build_eu_pakt_results(PAKT, "eu-pakt erheblich gefordert")[0]["display_value"]
-    fuer_2026, fuer_2027 = text.split("Für 2026: ")[1].split("Für 2027: ")
-    assert "11. November 2025" in fuer_2026 and "22. Dezember 2025" in fuer_2026
-    assert "6. November 2026" in fuer_2027 and "15. Dezember 2026" in fuer_2027
-    assert "2025" not in fuer_2027 and "Dezember 2026" not in fuer_2026
+# Live-Probe zu #343 (25.12.2026): Beide Pooljahre standen in einem Beleg, und
+# das Verdict datierte die Feststellung fuer 2027 auf den 11.11.2025.
+
+@pytest.mark.parametrize("jahr, eigen, fremd", [
+    ("2026", ("11. November 2025", "2025/2323", "22. Dezember 2025", "2025/2642"),
+     ("2027", "November 2026", "Dezember 2026", "2026/2522")),
+    ("2027", ("6. November 2026", "2026/2522", "15. Dezember 2026"),
+     ("Pooljahr 2026", "2025/", "November 2025", "Dezember 2025", "21.000")),
+])
+def test_asylpakt_je_pooljahr_ein_beleg(jahr, eigen, fremd):
+    text = json.dumps(_pakt()[jahr], ensure_ascii=False)
+    for t in eigen:
+        assert t in text
+    for t in fremd:
+        assert t not in text
+
+
+def test_asylpakt_beide_belege_kommen_ungekuerzt_an():
+    """Nur der erste Treffer je Quelle hat das grosse Budget, der zweite 400
+    Zeichen. Die Reihenfolge haengt am Claim, also muessen beide passen."""
+    from services.reranker import _AUTHORITATIVE_INDICATORS
+    from services.synthesizer import PROMPT_MAX_STR
+    for e in _pakt().values():
+        assert len(e["display_value"]) <= PROMPT_MAX_STR
+        assert e["indicator"] in _AUTHORITATIVE_INDICATORS
+
+
+def test_asylpakt_ratsliste_heisst_nicht_beschluss():
+    """CM 5505/26 ist die Liste der Sitzung, kein Durchfuehrungsbeschluss."""
+    assert "CM 5505" not in json.dumps([_pakt(), PAKT], ensure_ascii=False)
 
 
 def test_spf_beleg_hat_nur_eine_zaehlung():
