@@ -2251,22 +2251,22 @@ def _build_eu_pakt_results(fact: dict, claim_lc: str) -> list[dict]:
 
     # AT-Solidaritätsausnahme — spezifischer Eintrag
     if is_solidaritaet or not (is_austritt or is_aussengrenz):
+        # Je Pooljahr ein eigener Treffer: Standen beide in einem Text, hängte
+        # das Modell die Feststellung vom 11.11.2025 auch an 2027 (Live-Probe
+        # zu #343). Gleicher indicator, weil der Reranker ihn exakt kennt.
         results.append({
-            "indicator_name": "EU-Solidaritätsausnahme für Österreich (Pooljahre 2026 und 2027)",
+            "indicator_name": "EU-Solidaritätsausnahme für Österreich, Pooljahr 2026",
             "indicator": "factbook_eu_pakt_solidaritaet",
             "country": "AUT", "country_name": "Österreich",
             "year": "2026",
             "display_value": (
-                "Österreich leistet 2026 und 2027 keinen Beitrag zum EU-"
+                "Pooljahr 2026: Österreich leistet keinen Beitrag zum EU-"
                 "Solidaritätspool (Abzug nach Art. 62 Verordnung 2024/1351). "
-                "Die Ausnahme gilt je Pooljahr. Für 2026: Die EU-Kommission "
-                "stellte am 11. November 2025 fest, dass Österreich wegen der "
-                "Belastung der vergangenen fünf Jahre erheblich gefordert ist "
-                "(Durchführungsbeschluss 2025/2323); der Rat beschloss den "
-                "Pool am 22. Dezember 2025 (2025/2642). Für 2027: Die "
-                "Kommission stufte Österreich am 6. November 2026 erneut so "
-                "ein (2026/2522); der Rat nahm Pool und Ausnahmen am "
-                "15. Dezember 2026 an."
+                "Die EU-Kommission stellte am 11. November 2025 fest, dass "
+                "Österreich wegen der Belastung der vergangenen fünf Jahre "
+                "erheblich gefordert ist (Durchführungsbeschluss "
+                "2025/2323); der Rat beschloss den Pool am 22. Dezember 2025 "
+                "(2025/2642)."
             ),
             "description": (
                 "Pro Kopf lag Österreich 2020 bis 2024 bei den Asylanträgen "
@@ -2277,7 +2277,35 @@ def _build_eu_pakt_results(fact: dict, claim_lc: str) -> list[dict]:
                 "für 2026 wurde der Pool auf 21.000 Übernahmen bzw. "
                 "420 Mio. EUR festgelegt."
             ),
-            "url": src, "source": label,
+            "url": src,
+            "source": (
+                "EU-Verordnung 2024/1351; Durchführungsbeschlüsse (EU) "
+                "2025/2323 (Kommission, 11.11.2025) und 2025/2642 (Rat, "
+                "22.12.2025)"
+            ),
+        })
+        results.append({
+            "indicator_name": "EU-Solidaritätsausnahme für Österreich, Pooljahr 2027",
+            "indicator": "factbook_eu_pakt_solidaritaet",
+            "country": "AUT", "country_name": "Österreich",
+            "year": "2027",
+            "display_value": (
+                "Pooljahr 2027: Österreich leistet auch in diesem Jahr "
+                "keinen Beitrag zum EU-Solidaritätspool. Die EU-Kommission "
+                "stufte Österreich am 6. November 2026 erneut als erheblich "
+                "gefordert ein (Durchführungsbeschluss 2026/2522); der Rat "
+                "nahm die Ausnahme am 15. Dezember 2026 an."
+            ),
+            "description": (
+                "Die Ausnahme gilt je Pooljahr und wird jährlich neu "
+                "festgelegt."
+            ),
+            "url": src,
+            "source": (
+                "EU-Verordnung 2024/1351; Durchführungsbeschluss (EU) "
+                "2026/2522 (Kommission, 6.11.2026); Ratsbeschluss vom "
+                "15.12.2026"
+            ),
         })
 
     # Außengrenzverfahren — spezifischer Eintrag
