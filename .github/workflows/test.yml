@@ -507,6 +507,11 @@ jobs:
     #                                  Claims ohne Einheit wie "Inflation über
     #                                  10" rechnen weiter mit Prozent,
     #                                  26.12.2026)
+    #   - test_pattern_e_millionen    (Pattern E verglich "über 9,3
+    #                                  Millionen" mit 9,3, "94 Bezirke"
+    #                                  bestätigte den Claim; solche Schwellen
+    #                                  rechnet jetzt nur noch Pattern H,
+    #                                  26.12.2026)
     #   - test_feldzugriffe_services  (QA50I: wcag22.py las total_criteria,
     #                                  das #267 entfernt hatte — der Service
     #                                  lieferte '? Success Criteria' und das
@@ -932,6 +937,7 @@ jobs:
             tests/test_muster_n_zeitangaben.py \
             tests/test_pattern_e_h_zeitangaben.py \
             tests/test_pattern_e_h_prozentwerte.py \
+            tests/test_pattern_e_millionen.py \
             tests/test_tippfehler_toleranz.py \
             tests/test_frontend_cache_header.py \
             tests/test_englisch_trigger.py \

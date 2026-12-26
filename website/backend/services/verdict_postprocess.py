@@ -2472,7 +2472,6 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                 "zehntausend": 10_000, "hunderttausend": 100_000,
             }
             threshold_val = None
-            threshold_unit = None  # None, "mio", "mrd"
             threshold_is_pct = False
             threshold_counts = False
 
@@ -2491,15 +2490,26 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                     break
 
             # Try digit-based thresholds ("über 1000", "über 1.000")
+            #
+            # "über 9,3 Millionen" überlässt E dem Pattern H (26.12.2026).
+            # E verglich hier mit 9,3, weil die Regex die Größenordnung
+            # verschluckte: "94 Bezirke" bestätigte den Claim. Den Faktor zu
+            # reparieren wäre schlechter als der Fehler: E genügt EIN
+            # größerer Wert, und neben Millionen steht oft eine fremde Zahl
+            # ("in der EU 450 Millionen"). An Claims mit bekannter Antwort
+            # wurden damit 892 richtige Urteile falsch statt 684. Schweigt E,
+            # sind es 460, und H korrigiert so viele falsche wie vorher.
             if threshold_val is None:
                 thr_match = re.search(
                     r"(?:über|ueber|mehr\s+als|mindestens)\s+"
-                    r"(\d{1,3}(?:[. ]\d{3})+(?:,\d+)?|\d+(?:,\d+)?)"
-                    r"(?:\s*(?:mio\.?|millionen?|mrd\.?|milliarden?))?",
+                    r"(\d{1,3}(?:[. ]\d{3})+(?:,\d+)?|\d+(?:,\d+)?)",
                     claim_lower,
                 )
-                if thr_match and not schwelle_verneint(claim_lower,
-                                                       thr_match.start()):
+                if (thr_match
+                        and not re.match(r"\s*(?:mio|mrd|million|milliard)",
+                                         claim_lower[thr_match.end():])
+                        and not schwelle_verneint(claim_lower,
+                                                  thr_match.start())):
                     raw = thr_match.group(1)
                     # German: dots as thousand separator, comma as decimal
                     cleaned = raw.replace(" ", "").replace(".", "")
@@ -2512,15 +2522,7 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                         _PROZENT_RE.match(claim_lower, thr_match.end()))
                     threshold_counts = bool(
                         _SCHWELLE_ZAEHLT_RE.match(claim_lower,
-                                                  thr_match.end(1)))
-                    # Check for Mio/Mrd multiplier
-                    after_num = claim_lower[thr_match.end():]
-                    if re.match(r"\s*(?:mio\.?|millionen?)", after_num):
-                        threshold_val = (threshold_val or 0) * 1_000_000
-                        threshold_unit = "mio"
-                    elif re.match(r"\s*(?:mrd\.?|milliarden?)", after_num):
-                        threshold_val = (threshold_val or 0) * 1_000_000_000
-                        threshold_unit = "mrd"
+                                                  thr_match.end()))
 
             # Refutation guard (Bug #74): if the summary explicitly states
             # the value is BELOW the threshold ("deutlich unter 500"), the
