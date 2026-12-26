@@ -656,6 +656,34 @@ def _value_attributed_elsewhere(summary_lower, pos, claim_ents):
     return not any(near == c or near in c or c in near for c in claim_ents)
 
 
+# --- Verneinte Schwelle (26.12.2026) ---------------------------------------
+# "Die Inflation liegt NICHT ueber 10 Prozent" behauptet hoechstens 10. Bis
+# dahin wusste das nur Pattern H. E, F und Muster N lasen dieselbe Schwelle
+# ohne ihre Verneinung und stellten richtige Urteile auf den Kopf: F machte
+# aus "3,6 %, deutlich unter 10 %" + true ein false, E aus "12,4 %" + false
+# ein true, und N lag bei jedem Label daneben. Gefunden in der Messung der
+# Feldreihenfolge.
+#
+# Die Verneinung muss an die Schwelle GEBUNDEN sein: direkt davor, hoechstens
+# durch ein bis zwei Woerter dieser Liste getrennt ("nicht bei ueber 10",
+# "nicht mehr auf ueber 10"). Ein freies Fenster waere falsch: "Die Inflation,
+# die nicht ueberraschend kam, liegt ueber 10 %" verneint die Schwelle nicht.
+# "nur", "selten" und "ganz" fehlen mit Absicht: "nicht nur ueber 10" und
+# "nicht selten ueber 10" bejahen die Schwelle, "nicht ganz" ist Umgangston
+# fuer "knapp darunter".
+_SCHWELLE_VERNEINT_RE = re.compile(
+    r"\b(?:nicht|nie|niemals|keineswegs|keinesfalls)\s+"
+    r"(?:(?:bei|auf|zu|mit|in|mehr|wirklich|tatsächlich|einmal|mal|"
+    r"aktuell|derzeit)\s+){0,2}$")
+
+
+def schwelle_verneint(claim_lower, start):
+    """Ist die Schwelle, die an Position ``start`` beginnt ("über 10"),
+    durch eine gebundene Verneinung davor umgekehrt?"""
+    return bool(_SCHWELLE_VERNEINT_RE.search(
+        claim_lower[max(0, start - 50):start]))
+
+
 # --- Muster N: Schwellen-Claim gegen die zugeschriebene Zahl (QA50F) -------
 # "In Deutschland sterben jedes Jahr ueber 300 Frauen durch ihren Partner"
 # -> true@0.9, waehrend die Summary selbst 133 fuer den Partnerschaftskontext
@@ -2366,9 +2394,13 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
 
             # Step 1: extract threshold from claim
             # Try word-based numbers first ("über eine Million")
+            # Eine verneinte Schwelle ("nicht über 10") bestätigt ein höherer
+            # Wert nicht, er widerlegt sie. Das rechnet Pattern H.
             for word, val in _WORD_NUMBERS.items():
                 pattern_w = rf"(?:über|ueber|mehr\s+als|mindestens)\s+{re.escape(word)}"
-                if re.search(pattern_w, claim_lower):
+                word_m = re.search(pattern_w, claim_lower)
+                if word_m and not schwelle_verneint(claim_lower,
+                                                    word_m.start()):
                     threshold_val = val
                     break
 
@@ -2380,7 +2412,8 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                     r"(?:\s*(?:mio\.?|millionen?|mrd\.?|milliarden?))?",
                     claim_lower,
                 )
-                if thr_match:
+                if thr_match and not schwelle_verneint(claim_lower,
+                                                       thr_match.start()):
                     raw = thr_match.group(1)
                     # German: dots as thousand separator, comma as decimal
                     cleaned = raw.replace(" ", "").replace(".", "")
@@ -2604,7 +2637,9 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
         thr = re.search(
             r"(?:über|ueber|mehr\s+als|mindestens)\s+"
             r"(\d{1,3}(?:[. ]\d{3})*(?:,\d+)?|\d+(?:,\d+)?)", claim_lower)
-        if thr:
+        # "nicht über 10" + Summary "unter 10" ist Bestätigung, keine
+        # Widerlegung (26.12.2026).
+        if thr and not schwelle_verneint(claim_lower, thr.start()):
             cleaned_t = (thr.group(1).replace(" ", "")
                          .replace(".", "").replace(",", "."))
             try:
@@ -2880,14 +2915,13 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
             # Richtig ist nicht Abschalten, sondern die Richtung UMKEHREN:
             # "nicht über 10" behauptet dasselbe wie "höchstens 10".
             # Bedingung dafür ist eine an die Schwelle GEBUNDENE Negation
-            # (unmittelbar davor, max. 25 Zeichen) — dieselbe Härtung wie bei
+            # (seit 26.12.2026 ``schwelle_verneint``, gemeinsam mit E, F und N;
+            # davor nur unmittelbar davor) — dieselbe Härtung wie bei
             # _claim_negates_negative_predicate, wo ein freies Fenster den
             # Guard aushebelte. Eine UNGEBUNDENE Negation irgendwo im Satz
             # ("Die Inflation, die nicht überraschend kam, liegt über 10 %")
             # bleibt wie bisher konservativ: keine Umkehr, keine Bestätigung.
-            _thr_neg = bool(re.search(
-                r"\b(?:nicht|keineswegs|nie|niemals)\s*$",
-                claim_lower[max(0, thr_m.start() - 25):thr_m.start()]))
+            _thr_neg = schwelle_verneint(claim_lower, thr_m.start())
             _neg_elsewhere = _h_any_negation and not _thr_neg
             _up_eff = (not _up) if _thr_neg else _up
             _h_confirm_ok = not _neg_elsewhere
@@ -3171,13 +3205,17 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                     _n_wahr = _n_wert > _n_schwelle
                 else:                                   # unter / weniger als
                     _n_wahr = _n_wert < _n_schwelle
+                _n_neg = schwelle_verneint(_claim_lc, _n_m.start())
+                if _n_neg:
+                    _n_wahr = not _n_wahr
                 _n_ziel = "true" if _n_wahr else "false"
                 _n_alt = result["verdict"]
                 if ((_n_wahr and _n_alt in ("false", "mostly_false"))
                         or (not _n_wahr and _n_alt in ("true", "mostly_true"))):
                     result["verdict"] = _n_ziel
                     logger.warning(
-                        f"Muster N (Schwellen-Zuschreibung): Claim '{_n_op} "
+                        f"Muster N (Schwellen-Zuschreibung): Claim "
+                        f"'{'nicht ' if _n_neg else ''}{_n_op} "
                         f"{_n_schwelle:g}', Summary schreibt dem Gegenstand "
                         f"{_n_wert:g} zu (Anker: {sorted(_n_woerter)}) — "
                         f"Label '{_n_alt}' auf '{_n_ziel}' korrigiert."
