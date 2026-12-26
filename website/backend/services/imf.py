@@ -71,7 +71,9 @@ CACHE_TTL_S = 24 * 3600  # 24h
 # auf vorherige Ausgaben. Die "WEO"-Variante ohne Vintage-Suffix existiert
 # bei DBnomics NICHT (nur versionierte Datasets), daher entfernt.
 # Hot-fix: tools/refresh_imf_weo_vintage.py kann das saisonal aktualisieren.
-_WEO_VINTAGE_CANDIDATES = norm_terme(
+# Datensatz-Codes, keine Trigger: NICHT durch norm_terme (DBnomics antwortet
+# auf "weo:2025 04" mit HTTP 500).
+_WEO_VINTAGE_CANDIDATES = (
     "WEO:2025-04",
     "WEO:2024-10",
     "WEO:2024-04",

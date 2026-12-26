@@ -751,6 +751,10 @@ jobs:
     #                                  Antwort auf „fast die Haelfte",
     #                                  „Mittelschule" die zur Volksschule;
     #                                  gleiches Jahr mit anderer Zahl auch)
+    #   - test_norm_terme_nur_fuer_trigger (norm_terme zerstoerte Codes in
+    #                                  MITRE, IMF und WITS: 0 Gruppen und
+    #                                  0 Techniken, HTTP 500; der Zensus
+    #                                  prueft den Gebrauch in allen Diensten)
     # Together these pin the trigger logic AND the verdict pipeline —
     # a regression in either breaks many claims at once, so this is
     # the highest-value coverage a PR check can buy at this cost.
@@ -826,6 +830,7 @@ jobs:
             tests/test_verdict_cache_sprache.py \
             tests/test_verdict_cache_orte.py \
             tests/test_verdict_cache_menge.py \
+            tests/test_norm_terme_nur_fuer_trigger.py \
             tests/test_cron_aufrufe.py \
             tests/test_canary_langsamkeit.py \
             tests/test_stichtag_speicher.py \

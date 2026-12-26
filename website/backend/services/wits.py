@@ -273,7 +273,8 @@ PARTNER_WORLD = "wld"
 PRODUCT_ALL = "all"
 
 # Default-Indicators wenn nur Allgemein-Trigger: MFN + AHS Simple-Avg
-_DEFAULT_INDICATORS = norm_terme("MFN-SMPL-AVRG", "AHS-SMPL-AVRG")
+# Codes aus WITS_INDICATORS, keine Trigger: NICHT durch norm_terme.
+_DEFAULT_INDICATORS = ("MFN-SMPL-AVRG", "AHS-SMPL-AVRG")
 
 # Default-Land falls Claim einen WITS-Term erwähnt aber kein Land
 _DEFAULT_COUNTRY = "AUT"

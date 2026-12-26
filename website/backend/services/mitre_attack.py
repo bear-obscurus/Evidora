@@ -60,7 +60,10 @@ LOCAL_PATH = DATA_DIR / "mitre_attack.json"
 TIMEOUT_S = 60.0  # 47 MB STIX-Download
 CACHE_TTL_S = 24 * 60 * 60  # 24 h
 MAX_RESULTS = 5
-KEEP_TYPES = norm_terme("intrusion-set", "attack-pattern", "malware", "tool")
+# STIX-Typen, also Daten und keine Trigger: NICHT durch norm_terme. Mit
+# "intrusion set" statt "intrusion-set" fehlten vom 6.9. (#147) bis 26.12.2026
+# alle Gruppen und Techniken im Bestand.
+KEEP_TYPES = ("intrusion-set", "attack-pattern", "malware", "tool")
 
 # Modul-Level Cache: gefiltertes STIX-Dataset
 _dataset: dict | None = None
