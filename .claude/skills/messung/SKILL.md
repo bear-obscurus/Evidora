@@ -40,8 +40,13 @@ Ordner: `~/Documents/Evidora Dokumente/<thema>_<JJJJ-MM-TT>/`, dazu
   | `analyse_lauf.py` | nur die Analyse-Stufe, im Wartungs-Container mit flock (Aufruf in `CLAUDE.local.md`) |
   | `latenz_probe.sh` | Latenz von `/api/legal` und `/api/health/full` im Takt, auf dem Server mit `nohup` |
   | `latenz_auswerten.py` | Probe-Log je Zeitfenster: n, OK, Fehlschläge, Median, p95, Maximum, Ausfallfenster |
+  | `rekonstruktion.py` | baut aus der Prod-Antwort die Nachricht nach, die das Modell gesehen hat, für Läufe nur mit der Synthese |
   | `../retrieval_census.py` | welche Quelle welchen Claim beantwortet hat |
 
+- Wer nur die Synthese wiederholt, baut die Nachricht mit `rekonstruktion.py`
+  aus dem Repo und dem Codestand der Erfassung, nie mit einer Kopie aus einem
+  alten Messordner: `raw_sources` ist bereinigt, und die Kopien ließen still
+  Kernsätze weg (26.12.2026, sieben Messungen betroffen).
 - Zuordnung und Trigger misst man lokal und kostenlos, über
   `find_matching_items` und die Schalter in `main.py`. `main.py` selbst wird
   dafür nicht importiert. Vorbild: `Evidora Dokumente/varianten_batterie_2026-11-05/`.
