@@ -115,6 +115,12 @@ _SONDERSCHUL_WOERTER = (
     "segregation", "exklusion", "separat",
 )
 
+# „Kinder mit (sonderpädagogischem) Förderbedarf", „mit SPF", „SPF-Kinder": Der
+# Claim fragt nach dem Anteil an DIESEN Kindern (2B.4), nicht an allen (2A.5).
+_KINDER_MIT_BEDARF = re.compile(
+    r"\bmit (?:\w+ ){0,2}(?:f(?:ö|oe)rder(?:bedarf|bescheid)|spf\b)"
+    r"|\bspf[- ](?:kind|sch(?:ü|ue)ler)")
+
 # Steht bei Sonderschul-Fragen in der Beschreibung, nicht an der Zahl: Aus
 # „2,9% aller Kinder lernen mit Förderbescheid außerhalb der Regelschule"
 # machte das Modell „2,9 % aller Kinder mit Förderbescheid" (26.12.2026).
@@ -301,6 +307,29 @@ def _ausserhalb_text(stufe: dict) -> str | None:
     return f"{aus} aller Kinder lernen außerhalb der Regelschule" if aus else None
 
 
+def _bedarf_saetze(stufe: dict, vergleich: str = "") -> tuple[str, ...]:
+    """Sätze zu den Kindern mit Förderbescheid, der Anteil außerhalb (2B.4) zuerst."""
+    aus = _fmt_pct(stufe.get("outside_mainstream_pct"))
+    rest: list[str] = []
+    eigene = _fmt_pct(stufe.get("separate_classes_pct"))
+    inklusiv = _fmt_pct(stufe.get("inclusive_enrolment_pct"))
+    regel = _fmt_pct(stufe.get("mainstream_enrolment_pct"))
+    if inklusiv:
+        rest.append(f"{inklusiv} der Kinder mit Förderbescheid werden inklusiv beschult")
+    elif regel:
+        rest.append(f"{regel} der Kinder mit Förderbescheid sind an Regelschulen")
+    if eigene:
+        rest.append(f"{eigene} in eigenen Klassen an Regelschulen")
+    hinweis = " (im Bericht zusammen über 100 %)" if _ueber_hundert(stufe) else ""
+    return (
+        f"{aus} der Kinder mit Förderbescheid lernen außerhalb der Regelschule{vergleich}"
+        if aus else "",
+        f"{', '.join(rest)}{hinweis}" if rest else "",
+        _ausserhalb_text(stufe) or "",
+        _alle_kinder_text(stufe, ohne_ausserhalb=True),
+    )
+
+
 def _alle_kinder_text(stufe: dict, ohne_ausserhalb: bool = False) -> str:
     """Anteile an ALLEN Kindern der Stufe — andere Bezugsgröße, eigener Satz.
 
@@ -344,6 +373,7 @@ def _build_country_result(
     country_data: dict,
     data: dict,
     sonderschule: bool = False,
+    mit_bedarf: bool = False,
 ) -> dict | None:
     """Baue einen Result-Eintrag pro Land.
 
@@ -352,6 +382,10 @@ def _build_country_result(
     vorn (Deutschland 49,7 %, Italien 99,4 %), urteilte das Modell auf „In
     Deutschland gehen mehr Kinder in die Sonderschule als in Italien" ``false``
     und nannte im selben Satz 2,9 % gegen 0,03 % (Prod, 26.12.2026).
+
+    ``mit_bedarf`` stellt den Anteil an den Kindern MIT Förderbescheid voran.
+    „Fast die Hälfte der Kinder mit Förderbedarf" bekam ``false``, solange die
+    Karte mit „1,6% aller Kinder" begann und die 46,6 % erst danach nannte.
     """
     primar = rating.get("primarstufe") or {}
     if not primar:
@@ -364,7 +398,9 @@ def _build_country_result(
     ref_parts: list[str] = []
     for ref_iso3 in display_refs:
         ref_primar = (country_data.get(ref_iso3) or {}).get("primarstufe") or {}
-        if sonderschule:
+        if mit_bedarf:
+            ref_quote = _fmt_pct(ref_primar.get("outside_mainstream_pct"))
+        elif sonderschule:
             aus = _fmt_pct(ref_primar.get("outside_mainstream_all_pupils_pct"))
             ref_quote = f"{aus} aller Kinder" if aus else None
         else:
@@ -372,11 +408,13 @@ def _build_country_result(
         if ref_quote:
             ref_iso2 = _ISO3_TO_ISO2.get(ref_iso3, ref_iso3[:2])
             ref_parts.append(f"{ref_iso2} {ref_quote}")
-    ref = (" — im Vergleich: " if sonderschule else " — inklusiv im Vergleich: "
-           ) + ", ".join(ref_parts) if ref_parts else ""
+    ref = (" — im Vergleich: " if sonderschule or mit_bedarf
+           else " — inklusiv im Vergleich: ") + ", ".join(ref_parts) if ref_parts else ""
 
     def saetze(stufe: dict, vergleich: str = "") -> str:
-        if sonderschule:
+        if mit_bedarf:
+            teile = _bedarf_saetze(stufe, vergleich)
+        elif sonderschule:
             teile = (f"{_ausserhalb_text(stufe) or ''}{vergleich}", _stufe_text(stufe),
                      _alle_kinder_text(stufe, ohne_ausserhalb=True))
         else:
@@ -388,7 +426,7 @@ def _build_country_result(
     sek1 = rating.get("sekundarstufe_1") or {}
     description = " — ".join(p for p in (
         f"Sekundarstufe I {jahr}: {saetze(sek1)}" if sek1 else "",
-        _ZAEHL_HINWEIS if sonderschule else "",
+        _ZAEHL_HINWEIS if sonderschule and not mit_bedarf else "",
         f"Länder-Hinweis: {rating['note']}" if rating.get("note") else "",
         data.get("methodology_note") or "",
         _VERGLEICHS_HINWEIS,
@@ -398,7 +436,10 @@ def _build_country_result(
     quote = _quote_kurz(primar)
     kopf = f"{quote} inklusiv beschult" if quote else "Inklusionsquote nicht ausgewiesen"
     feld = "inclusive_enrolment_pct"
-    if sonderschule:
+    if mit_bedarf:
+        feld = "outside_mainstream_pct"
+        kopf = f"{_fmt_pct(primar.get(feld))} der Kinder mit Förderbescheid außerhalb der Regelschule"
+    elif sonderschule:
         feld = "outside_mainstream_all_pupils_pct"
         kopf = f"{_fmt_pct(primar.get(feld))} aller Kinder außerhalb der Regelschule"
 
@@ -418,10 +459,11 @@ def _build_country_result(
     }
 
 
-def _build_eu_average_result(data: dict, sonderschule: bool = False) -> dict | None:
+def _build_eu_average_result(data: dict, sonderschule: bool = False,
+                             mit_bedarf: bool = False) -> dict | None:
     """Durchschnitt laut Bericht als Fallback, wenn kein Land gematcht wurde.
 
-    ``sonderschule`` wie in ``_build_country_result``.
+    ``sonderschule`` und ``mit_bedarf`` wie in ``_build_country_result``.
     """
     avg = data.get("eu_average") or {}
     primar = avg.get("primarstufe") or {}
@@ -436,7 +478,21 @@ def _build_eu_average_result(data: dict, sonderschule: bool = False) -> dict | N
     incl, n_incl = mit_n(primar, "inclusive_enrolment_pct")
     aus, n_aus = mit_n(primar, "outside_mainstream_all_pupils_pct")
     sek, n_sek = mit_n(avg.get("sekundarstufe_1") or {}, "inclusive_enrolment_pct")
-    if sonderschule:
+    if mit_bedarf:
+        anteil, n_anteil = mit_n(primar, "outside_mainstream_pct")
+        sek_anteil, n_sek_anteil = mit_n(avg.get("sekundarstufe_1") or {},
+                                         "outside_mainstream_pct")
+        kopf = f"{anteil} der Kinder mit Förderbescheid außerhalb der Regelschule"
+        wert = (primar.get("outside_mainstream_pct") or {}).get("wert")
+        text = (
+            f"{anteil} der Kinder mit Förderbescheid lernen außerhalb der Regelschule "
+            f"({n_anteil} Länder und Landesteile mit Angaben), {incl} werden inklusiv "
+            f"beschult ({n_incl} mit Angaben). {aus} aller Kinder lernen außerhalb der "
+            f"Regelschule ({n_aus} mit Angaben)"
+        )
+        sek_text = (f"{sek_anteil} der Kinder mit Förderbescheid außerhalb der "
+                    f"Regelschule ({n_sek_anteil} mit Angaben)" if sek_anteil else "")
+    elif sonderschule:
         sek_aus, n_sek_aus = mit_n(avg.get("sekundarstufe_1") or {},
                                    "outside_mainstream_all_pupils_pct")
         kopf = f"{aus} aller Kinder außerhalb der Regelschule"
@@ -471,7 +527,7 @@ def _build_eu_average_result(data: dict, sonderschule: bool = False) -> dict | N
         "display_value": f"Durchschnitt der EASIE-Länder, Primarstufe {jahr}: {text} (EASIE)",
         "description": " — ".join(p for p in (
             f"Sekundarstufe I {jahr}: {sek_text}" if sek_text else "",
-            _ZAEHL_HINWEIS if sonderschule else "",
+            _ZAEHL_HINWEIS if sonderschule and not mit_bedarf else "",
             avg.get("note") or "",
             _VERGLEICHS_HINWEIS,
             _LIZENZ_HINWEIS,
@@ -482,15 +538,21 @@ def _build_eu_average_result(data: dict, sonderschule: bool = False) -> dict | N
 
 
 def _build_ranking_result(data: dict, nach_sonderschule: bool,
-                          genannt: list[str]) -> dict | None:
+                          genannt: list[str], mit_bedarf: bool = False) -> dict | None:
     """Rangliste der Primarstufe über alle Länder MIT Wert.
 
     ``nach_sonderschule`` rechnet auf ALLE Kinder (2A.5). Das ist, was
     „Förderschulquote" meint, und der einzige Indikator, den der Bericht für
     jedes Land ausweist. Sonst gilt die Inklusionsquote (2B.2). Die eigene
     Rechnung für Deutschland und Italien bekommt keinen Rang.
+
+    ``mit_bedarf`` rechnet auf die Kinder mit Förderbescheid (2B.4), wie die
+    Karten daneben. Diese Größe weisen nur 22 Länder aus.
     """
     feld, bezug, was = (
+        ("outside_mainstream_pct", " der Kinder mit Förderbescheid",
+         "Anteil der Kinder mit Förderbescheid, die außerhalb der Regelschule lernen")
+        if mit_bedarf else
         ("outside_mainstream_all_pupils_pct", " aller Kinder",
          "Anteil aller Kinder, die außerhalb der Regelschule lernen")
         if nach_sonderschule else
@@ -543,7 +605,7 @@ def _build_ranking_result(data: dict, nach_sonderschule: bool,
             "die Flämische Gemeinschaft. Das Vereinigte Königreich fehlt, weil EASIE nur "
             "seine Landesteile ausweist. Außerhalb der Regelschule heißt: Sonder- oder "
             "Förderschule, andere Einrichtung oder Hausunterricht."
-            + (f" {_ZAEHL_HINWEIS}" if nach_sonderschule else ""),
+            + (f" {_ZAEHL_HINWEIS}" if nach_sonderschule and not mit_bedarf else ""),
             _VERGLEICHS_HINWEIS,
             _LIZENZ_HINWEIS,
         )),
@@ -617,6 +679,7 @@ async def search_easie(analysis: dict) -> dict:
     original_lc = original.lower()
     sonderschule = ("inklusi" not in original_lc
                     and any(w in original_lc for w in _SONDERSCHUL_WOERTER))
+    mit_bedarf = sonderschule and bool(_KINDER_MIT_BEDARF.search(original_lc))
 
     if not claim_mentions_easie_cached(combined):
         return empty
@@ -640,7 +703,7 @@ async def search_easie(analysis: dict) -> dict:
         # „inklusive Bildung in Nordkorea" ist keine Frage an eine europaeische
         # Agentur, und ihr Durchschnitt keine Antwort darauf.
         if set(ohne_daten) <= {"EUR"}:
-            avg_result = _build_eu_average_result(data, sonderschule)
+            avg_result = _build_eu_average_result(data, sonderschule, mit_bedarf)
             return {**empty, "results": [avg_result]} if avg_result else empty
         logger.info("easie: nicht zustaendig fuer %s — kein Ersatzland", ohne_daten)
         return empty
@@ -663,6 +726,13 @@ async def search_easie(analysis: dict) -> dict:
             return {**empty, "results": [avg_result]}
         return empty
 
+    # Nur wenn EASIE den Anteil für jedes gezeigte Land ausweist: Deutschland und
+    # Italien fehlen, und zwei Karten mit verschiedener Bezugsgröße vergleicht
+    # das Modell trotzdem.
+    mit_bedarf = mit_bedarf and all(
+        ((country_data.get(c) or {}).get("primarstufe") or {}).get("outside_mainstream_pct")
+        is not None for c in requested if c in country_data)
+
     results: list[dict] = []
     for iso3 in primary_list:
         rating = country_data.get(iso3) or {}
@@ -670,7 +740,7 @@ async def search_easie(analysis: dict) -> dict:
             continue
         display_refs = _select_display_countries(requested, country_data, iso3)
         row = _build_country_result(iso3, rating, display_refs, country_data, data,
-                                    sonderschule)
+                                    sonderschule, mit_bedarf)
         if row:
             results.append(row)
 
@@ -684,7 +754,8 @@ async def search_easie(analysis: dict) -> dict:
     ))
     if is_ranking and len(results) < 5:
         rang = _build_ranking_result(
-            data, any(w in combined_lc for w in _SONDERSCHUL_WOERTER), primary_list)
+            data, any(w in combined_lc for w in _SONDERSCHUL_WOERTER), primary_list,
+            mit_bedarf)
         if rang:
             results.append(rang)
 
@@ -694,7 +765,7 @@ async def search_easie(analysis: dict) -> dict:
         "eu", "europa", "europe", "europäisch", "european",
         "vergleich", "durchschnitt", "average",
     )):
-        avg = _build_eu_average_result(data, sonderschule)
+        avg = _build_eu_average_result(data, sonderschule, mit_bedarf)
         if avg:
             results.append(avg)
 

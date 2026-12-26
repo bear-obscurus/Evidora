@@ -475,6 +475,76 @@ def test_sonderschul_karte_passt_mit_vier_laendern_ins_budget():
             assert len(text) <= 400, (len(text), text)
 
 
+# Prod, 26.12.2026: „In der Volksschule lernt in Österreich fast die Hälfte der
+# Kinder mit Förderbedarf in einer Sonderschule" bekam ``false``, obwohl EASIE
+# 46,6 % ausweist. Die Karte begann mit „1,6% aller Kinder". Mit den 46,6 %
+# vorn war das Urteil in 9 von 9 Läufen richtig, sonst in keinem.
+
+@pytest.mark.parametrize("claim", [
+    "In der Volksschule lernt in Österreich fast die Hälfte der Kinder mit Förderbedarf in einer Sonderschule",
+    "In Österreichs Volksschulen gehen drei Viertel der Kinder mit SPF in die Sonderschule",
+    "In Österreich gehen viele Kinder mit sonderpädagogischem Förderbedarf in die Sonderschule",
+    "In Österreich gehen viele Kinder mit Foerderbescheid in die Sonderschule",
+    "In Österreich gehen viele SPF-Kinder in die Sonderschule",
+])
+def test_frage_nach_kindern_mit_foerderbedarf_nennt_deren_anteil_zuerst(claim):
+    karte = _karte(claim, "AT")
+    assert karte["display_value"].startswith(
+        "AT, Primarstufe 2022/2023: 46,6% der Kinder mit Förderbescheid lernen "
+        "außerhalb der Regelschule. 53,4% der Kinder mit Förderbescheid")
+    assert ": 46,6% der Kinder mit Förderbescheid außerhalb der Regelschule" in karte["indicator_name"]
+    assert karte["description"].startswith("Sekundarstufe I 2022/2023: 33,7% der Kinder mit Förderbescheid")
+    assert karte["value"] == 46.6
+    assert "geteilt wird durch alle Kinder" not in karte["description"]
+
+
+def test_foerderbedarf_vergleich_nennt_ueberall_dieselbe_groesse():
+    """46,6 % der Kinder mit Förderbescheid neben 1,4 % aller Kinder läse sich
+    wie ein Vergleich. Durchschnitt und Rangliste ziehen deshalb mit."""
+    treffer = {r["indicator"]: r for r in _suche(
+        "Im EU-Vergleich besuchen in Österreich besonders viele Kinder mit Förderbedarf eine Sonderschule")}
+    assert treffer["easie_inclusive_enrolment"]["value"] == 46.6
+    assert treffer["easie_eu_average"]["value"] == 23.33
+    assert ": 23,3% der Kinder mit Förderbescheid lernen" in treffer["easie_eu_average"]["display_value"]
+    rang = treffer["easie_separate_ranking"]["display_value"]
+    assert rang.startswith("Österreich 46,6% der Kinder mit Förderbescheid, Rang 4 von 22.")
+    assert "aller Kinder" not in rang
+
+
+@pytest.mark.parametrize("claim, anfang", [
+    # Deutschland und Italien weisen den Anteil nicht aus.
+    ("In Deutschland gehen mehr Kinder mit Förderbedarf in die Sonderschule als in Italien",
+     "DE, Primarstufe 2022/2023: 2,9% aller Kinder"),
+    ("In Österreich gehen mehr Kinder mit Förderbedarf in die Sonderschule als in Deutschland",
+     "AT, Primarstufe 2022/2023: 1,6% aller Kinder"),
+    # Hier geht es nicht um die Kinder mit Förderbedarf.
+    ("In Österreich gehen viele Kinder in die Sonderschule",
+     "AT, Primarstufe 2022/2023: 1,6% aller Kinder"),
+    ("In Österreich brauchen Sonderschulen mehr Geld, der Förderbedarf steigt",
+     "AT, Primarstufe 2022/2023: 1,6% aller Kinder"),
+    # Nennt der Claim die Inklusion, bleibt deren Quote vorn.
+    ("In Österreichs Volksschulen werden Kinder mit Förderbedarf meist inklusiv und nicht in der Sonderschule beschult",
+     "AT, Primarstufe 2022/2023: 53,4% der Kinder mit Förderbescheid inklusiv beschult"),
+])
+def test_karte_bleibt_wo_der_anteil_fehlt_oder_nicht_gefragt_ist(claim, anfang):
+    land = anfang[:2]
+    assert _karte(claim, land)["display_value"].startswith(anfang)
+
+
+def test_foerderbedarf_karte_nennt_jede_bezugsgroesse_und_passt_ins_budget():
+    mit_wert = [i for i in LAENDER
+                if LAENDER[i]["primarstufe"]["outside_mainstream_pct"] is not None]
+    assert len(mit_wert) == 22
+    for iso in mit_wert:
+        for refs in combinations([i for i in ("LUX", "CHE", "BEL", "AUT", "FRA") if i != iso], 4):
+            text = easie._build_country_result(
+                iso, LAENDER[iso], list(refs), LAENDER, DATEN, True, True)["display_value"]
+            assert len(text) <= 400, (len(text), text)
+            assert "None" not in text and ".." not in text
+            for satz in re.split(r"(?<=[a-z)])\. ", text.split(": ", 1)[1]):
+                assert "der Kinder mit Förderbescheid" in satz or "aller Kinder" in satz, satz
+
+
 def test_auswahl_kommt_ohne_modell_aus(monkeypatch):
     """Der Seitenblick auf die Schulstatistik nimmt nur exakte Treffer."""
     from services import _topic_match
