@@ -32,6 +32,7 @@ import re
 import socket
 import sys
 import time
+import urllib.parse
 from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parents[1]
@@ -251,6 +252,9 @@ def main():
     _st_model._model = _Modell()
     _st_model._model.encode(KANARIE)
     re.search(rf"\b{KANARIE}\b", "")     # wie _factcheck_rss._word_hit
+    # Wie httpx ueber http.cookiejar, aber in jeder Python-Version: Seit 3.14
+    # laeuft urlparse am Speicher von urlsplit vorbei, Prod hat 3.12.
+    urllib.parse.urlsplit(f"https://example.org/?q={KANARIE}")
     vorher = suche()
     _lass_zeit_vergehen(_claim_speicher.HOECHSTDAUER_S)
     print(json.dumps({"claims": len(claims), "trigger": len(trigger),

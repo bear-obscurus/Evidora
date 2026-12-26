@@ -3,8 +3,8 @@
 Die Datenschutzerklärung sagt: „… bleiben Behauptung, daraus gebildete
 Suchbegriffe und Ergebnis nach der Prüfung bis zu 30 Minuten im
 Arbeitsspeicher". Gemessen am 26.12.2026 stimmte das nicht. Ein Kunstwort,
-durch alle Trigger und Konnektoren geschickt, lag danach in 52 Speichern, und
-30 Minuten später in denselben 52. Einen Ablauf hatten manche davon, geprüft wurde er aber nur beim
+durch alle Trigger und Konnektoren geschickt, lag danach in 53 Speichern, und
+30 Minuten später in denselben 53. Einen Ablauf hatten manche davon, geprüft wurde er aber nur beim
 LESEN: Fragte niemand dasselbe noch einmal, blieb der Eintrag bis zum
 Neustart.
 
@@ -47,6 +47,7 @@ import asyncio
 import logging
 import re
 import time
+import urllib.parse
 from collections.abc import Callable
 from typing import TypeVar
 
@@ -72,6 +73,10 @@ _leeren: list[Callable[[], object]] = [
     # Python merkt sich bis zu 512 übersetzte Muster samt Quelltext. Einige
     # Dienste bauen Muster aus den Suchbegriffen (z. B. _factcheck_rss).
     re.purge,
+    # ``urlsplit`` merkt sich die letzten 128 Adressen. httpx schickt jede
+    # Anfrage ueber http.cookiejar dort durch (Python 3.12, nicht mehr 3.14) —
+    # samt der Suchbegriffe darin.
+    urllib.parse.clear_cache,
 ]
 _raeumen: list[Callable[[], object]] = []
 

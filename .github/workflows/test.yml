@@ -765,7 +765,7 @@ jobs:
     #                                  bricht nach der ersten Ablehnung ab,
     #                                  verbrauch.py zaehlt vorher und nennt,
     #                                  was es nicht zaehlen kann)
-    #   - test_claim_speicher         (Claims lagen in 52 Speichern bis zum
+    #   - test_claim_speicher         (Claims lagen in 53 Speichern bis zum
     #                                  Neustart, zugesagt sind 30 Minuten;
     #                                  ein Kunstwort laeuft durch alle
     #                                  Dienste und muss danach weg sein)

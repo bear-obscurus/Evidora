@@ -1,7 +1,7 @@
 """Claims bleiben höchstens so lange im Arbeitsspeicher, wie zugesagt.
 
 Anlass (26.12.2026): Die Datenschutzerklärung nannte 30 Minuten, tatsächlich
-lagen Claims in 52 Speichern bis zum nächsten Neustart. Die
+lagen Claims in 53 Speichern bis zum nächsten Neustart. Die
 Regeln stehen in ``services/_claim_speicher.py``.
 
 Kein Modell, kein Netz.
@@ -51,7 +51,7 @@ def test_der_kanarien_lauf_misst_etwas(kanarie):
         # Modelle, Ergebnis, Log-Schwärzung, Python
         "_reranker_backup._claim_emb_cache", "_st_model._model",
         "verdict_cache._verdict_store", "cache._cache",
-        "_log_redaktion._anfrage_woerter", "re",
+        "_log_redaktion._anfrage_woerter", "re", "urllib.parse.urlsplit",
     }
     assert erwartet <= set(kanarie["vorher"])
 
