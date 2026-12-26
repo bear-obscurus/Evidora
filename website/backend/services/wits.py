@@ -229,7 +229,7 @@ COUNTRY_MAP: dict[str, str] = {
 }
 
 # Produkt-Slugs — Mapping Keyword → WITS-Product-Slug.
-# WITS akzeptiert kurz "all" für Gesamt-Aggregat sowie verschiedene
+# WITS akzeptiert "Total" für das Gesamt-Aggregat sowie verschiedene
 # Kurz-Aliases ("Fuels"/"Chemical"/"Textiles"/"Transp"/"manuf"/"Food"/
 # "OresMtls"/"AgrRaw"). Diese arbeiten breit über alle Reporter; die
 # langen HS-präfixierten Codes ("72-83_Metals" etc.) sind je Reporter/
@@ -269,11 +269,16 @@ PRODUCT_MAP: dict[str, list[str]] = {
 # Default-Partner = Welt-Aggregat (WLD) = MFN-Satz auf alle WTO-Imports
 PARTNER_WORLD = "wld"
 
-# Default-Produkt: "all" = Aggregat über alle Sektoren
-PRODUCT_ALL = "all"
+# Default-Produkt: "Total" = Aggregat über alle Sektoren. NICHT "all": Das
+# liefert 29 Einzelreihen, und gelesen wird die erste: Tiere und tierische
+# Waren (HS 01-05).
+# Österreich 2022 stand so mit 14,36 % statt 5,28 % da, die Schweiz mit
+# 48,49 % statt 8,51 %.
+PRODUCT_ALL = "Total"
 
 # Default-Indicators wenn nur Allgemein-Trigger: MFN + AHS Simple-Avg
-_DEFAULT_INDICATORS = norm_terme("MFN-SMPL-AVRG", "AHS-SMPL-AVRG")
+# Codes aus WITS_INDICATORS, keine Trigger: NICHT durch norm_terme.
+_DEFAULT_INDICATORS = ("MFN-SMPL-AVRG", "AHS-SMPL-AVRG")
 
 # Default-Land falls Claim einen WITS-Term erwähnt aber kein Land
 _DEFAULT_COUNTRY = "AUT"
@@ -331,7 +336,7 @@ def _find_country(analysis: dict) -> str:
 
 
 def _find_product_slug(text_lc: str) -> str:
-    """Map first matching keyword to WITS-Product-Slug, else 'all'."""
+    """Map first matching keyword to WITS-Product-Slug, else PRODUCT_ALL."""
     if not text_lc:
         return PRODUCT_ALL
     candidates: list[tuple[int, int, str]] = []
@@ -445,7 +450,7 @@ def _de_pct(v: float) -> str:
 
 def _product_label(slug: str) -> str:
     pretty = {
-        "all": "Alle Sektoren",
+        "Total": "Alle Sektoren",
         "Fuels": "Energieträger (Fuels)",
         "Chemical": "Chemikalien & Pharma (Chemical)",
         "manuf": "Industriegüter / Manufactures",
@@ -468,7 +473,7 @@ async def search_wits(analysis: dict) -> dict:
     1. Trigger-Check. Wenn nein → empty.
     2. Reporter-Land aus Claim/NER (Default AUT).
     3. Indicator-Liste aus Keyword-Match (Default MFN+AHS-Simple).
-    4. Produkt-Slug aus Keyword-Match (Default "all").
+    4. Produkt-Slug aus Keyword-Match (Default "Total").
     5. Bis zu 2 Indicator-Queries gegen WLD (Welt-Aggregat).
     6. Fallback-Jahr bei leerem Resultat.
     """
