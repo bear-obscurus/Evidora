@@ -712,16 +712,20 @@ _N_ZAHL_RE = re.compile(r"\b(\d[\d.]*(?:,\d+)?)\b")
 # 4,1 %" lieferte N die 10, und aus einem richtigen false zu "Arbeitslosen-
 # quote ueber 5 Prozent" wurde live ein true. Nackte Jahreszahlen waren schon
 # ausgenommen, ihre Nachbarn nicht: Im Archiv las N ebenso "2025/26" als 26,
-# "1. Januar 2025" als 1 und "1.1.2026" als 112026.
+# "1. Januar 2025" als 1 und "1.1.2026" als 112026. Die Pattern E und H lasen
+# dieselben Stellen, dazu die 1 aus "Q1 2026"; alle drei benutzen jetzt diese
+# Regel.
 # "2025/2323" (Nummer einer EU-Verordnung) ist mit Absicht kein Treffer.
 #
-# Eine Zeitangabe wird nicht uebersprungen, sondern bleibt als Kandidat OHNE
-# Wert stehen: Ist sie so gut verankert wie die beste Zahl, schweigt N. Damit
-# feuert N nur seltener als vorher, nie oefter. Beim Ueberspringen wurde es im
-# Replay neu aktiv und las bei "Mammographie wird Frauen unter 50 nicht
+# In N und H wird eine Zeitangabe nicht uebersprungen: Sie ist nie der
+# gesuchte Wert, kann das Muster aber weiter zum Schweigen bringen. Damit
+# feuern beide nur seltener als vorher, nie oefter. Beim Ueberspringen wurde N
+# im Replay neu aktiv und las bei "Mammographie wird Frauen unter 50 nicht
 # empfohlen" die 40 aus "Frauen von 40 bis 74 Jahren": 5 von 7 richtigen
-# Urteilen wurden falsch.
-_N_ZEITANGABE_RE = re.compile(
+# Urteilen wurden falsch. H tat an denselben Texten dasselbe, sobald die
+# Schwelle bei 35 lag. E kennt nur eine Richtung (false -> true); dort heisst
+# Ueberspringen ohnehin seltener feuern.
+_ZEITANGABE_RE = re.compile(
     r"(?<![\d.,])(?:"
     r"(?:19|20)\d\d[-–/]\d\d(?:-\d\d)?"               # 2026-10(-05), 2025/26
     r"|\d{1,2}/(?:19|20)\d\d"                         # 10/2026
@@ -731,13 +735,28 @@ _N_ZEITANGABE_RE = re.compile(
     r"(?:jänner|jaenner|januar|feber|februar|märz|maerz|april|mai|juni|juli|"
     r"august|september|oktober|november|dezember|quartal|halbjahr)\b"
     r")(?![.,]?\d)"
-    r"|\b(?:kw|kalenderwochen?)\s?\d{1,2}\b")
+    r"|\b(?:kw|kalenderwochen?)\s?\d{1,2}\b(?:[/ ](?:19|20)\d\d\b)?"
+    r"|\b(?:(?:19|20)\d\d[-–/ ]?)?q[1-4]\b"            # 2026Q1, 2026-Q1, Q1 ...
+    r"(?:[-–/ ](?:19|20)\d\d\b)?"                      # ... 2026
+    r"|\b\d{1,2}\.(?:\s?(?:bis|und|–|-|/)\s?\d{1,2}\.)?\s?"
+    r"(?:jahrhunderts?|jh)\b")
+
+
+def _zeitangaben(summary_lower):
+    """Die Bereiche ``(start, ende)`` aller Zeitangaben im Text."""
+    return [z.span() for z in _ZEITANGABE_RE.finditer(summary_lower)]
+
+
+def _in_zeitangabe(zeitangaben, start, end):
+    """True, wenn die Zahl an [start:end] Teil einer Zeitangabe ist."""
+    return any(von < end and start < bis for von, bis in zeitangaben)
+
 
 # Traegt die Schwelle selbst ein Prozentzeichen, hat N nichts zu rechnen: Die
 # Prozentwerte der Summary ueberspringt es als "andere Einheit", uebrig bleibt
 # nur, was nicht der gesuchte Wert sein kann. Die Prozent-Schwellen rechnen
-# die Pattern E, F und H.
-_N_PROZENT_RE = re.compile(r"[\s-]*(?:%|prozent)")
+# die Pattern E, F und H; E liest dort nur Zahlen mit Prozentzeichen.
+_PROZENT_RE = re.compile(r"[\s-]*(?:%|prozent)")
 
 
 def _n_inhaltswoerter(claim_lower):
@@ -762,7 +781,7 @@ def zahl_zum_claim_gegenstand(claim_lower, summary_lower, schwelle_roh):
     woerter = _n_inhaltswoerter(claim_lower)
     if len(woerter) < 2:
         return None
-    zeitangaben = [z.span() for z in _N_ZEITANGABE_RE.finditer(summary_lower)]
+    zeitangaben = _zeitangaben(summary_lower)
     kandidaten = []
     for m in _N_ZAHL_RE.finditer(summary_lower):
         roh = m.group(1)
@@ -778,7 +797,7 @@ def zahl_zum_claim_gegenstand(claim_lower, summary_lower, schwelle_roh):
         wert = _parse_de_number(roh, tail)
         if wert is None:
             continue
-        if any(von < m.end() and m.start() < bis for von, bis in zeitangaben):
+        if _in_zeitangabe(zeitangaben, m.start(), m.end()):
             wert = None                                # kein Wert, aber s. u.
         fenster = normalisiere(summary_lower[max(0, m.start() - 70):m.end() + 70])
         treffer = {w for w in woerter if w in fenster}
@@ -2425,6 +2444,7 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
             }
             threshold_val = None
             threshold_unit = None  # None, "mio", "mrd"
+            threshold_is_pct = False
 
             # Step 1: extract threshold from claim
             # Try word-based numbers first ("über eine Million")
@@ -2456,6 +2476,8 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                         threshold_val = float(cleaned)
                     except ValueError:
                         pass
+                    threshold_is_pct = bool(
+                        _PROZENT_RE.match(claim_lower, thr_match.end()))
                     # Check for Mio/Mrd multiplier
                     after_num = claim_lower[thr_match.end():]
                     if re.match(r"\s*(?:mio\.?|millionen?)", after_num):
@@ -2505,7 +2527,21 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                     r"(\d{1,3}(?:[.\xa0]\d{3})+(?:,\d+)?|\d+(?:,\d+)?)",
                     summary_lower,
                 )
+                _e_zeitangaben = _zeitangaben(summary_lower)
                 for nm in num_candidates:
+                    # Datumsteile sind keine Messwerte (26.12.2026): E las
+                    # die 10 aus "Eurostat (2026-10)" als Wert über "5
+                    # Prozent", die 26 aus "2025/26" und 1.202 aus
+                    # "1.1.2026" — jedes Mal wurde ein richtiges false true.
+                    if _in_zeitangabe(_e_zeitangaben, nm.start(), nm.end()):
+                        continue
+                    # Eine Prozent-Schwelle bestätigt nur ein Prozentwert,
+                    # nicht die 102 aus "Eurobarometer 102". Von "35–40 %"
+                    # bleibt das obere Ende, und das entscheidet hier.
+                    if threshold_is_pct and not _PROZENT_RE.match(
+                            summary_lower, nm.end()):
+                        continue
+
                     raw_s = nm.group(1)
                     cleaned_s = raw_s.replace(" ", "").replace(".", "")
                     cleaned_s = cleaned_s.replace(",", ".")
@@ -2961,6 +2997,7 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
             _h_confirm_ok = not _neg_elsewhere
             if _thr and _thr > 0:
                 _cands = []
+                _h_zeitwerte = []
                 if _thr_is_pct:
                     _claim_ents = [
                         e for e in (_AT_BUNDESLAENDER
@@ -2983,6 +3020,7 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                                 _cands.append(v)
                     # >=2 Entitäten: ambig — Pattern-G-Territorium
                 else:
+                    _h_zeitangaben = _zeitangaben(summary_lower)
                     for nm in re.finditer(
                             r"(\d{1,3}(?:[.\xa0 ]\d{3})+(?:,\d+)?"
                             r"|\d+(?:,\d+)?)", summary_lower):
@@ -2998,12 +3036,25 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                                     r"milliarden|%|prozent|€|euro|eur)",
                                     _tail)):
                             continue
+                        if _in_zeitangabe(_h_zeitangaben,
+                                          nm.start(), nm.end()):
+                            _h_zeitwerte.append(v)
+                            continue
                         _cands.append(v)
                 # Schwellen-Echo (die Schwelle selbst zitiert) +
                 # Größenordnungs-Fenster
-                _cands = [v for v in _cands
-                          if abs(v - _thr) / _thr > 0.005
-                          and _thr / 10 <= v <= _thr * 10]
+                _cands, _h_zeitwerte = (
+                    [v for v in werte
+                     if abs(v - _thr) / _thr > 0.005
+                     and _thr / 10 <= v <= _thr * 10]
+                    for werte in (_cands, _h_zeitwerte))
+                # Datumsteile (26.12.2026) sind nie der Wert: "unter 5
+                # Atomkraftwerke" + "(Stand 2026-10) keine mehr" machte aus
+                # true ein false. Liegen sie auf der anderen Seite der
+                # Schwelle als die echten Werte, schweigt H wie bisher —
+                # sonst urteilte es neu, wo es nur Altersangaben sieht.
+                if len({v > _thr for v in _cands + _h_zeitwerte}) > 1:
+                    _cands = []
                 if _cands:
                     _above = [v for v in _cands if v > _thr]
                     _below = [v for v in _cands if v < _thr]
@@ -3219,7 +3270,7 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
     _n_summary = (result.get("summary") or "").lower()
     _n_m = _N_SCHWELLE_RE.search(_claim_lc)
     if (_n_m and _n_summary
-            and not _N_PROZENT_RE.match(_claim_lc, _n_m.end())
+            and not _PROZENT_RE.match(_claim_lc, _n_m.end())
             and result.get("verdict") in ("true", "mostly_true",
                                           "false", "mostly_false")):
         _n_roh = _n_m.group(2)
