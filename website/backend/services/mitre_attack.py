@@ -87,8 +87,8 @@ _APT_NAMES = norm_terme(
     "lazarus", "fancy bear", "cozy bear", "sandworm", "turla",
     "equation group", "carbanak", "fin7", "fin8",
     "wicked panda", "double dragon", "winnti",
-    "kimsuky", "andariel", "guardians of peace", "hidden cobra",
-    "mustang panda", "stone panda", "leviathan", "deep panda",
+    "kimsuky", "guardians of peace", "hidden cobra",
+    "mustang panda", "stone panda", "deep panda",
     "menupass", "wizard spider", "ryuk gang",
     "darkside", "conti gang", "revil", "blackcat",
     "indrik spider", "evil corp",
@@ -109,6 +109,8 @@ _THREAT_KW = norm_terme(
     "threat actor", "threat-actor", "bedrohungsakteur",
     "staatlich gesteuerte hacker", "staatlich gesteuerter hacker",
     "staatlich gesteuert", "state-sponsored",
+    # Gruppennamen, die auch etwas anderes heißen (Hobbes und Bibel, Diablo)
+    "leviathan", "andariel",
 )
 
 # Composite-Trigger: Nation-Keywords + Hacker/Cyber-Kontext (zusätzlich)
@@ -192,16 +194,49 @@ _COUNTRY_MAP: list[tuple[re.Pattern, str, str]] = [
 ]
 
 
+# Ein Land im Text ist meist das OPFER ("targeting ... Russia, and Vietnam").
+# Als Herkunft zählt es nur, wenn (1) davor im Satz nichts auf Ziele oder
+# bloße Berührung hinweist und (2) direkt daneben steht, dass es die Herkunft
+# ist. Im Zweifel kein Land: eine fehlende Angabe ist besser als eine falsche
+# Zuschreibung im Namen von MITRE. Gemessen am 26.12.2026 an 180 Gruppen:
+# vorher 110 mit Land, davon 25 falsch oder nur über die Sprache begründet
+# (GALLIUM und Mustang Panda standen als Russland da), nachher 88, davon 0.
+_KEINE_HERKUNFT = re.compile(
+    r"target|victim|against|focus|interest|emphasis|activity in|embass"
+    r"|overlap|coordinat|recruit|forum|resid|individuals|compromis|attack"
+    r"|infiltrat|st(?:eal|ole)|speak", re.IGNORECASE)
+_HERKUNFT_DAVOR = re.compile(
+    r"(?:attributed to|operat\w+ (?:out of|from)|originat\w+ (?:in|from)"
+    r"|(?:linked|nexus|ties|tied) to|(?:associated|affiliated) with"
+    r"|behalf of|within|based in)"
+    r"(?: the| actors operating out of| suspected| likely)*\s*$",
+    re.IGNORECASE)
+_HERKUNFT_DANACH = re.compile(
+    r"\)?(?:['’]s)?(?:\s*\([A-Z]+\))?[-–\s]*"
+    r"(?:based|linked|nexus|aligned|affiliated|related|sponsored|state"
+    r"|government|threat|cyber|espionage|origins?|APT|actors?"
+    r"|Foreign Intelligence|General Staff|Federal Security|Ministry|Main )",
+    re.IGNORECASE)
+_SATZENDE = re.compile(r"(?<=[.!?])\s+")
+
+
 def _country_from_description(desc: str) -> tuple[str, str]:
-    """Erkenne Land aus MITRE-Description. Default = GLOBAL/unbekannt."""
+    """Herkunftsland laut MITRE-Description. Default = GLOBAL/unbekannt."""
     if not desc:
         return ("GLOBAL", "Global / nicht zugeordnet")
     # Cut to first 500 chars (state-attribution kommt fast immer früh)
-    head = desc[:500]
-    for pat, iso3, de_name in _COUNTRY_MAP:
-        if pat.search(head):
-            return (iso3, f"{de_name} (laut MITRE-Attribution)")
-    return ("GLOBAL", "Keine staatliche Attribution durch MITRE")
+    for satz in _SATZENDE.split(desc[:500]):
+        nennungen = sorted((m.start(), m.end(), iso3, de_name)
+                           for pat, iso3, de_name in _COUNTRY_MAP
+                           for m in pat.finditer(satz))
+        for start, ende, iso3, de_name in nennungen:
+            davor, danach = satz[:start], satz[ende:]
+            if _KEINE_HERKUNFT.search(davor):
+                break
+            if (_HERKUNFT_DAVOR.search(davor)
+                    or _HERKUNFT_DANACH.match(danach)):
+                return (iso3, f"{de_name} (laut MITRE-Attribution)")
+    return ("GLOBAL", "Herkunft bei MITRE nicht eindeutig angegeben")
 
 
 _YEAR_REGEX = re.compile(r"(?:since|seit|active since|operating since)\s+(?:at least\s+)?(\d{4})", re.IGNORECASE)
@@ -381,7 +416,11 @@ def _build_indices(dataset: dict) -> dict:
 
         # Namen + Aliase (case-insensitive)
         name = obj.get("name") or ""
-        if name:
+        # Vorbereitungs-Subtechniken heißen "Software", "Server", "Domains",
+        # "Social Media": als Namenstreffer Rauschen, über die ID weiter da.
+        allerweltswort = (obj.get("x_mitre_is_subtechnique")
+                          and obj.get("x_mitre_platforms") == ["PRE"])
+        if name and not allerweltswort:
             by_name_lc[name.lower()] = obj
         aliases = obj.get("aliases") or obj.get("x_mitre_aliases") or []
         for a in aliases:
@@ -451,17 +490,11 @@ def _format_group(obj: dict) -> dict | None:
         f" (auch {', '.join(primary_aliases)})" if primary_aliases else ""
     )
 
-    # display_value: kompakte Headline
-    if iso3 != "GLOBAL":
-        display = (
-            f"{aid} {name}{alias_str} — {country_name}, "
-            f"aktive Operations seit {year}"
-        )
-    else:
-        display = (
-            f"{aid} {name}{alias_str} — {country_name}, "
-            f"erste MITRE-Erfassung {year}"
-        )
+    # display_value: kompakte Headline. Ohne Jahresangabe im Text ist `year`
+    # das Anlagedatum des Eintrags, nicht der Beginn der Aktivität.
+    zeit = ("aktiv seit" if _YEAR_REGEX.search(desc_full)
+            else "MITRE-Eintrag von")
+    display = f"{aid} {name}{alias_str} — {country_name}, {zeit} {year}"
 
     description = desc_full[:900] + (
         " Quelle: MITRE ATT&CK Framework. Attributions-Aussagen sind "
