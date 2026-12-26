@@ -7,7 +7,8 @@ mehrbändigen Nationalen Bildungsbericht. Letzte Edition: NBB 2024
 in 3 Bänden (Indikatoren / Controlling / Wissenschaft).
 
 Pack-Snapshot 2026-05-23, seither ergänzt, enthält 11 Kern-Facts:
-  - schueler_eckwerte_at_konsens (Volksschule + Sek-I + Sek-II Bestand)
+  - schueler_eckwerte_at_konsens (Schulstatistik 2025/26: Schüler:innen nach
+    Schulstufe und Schultyp, Zahl der Schulen, Privatschul-Anteil)
   - pisa_2022_at_konsens (Mathematik 487 / Lesen 480 / Naturwiss 491)
   - lehrkraefte_pensionierung_at_konsens (132.000 VAE + 32.000 Pension
     bis 2030, -34 % Studienanfänger Lehramt 2014-2024)
