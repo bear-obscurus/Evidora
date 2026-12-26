@@ -111,6 +111,7 @@ _DEFAULT_COUNTRIES_FOR_DACH_CLAIMS = norm_terme("AUT", "DEU", "CHE")
 # Regelschule, alle anderen Ranglisten-Claims nach der Inklusionsquote.
 _SONDERSCHUL_WOERTER = (
     "sonderschul", "förderschul", "foerderschul", "förderzentr",
+    "sonderschül", "sonderschuel", "förderschül", "foerderschuel",
     "segregation", "exklusion", "separat",
 )
 
@@ -152,6 +153,7 @@ _EASIE_KEYWORDS = norm_terme(
     # Sonderpädagogik + SEN
     "sonderpädagogisch", "sonderpädagogischer förderbedarf", "spf",
     "sonderschule", "sonderschulen", "sonderschul-quote",
+    "sonderschulquot", "sonderschulanteil",
     "sonderschul-pflicht", "sonderschulpflicht",
     "sonderpädagogische förderung", "sonderpaedagogik",
     "special educational needs", "special needs education",
@@ -168,6 +170,11 @@ _EASIE_KEYWORDS = norm_terme(
     "förderzentrum", "förderzentren",
 )
 
+# Diese Wörter meinen oft eine einzelne Person („Einstein war Sonderschüler").
+# Sie zählen nur, wenn der Claim ein Land oder Europa nennt; sonst bekäme er
+# über den DACH-Default drei fremde Länderkarten.
+_EASIE_PERSONEN = norm_terme("sonderschüler", "förderschüler")
+
 # Politik-sensitive Marker, die NICHT triggern dürfen (Wertungs-Claims).
 # Wenn nur einer dieser Terms ohne deskriptiven Inklusions-Term vorkommt,
 # unterbinden wir den Trigger.
@@ -182,13 +189,16 @@ def claim_mentions_easie_cached(claim: str) -> bool:
     """LRU-gecachter Trigger-Check für die main.py-Pipeline.
 
     True wenn:
-      1. Claim enthält EASIE-/Inklusions-/SEN-Keyword (siehe _EASIE_KEYWORDS).
+      1. Claim enthält EASIE-/Inklusions-/SEN-Keyword (siehe _EASIE_KEYWORDS)
+         oder ein Personenwort (_EASIE_PERSONEN) und ein Land.
       2. Claim ist KEIN reiner Wertungs-/Normativ-Claim (siehe Blocklist).
     """
     if not claim:
         return False
     claim_lc = normalisiere(claim)
-    if not any(_flexion_trifft(claim_lc, kw) for kw in _EASIE_KEYWORDS):
+    if not any(_flexion_trifft(claim_lc, kw) for kw in _EASIE_KEYWORDS) and not (
+            any(_flexion_trifft(claim_lc, kw) for kw in _EASIE_PERSONEN)
+            and any(not o.startswith("AT-") for o in orte(claim))):
         return False
     # Wenn ein normativer Marker auftaucht ohne deskriptiven Anker (Quote,
     # Prozent, Zahl, Vergleich), blocken wir. Wertungs-Aussagen wie

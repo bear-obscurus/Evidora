@@ -360,6 +360,9 @@ def _hat_schulstatistik(claim):
     "Inklusions-Quote Schule Österreich",
     "Welcher Anteil der Kinder mit Förderbedarf besucht in Österreich die Sonderschule?",
     "Inklusionsquote in der Steiermark, Österreich",
+    "Sonderschulquote Österreich",
+    "Sonderschüler in Österreich",
+    "Wie viele Sonderschüler gibt es in Österreich?",
 ])
 def test_reine_oesterreich_frage_bekommt_nur_die_schulstatistik(claim):
     assert _hat_schulstatistik(claim)
@@ -376,9 +379,48 @@ def test_reine_oesterreich_frage_bekommt_nur_die_schulstatistik(claim):
     "In Österreich werden 53 Prozent der Kinder mit SPF inklusiv beschult",  # EASIE-Zahl
     "Inklusionsquote Österreich 2022/23",
     "In Österreich gehen viele Kinder in die Sonderschule",   # Schulstatistik greift nicht
+    "In Österreich gibt es immer mehr Sonderschüler",         # ebenso
 ])
 def test_easie_bleibt_wenn_die_schulstatistik_nicht_reicht(claim):
     assert any(r["country"] == "AT" for r in _suche(claim))
+
+
+# „Sonderschulquote" und „Sonderschüler" kannte der Trigger nicht: Ein Claim
+# über „eine der höchsten Sonderschulquoten in Europa" bekam keinen Vergleich.
+
+@pytest.mark.parametrize("claim, land", [
+    ("Österreich hat eine der höchsten Sonderschulquoten in Europa", "Österreich"),
+    ("Sonderschulquote Österreich im EU-Vergleich", "Österreich"),
+    ("Österreich hat die meisten Sonderschüler Europas", "Österreich"),
+    ("Deutschland hat die meisten Förderschüler in Europa", "Deutschland"),
+])
+def test_sonderschul_rang_zaehlt_die_sonderschule(claim, land):
+    """Die Rangliste nach Inklusionsquote waere hier die falsche Groesse."""
+    treffer = _suche(claim)
+    assert not any(r["indicator"] == "easie_inclusive_ranking" for r in treffer)
+    rang = [r for r in treffer if r["indicator"] == "easie_separate_ranking"]
+    assert len(rang) == 1 and rang[0]["display_value"].startswith(land)
+
+
+@pytest.mark.parametrize("claim, laender", [
+    ("Deutschland hat mehr Sonderschüler als Italien", {"DE", "IT"}),
+    ("Sonderschülerinnen und Sonderschüler in Österreich und Deutschland", {"AT", "DE"}),
+    ("Sonderschueler in Deutschland", {"DE"}),
+    ("Sonderschulanteil Österreich im Vergleich mit Schweden", {"AT", "SE"}),
+])
+def test_sonderschueler_bekommen_die_genannten_laender(claim, laender):
+    assert laender <= {r["country"] for r in _suche(claim)}
+
+
+@pytest.mark.parametrize("claim", [
+    "Einstein war Sonderschüler",
+    "Mein Nachbar ist ein Sonderschüler",
+    "Ein Sonderschüler aus Wien wurde Millionär",
+    "Deutschland macht Sonderschulden für die Bundeswehr",
+    "In den USA gibt es viele Sonderschüler",
+])
+def test_sonderschueler_ohne_land_mit_daten_bekommen_nichts(claim):
+    assert _suche(claim) == []
 
 
 def test_auswahl_kommt_ohne_modell_aus(monkeypatch):

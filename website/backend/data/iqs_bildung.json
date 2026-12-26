@@ -436,6 +436,7 @@
         "SPF-Quote Österreich",
         "Inklusions-Quote Schule Österreich",
         "Sonderschüler AT Anzahl",
+        "Sonderschüler in Österreich",
         "Inklusions-Anteil Bundesländer AT"
       ],
       "trigger_keywords": [
@@ -444,6 +445,7 @@
         "sonderpaedagogischer foerderbedarf at",
         "sonderschule österreich anteil",
         "sonderschuelerzahl österreich",
+        "sonderschüler österreich", "sonderschüler in österreich",
         "inklusions-anteil at",
         "inklusion at quote",
         "förderschule at quote", "foerderschule at quote"
