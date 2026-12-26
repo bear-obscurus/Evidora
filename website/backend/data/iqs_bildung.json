@@ -8,32 +8,34 @@
     {
       "id": "nbb_2024_schueler_eckwerte",
       "topic": "schueler_eckwerte_at_konsens",
-      "scope": "Gesamt-Schüler:innen-Zahlen Österreich Pflichtschule + AHS + BMS + BHS + BS — NBB 2024 Band Indikatoren",
-      "year": 2024,
-      "source_url": "https://www.iqs.gv.at/nbb2024",
-      "secondary_url": "https://www.statistik.at/statistiken/bevoelkerung-und-soziales/bildung",
-      "source_label": "IQS Nationaler Bildungsbericht 2024 (Band Indikatoren) + Statistik Austria Bildung in Zahlen 2023/24",
-      "headline": "Österreich hat ~1,15 Mio Schüler:innen 2023/24 (Volksschule + Sek-I + Sek-II), davon ~340.000 Volksschule, ~330.000 Sek-I, ~480.000 Sek-II — Snapshot aus NBB 2024",
+      "scope": "Schüler:innen und Schulen in Österreich, Schuljahr 2025/26, nach Schulstufe und Schultyp — Schulstatistik der Statistik Austria",
+      "year": 2025,
+      "source_url": "https://www.statistik.at/statistiken/bevoelkerung-und-soziales/bildung/schulbesuch/schuelerinnen",
+      "secondary_url": "https://www.statistik.at/statistiken/bevoelkerung-und-soziales/bildung/schulbesuch/schulen-und-klassen",
+      "source_label": "Statistik Austria, Schulstatistik 2025/26 (Schüler:innen sowie Schulen und Klassen, 16.12.2026)",
+      "headline": "Österreich hat 1.190.069 Schüler:innen im Schuljahr 2025/26 (2023/24: 1.172.406), darunter 375.760 an Volksschulen, 362.272 in der 5. bis 8. Schulstufe und 420.244 ab der 9. Schulstufe; es gibt 5.930 Schulen, und 10,7 % der Schüler:innen besuchen eine Privatschule (Statistik Austria)",
       "data": {
-        "kernsatz_fuer_synthesizer": "Deskriptive Schüler:innen-Eckwerte AT 2023/24 (NBB 2024 + Statistik Austria Bildung in Zahlen): Pflichtschulen (Volksschule + Sek-I: NMS/MS, AHS-Unterstufe, Sonderschule) ~670.000 Schüler:innen; Sek-II (AHS-Oberstufe + BMHS + BS Berufsschule) ~480.000. Insgesamt ~1,15 Mio Schüler:innen im allgemeinbildenden + berufsbildenden Schulwesen. Pack vermeidet Wertung 'zu viele/zu wenige' — präsentiert nur empirische Bestands-Zahlen.",
-        "volksschule_2023_24": "Volksschule (1.-4. Klasse): ca. 340.000 Schüler:innen 2023/24 (Statistik Austria). Trend 2014-2024: leicht steigend (+5 % seit 2014, demografische Erholung).",
-        "sek_i_2023_24": "Sekundarstufe I (5.-8. Schulstufe — NMS/MS + AHS-Unterstufe + Sonderschule): ca. 330.000 Schüler:innen 2023/24. Anteil AHS-Unterstufe an Sek-I steigt seit 2010 (in Wien >60 %, ländlich ~30 %).",
-        "sek_ii_2023_24": "Sekundarstufe II (9.-13. Schulstufe — AHS-Oberstufe + BMS + BHS + Berufsschule): ca. 480.000 Schüler:innen 2023/24. AHS-Oberstufe ~110.000, BMHS ~210.000, Berufsschule (Lehre) ~110.000, sonstige ~50.000.",
-        "schulen_anzahl_at": "Anzahl Schulen AT 2023/24: ca. 5.700 Schulstandorte (inkl. Privatschulen). Davon ~2.900 Volksschulen, ~1.100 NMS/MS, ~340 AHS, ~720 BMHS, ~440 Berufsschulen, ~310 Sonderschulen + Heilpädagogische Stationen.",
-        "privatschul_anteil": "Privatschul-Anteil 2023/24 deskriptiv (Statistik Austria): ~9 % aller Schüler:innen besuchen eine private Schule mit oder ohne Öffentlichkeitsrecht. Höchster Anteil in Wien (~14 %), niedrigster in Niederösterreich/Burgenland (~5 %). Pack vermeidet Wertung Privat vs. Öffentlich.",
-        "context": "Pack referenziert NBB-2024-Band-Indikatoren-Aggregation der Statistik-Austria-Schulstatistik. Detail-Tabellen pro Bundesland + Schultyp im Original-Band."
+        "kernsatz_fuer_synthesizer": "Schüler:innen in Österreich laut Schulstatistik (Statistik Austria, öffentliche und private Schulen): 1.190.069 im Schuljahr 2025/26, 1.185.525 im Schuljahr 2024/25 und 1.172.406 im Schuljahr 2023/24. Im Schuljahr 2025/26 besuchen 629.252 eine allgemein bildende Pflichtschule (Volks-, Mittel-, Sonder- oder Polytechnische Schule, ohne AHS) und 218.149 eine AHS.",
+        "volksschule": "Volksschulen 2025/26: 375.760 Schüler:innen, davon 10.811 in der Vorschulstufe. Die Zahl der Volksschüler:innen ist seit 2015/16 (329.551) um 14,0 % gestiegen und lag 2024/25 bei 376.203.",
+        "sekundarstufe_1": "5. bis 8. Schulstufe 2025/26: 362.272 Schüler:innen, die meisten an Mittelschulen (221.599) und in der AHS-Unterstufe (125.881). Auf die AHS-Unterstufe entfallen 34,7 % der Schüler:innen der 5. bis 8. Schulstufe, in Wien 48,1 %, in den übrigen Bundesländern zusammen 31,0 %.",
+        "ahs_unterstufe_zeitvergleich": "Nur AHS-Unterstufe und Haupt- oder Mittelschule verglichen, lag der Anteil der AHS-Unterstufe 2010/11 bei 33,7 %, 2021/22 bei 37,6 % (höchster Wert seit 2010/11) und 2025/26 bei 36,2 %; in Wien 2010/11 bei 53,6 % und 2025/26 bei 50,7 %.",
+        "sekundarstufe_2": "Ab der 9. Schulstufe 2025/26: 420.244 Schüler:innen, dazu 20.092 an Schulen im Gesundheitswesen, die sich keiner Schulstufe zuordnen lassen. 142.452 Schüler:innen besuchen berufsbildende höhere Schulen, 113.031 Schüler:innen Berufsschulen, 92.268 Schüler:innen die AHS-Oberstufe und 43.272 Schüler:innen berufsbildende mittlere Schulen.",
+        "anzahl_schulen": "Schulen in Österreich 2025/26: 5.930, darunter 2.995 Volksschulen, 1.130 Mittelschulen, 363 AHS, 288 Sonderschulen, 143 Berufsschulen und 531 Schulen mit berufsbildenden mittleren oder höheren Klassen. Ein Standort mit mehreren Schultypen zählt in der Gesamtzahl nur einmal.",
+        "privatschul_anteil": "Privatschulen 2025/26: 127.096 Schüler:innen, das sind 10,7 % aller Schüler:innen. Anteil der Privatschulen an den Schüler:innen nach Bundesland: Wien 17,1 %, Salzburg 11,5 %, Burgenland 10,0 %, Oberösterreich 9,2 %, Niederösterreich 8,9 %, Vorarlberg 8,1 %, Steiermark 7,9 %, Tirol 7,9 %, Kärnten 7,6 %.",
+        "context": "Gezählt werden alle Schüler:innen zu Beginn des Schuljahres an öffentlichen und privaten Schulen. Die Prozentanteile sind aus den Tabellen der Statistik Austria gerechnet."
       },
       "context_notes": [
-        "Quellen-Hinweis: NBB-Indikatoren-Band aggregiert Statistik-Austria-Daten (Bildungsdokumentation) plus BMBWF-Lehrer:innen-Statistik. Pack-Werte sind gerundet.",
-        "Demographie-Hinweis: Volksschüler-Zahlen steigen leicht (Geburten-Erholung), Sek-II-Zahlen stabil. Prognose 2030: Volksschulen +3 %, Sek-II -2 %.",
-        "Privatschul-Quote deskriptiv ohne Bewertung — IQS/NBB stellt nur Zahlen, keine Werte-Frage 'gut/schlecht'."
+        "Schulbesuchsprognose der Statistik Austria vom 27.8.2025 (Hauptvariante), Veränderung von 2023/24 bis 2029/30: Volksschulen -2,4 %, Sekundarstufe II +4,1 %.",
+        "Als Ursachen des Anstiegs nennt Statistik Austria vorwiegend Zuwanderung (Schuljahr 2023/24) und die geburtenstärkeren Jahrgänge 2014 bis 2017.",
+        "Nur Bestandszahlen, keine Bewertung von Schultypen oder Privatschulen."
       ],
       "claim_phrasings_handled": [
         "Wie viele Schüler hat Österreich?",
         "Anzahl Volksschüler Österreich",
         "Schüler in Österreich 2024",
         "Wie viele Schulen gibt es in Österreich",
-        "Privatschul-Anteil Österreich"
+        "Privatschul-Anteil Österreich",
+        "Österreich hat 1.190.000 Schüler"
       ],
       "trigger_keywords": [
         "anzahl schüler österreich", "anzahl schueler oesterreich",
@@ -46,7 +48,7 @@
       "trigger_composite": [
         ["schüler", "schueler", "volksschüler", "volksschueler", "schulen", "privatschule", "privatschul"],
         ["österreich", "oesterreich", " at ", " at,", " at.", "wien", "bundesland"],
-        ["anzahl", "wie viele", "gesamt", "millionen", "1,1", "1.150.000", "1,15", "quote", "anteil", "bestand", "2024"]
+        ["anzahl", "wie viele", "gesamt", "millionen", "1,1", "1.150.000", "1,15", "1.190.000", "1.190.069", "1,2 mio", "quote", "anteil", "bestand", "2024"]
       ]
     },
     {
