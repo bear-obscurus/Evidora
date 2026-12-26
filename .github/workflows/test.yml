@@ -497,6 +497,16 @@ jobs:
     #                                  Urteile zur Arbeitslosenquote um;
     #                                  schweigt jetzt bei Prozent-Schwellen,
     #                                  26.12.2026)
+    #   - test_pattern_e_h_zeitangaben (derselbe Fehler in den Pattern E und
+    #                                  H: "2026-10", "1.1.2026", "2025/26" und
+    #                                  "Q1 2026" galten als Messwerte; E liest
+    #                                  bei Prozent-Schwellen nur Prozentwerte,
+    #                                  26.12.2026)
+    #   - test_pattern_e_h_prozentwerte (Gegenstück: "38 % der Besuche"
+    #                                  widerlegte "unter 20 Hallenbäder";
+    #                                  Claims ohne Einheit wie "Inflation über
+    #                                  10" rechnen weiter mit Prozent,
+    #                                  26.12.2026)
     #   - test_feldzugriffe_services  (QA50I: wcag22.py las total_criteria,
     #                                  das #267 entfernt hatte — der Service
     #                                  lieferte '? Success Criteria' und das
@@ -920,6 +930,8 @@ jobs:
             tests/test_label_kohaerenz.py \
             tests/test_muster_n_schwellenzahl.py \
             tests/test_muster_n_zeitangaben.py \
+            tests/test_pattern_e_h_zeitangaben.py \
+            tests/test_pattern_e_h_prozentwerte.py \
             tests/test_tippfehler_toleranz.py \
             tests/test_frontend_cache_header.py \
             tests/test_englisch_trigger.py \
