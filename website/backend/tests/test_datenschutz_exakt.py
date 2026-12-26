@@ -89,11 +89,14 @@ def test_container_logs_100_mb():
 # Arbeitsspeicher, Rate-Limit, Browser
 # --------------------------------------------------------------------------
 
-def test_cache_30_minuten():
-    ttl = _konstante("services/verdict_cache.py", "DEFAULT_TTL")
-    assert ttl % 60 == 0
-    assert f"bis zu {ttl // 60} Minuten im Arbeitsspeicher" in DE
-    assert f"in memory for up to {ttl // 60} minutes" in EN
+def test_claim_hoechstens_30_minuten_im_arbeitsspeicher():
+    """Dass der Code die Zahl einhaelt, prueft tests/test_claim_speicher.py."""
+    grenze = _konstante("services/_claim_speicher.py", "HOECHSTDAUER_S")
+    assert grenze % 60 == 0
+    assert (f"Behauptung, daraus gebildete Suchbegriffe und Ergebnis nach der "
+            f"Prüfung bis zu {grenze // 60} Minuten im Arbeitsspeicher") in DE
+    assert (f"the claim, the search terms derived from it and its result stay "
+            f"in memory for up to {grenze // 60} minutes after the check") in EN
 
 
 def test_rate_limit_10_pro_minute():

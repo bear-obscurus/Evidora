@@ -54,6 +54,7 @@ import re
 import time
 from urllib.parse import quote
 
+from services._claim_speicher import claim_speicher
 from services._http_polite import polite_client
 
 logger = logging.getLogger("evidora")
@@ -70,12 +71,13 @@ GEONAMES_PAGE_TPL = "https://www.geonames.org/{geoname_id}"
 # Account global rate-limited ist und in Production unbrauchbar wäre.
 GEONAMES_USERNAME = (os.getenv("GEONAMES_USERNAME") or "").strip()
 
-# Knappes Kontingent (10k Credits/Tag) → aggressiv cachen.
+# Knappes Kontingent (10k Credits/Tag): Der Cache hält trotzdem nur 10 min,
+# weil Ortsnamen aus dem Claim stammen (_claim_speicher.py).
 HTTP_TIMEOUT_S = 12.0
 MAX_LOCATIONS_PER_CLAIM = 2
 MAX_RESULTS_PER_LOCATION = 3
-_CACHE: dict[str, tuple[float, dict]] = {}
-_CACHE_TTL_S = 24 * 3600.0
+_CACHE: dict[str, tuple[float, dict]] = claim_speicher({})
+_CACHE_TTL_S = 24 * 3600.0  # 24 h, wirksam sind 10 min (_claim_speicher.py)
 
 
 # ---------------------------------------------------------------------------
@@ -490,7 +492,7 @@ async def search_geonames(analysis: dict) -> dict:
        die Service-Pipeline darf das nicht zum Fehler eskalieren lassen.
     3. PLZ-Extraktion: 4/5-stellige Zahlen → /postalCodeSearchJSON.
     4. Place-Extraktion: bis zu 2 Ortsnamen → /searchJSON.
-    5. Pro Lookup Top-1 übernehmen; Cache 24 h.
+    5. Pro Lookup Top-1 übernehmen.
     """
     empty = {
         "source": "GeoNames",

@@ -14,7 +14,9 @@ Latenz-Effekt: bei Cache-Hit kann die gesamte Pipeline (Analyzer +
 in <100 ms statt 8-15 s.
 
 Konservative Defaults:
-  - Exact-Match-Cache: TTL 30 Min, identisch zu services/cache.py
+  - Exact-Match-Cache: TTL knapp 30 Min, identisch zu services/cache.py;
+    geräumt wird im Hintergrund, auch ohne neue Anfrage
+    (services/_claim_speicher.py)
   - Semantic-Cache: Threshold 0.92 (sehr hoch — fast identische Claims)
   - Nur Verdicts mit Confidence ≥ 0.8 werden in den Semantic-Cache
     gepackt (vermeidet, dass schwache 'unverifiable'-Verdicts
@@ -41,6 +43,7 @@ from typing import Optional
 # importiert. So bleibt das Modul auch ohne ML-Stack importierbar — die
 # reine Guard-Logik (_polarity_mismatch) ist dadurch ohne numpy/torch
 # unit-testbar.
+from services._claim_speicher import ABLAUF_S, raeumt_abgelaufene
 from services._reranker_backup import _get_model as _get_st_model
 from services._static_cache import get_data_version
 from services._log_redaktion import claim_kennung
@@ -52,7 +55,7 @@ logger = logging.getLogger("evidora")
 # In-Memory-Stores: claim_lc -> (timestamp, embedding, result_dict, data_version)
 _verdict_store: dict[str, tuple[float, "np.ndarray | None", dict, str]] = {}
 
-DEFAULT_TTL = 1800  # 30 Min — identisch zu services/cache.py
+DEFAULT_TTL = ABLAUF_S  # 30 Min minus Räumabstand — wie services/cache.py
 SEMANTIC_THRESHOLD = 0.92  # Cosine-Ähnlichkeit für Cache-Hit
 MIN_CONFIDENCE_FOR_CACHE = 0.8  # nur sicher genug Verdicts cachen
 MAX_STORE_SIZE = 500  # FIFO-Limit, damit Memory nicht unbegrenzt wächst
@@ -415,6 +418,7 @@ def _schluessel(lang: str, norm: str) -> tuple[str, str]:
     return (lang if lang in BEKANNTE_SPRACHEN else "de", norm)
 
 
+@raeumt_abgelaufene
 def _purge_expired() -> None:
     """Entfernt abgelaufene Einträge."""
     now = time.time()
@@ -471,7 +475,7 @@ def get(claim: str, lang: str = "de") -> Optional[dict]:
         if dv == current_dv and time.time() - ts <= DEFAULT_TTL:
             logger.info(
                 f"verdict_cache: EXACT HIT [{lang}] for {claim_kennung(claim)}")
-            return _annotate_hit(result, "exact", 1.0, claim)
+            return _annotate_hit(result, "exact", 1.0)
 
     # 2) Semantic match
     if not _verdict_store:
@@ -519,20 +523,21 @@ def get(claim: str, lang: str = "de") -> Optional[dict]:
             f"verdict_cache: SEMANTIC HIT [{lang}] cos={best_score:.3f} "
             f"for {claim_kennung(claim)} -> matched {claim_kennung(best_key[1])}"
         )
-        return _annotate_hit(best_result, "semantic", best_score, claim,
-                             matched_claim=best_key[1])
+        return _annotate_hit(best_result, "semantic", best_score)
     return None
 
 
-def _annotate_hit(result: dict, hit_type: str, score: float,
-                   claim: str, matched_claim: str | None = None) -> dict:
+def _annotate_hit(result: dict, hit_type: str, score: float) -> dict:
     """Annotiert das Cache-Hit-Result mit Metadata für Debugging.
-    Mutiert das Dict NICHT — gibt eine Kopie zurück."""
+    Mutiert das Dict NICHT — gibt eine Kopie zurück.
+
+    Ohne den gespeicherten Claim: Das Ergebnis geht so an den Browser. Bis
+    26.12.2026 stand darin als ``matched_claim`` der Wortlaut einer früheren,
+    fremden Eingabe. Fürs Debuggen reicht die Kennung im Log."""
     annotated = dict(result)
     annotated["_cache_hit"] = {
         "type": hit_type,
         "score": round(score, 4),
-        "matched_claim": matched_claim,
     }
     return annotated
 

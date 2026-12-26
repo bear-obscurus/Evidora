@@ -11,6 +11,7 @@ import unicodedata
 
 from services.ratelimit import get_client_ip, RateLimiter, raeume_regelmaessig
 from services.claim_analyzer import analyze_claim
+from services import _claim_speicher
 from services._url_status import schuetze as _url_schutz
 from services.pubmed import search_pubmed
 from services.who import search_who
@@ -267,6 +268,17 @@ _raeum_task = None
 async def rate_limit_raeumen_starten():
     global _raeum_task
     _raeum_task = asyncio.create_task(raeume_regelmaessig(_rate_limiter))
+
+
+# Claims und Suchbegriffe spaetestens HOECHSTDAUER_S nach der Pruefung aus dem
+# Speicher — auch ohne neue Anfrage (services/_claim_speicher.py).
+_claim_raeum_task = None
+
+
+@app.on_event("startup")
+async def claim_speicher_raeumen_starten():
+    global _claim_raeum_task
+    _claim_raeum_task = asyncio.create_task(_claim_speicher.raeume_regelmaessig())
 
 
 @app.on_event("startup")

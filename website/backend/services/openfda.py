@@ -52,11 +52,11 @@ import logging
 import os
 import re
 import time
-from functools import lru_cache
 from urllib.parse import quote
 
 import httpx
 
+from services._claim_speicher import claim_speicher
 from services._http_polite import polite_client
 from services._schreibweise import normalisiere, norm_terme
 from services._flexion import trifft as _flexion_trifft
@@ -71,10 +71,10 @@ OPENFDA_API_KEY = os.getenv("OPENFDA_API_KEY", "")
 
 TIMEOUT_S = 20.0
 MAX_RESULTS_PER_ENDPOINT = 3
-CACHE_TTL_S = 24 * 60 * 60  # 24 h
+CACHE_TTL_S = 24 * 60 * 60  # 24 h, wirksam sind 10 min (_claim_speicher.py)
 
 # In-Memory-Cache: search-key → (ts, payload)
-_search_cache: dict[str, tuple[float, dict]] = {}
+_search_cache: dict[str, tuple[float, dict]] = claim_speicher({})
 
 
 # ---------------------------------------------------------------------------
@@ -172,9 +172,8 @@ def _claim_mentions_openfda(claim_lc: str) -> bool:
     return False
 
 
-@lru_cache(maxsize=2048)
 def claim_mentions_openfda_cached(claim: str) -> bool:
-    """Public cache-fähiger Trigger-Check (LRU-Cache pro normalisiertem Claim)."""
+    """Trigger-Check für main.py. Merkt sich den Claim nicht (_claim_speicher.py)."""
     return _claim_mentions_openfda(normalisiere(claim or ""))
 
 

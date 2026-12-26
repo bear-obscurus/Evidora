@@ -152,27 +152,12 @@ def _claim_mentions_espon(claim_lc: str) -> bool:
     return False
 
 
-# Modul-Level 24h-Trigger-Cache (cepii-style)
-_trigger_cache: dict[str, tuple[float, bool]] = {}
-
-
 def claim_mentions_espon_cached(claim: str) -> bool:
-    """24h-Cache-Wrapper für den Trigger-Check."""
+    """Trigger-Check für main.py. Merkt sich den Claim nicht (_claim_speicher.py)."""
     claim_lc = normalisiere(claim or "")
     if not claim_lc:
         return False
-    now = time.time()
-    cached = _trigger_cache.get(claim_lc)
-    if cached and (now - cached[0]) < CACHE_TTL_S:
-        return cached[1]
-    result = _claim_mentions_espon(claim_lc)
-    _trigger_cache[claim_lc] = (now, result)
-    # Cache-Hygiene
-    if len(_trigger_cache) > 500:
-        oldest = sorted(_trigger_cache.items(), key=lambda kv: kv[1][0])[:100]
-        for k, _ in oldest:
-            _trigger_cache.pop(k, None)
-    return result
+    return _claim_mentions_espon(claim_lc)
 
 
 # ---------------------------------------------------------------------------

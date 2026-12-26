@@ -179,7 +179,7 @@ repository history.
 | Live-API connectors | **107** |
 | Static-first topic services | **78** (incl. 40 thematic `*_pack.json` packs with 480 facts) |
 | Hybrid (static core + live refresh) | **6** |
-| Connector service files | **191** of 236 `services/*.py` (45 are pipeline/helper modules, incl. `ratelimit.py`, `_url_status.py`, `_atomic.py`, `_fmt.py`, `_log_redaktion.py`, `_jahresfilter.py`, `_log_datei.py`, `_laender.py`, `_orte.py`, `_menge_gruppe.py`, `_skala.py`, `_flexion.py`, `_satzgrenzen.py`, `_notizen.py`, `_zeitreihe.py`, `_tippfehler.py`, `_englisch.py`, `_wortformen.py`, `_umlaut_plural.py`, `_ausfall.py`, `_mengenfrage.py`, `_zaehlweise.py`, `_modell_katalog.py`) |
+| Connector service files | **191** of 237 `services/*.py` (46 are pipeline/helper modules, incl. `ratelimit.py`, `_claim_speicher.py`, `_url_status.py`, `_atomic.py`, `_fmt.py`, `_log_redaktion.py`, `_jahresfilter.py`, `_log_datei.py`, `_laender.py`, `_orte.py`, `_menge_gruppe.py`, `_skala.py`, `_flexion.py`, `_satzgrenzen.py`, `_notizen.py`, `_zeitreihe.py`, `_tippfehler.py`, `_englisch.py`, `_wortformen.py`, `_umlaut_plural.py`, `_ausfall.py`, `_mengenfrage.py`, `_zaehlweise.py`, `_modell_katalog.py`) |
 
 ### Live-API Connectors (107 wired into the fan-out)
 
@@ -259,6 +259,7 @@ Evidora/
 │   │   │   ├── _log_redaktion.py  # Redacts claim words from every log line
 │   │   │   ├── _log_datei.py      # 30-day rotating backend log file
 │   │   │   ├── ratelimit.py       # HMAC-keyed rate limiter, no IPs held
+│   │   │   ├── _claim_speicher.py # Drops claim text from memory after at most 30 min
 │   │   │   ├── verdict_postprocess.py # Override cascade after synthesis
 │   │   │   ├── verdict_cache.py   # Semantic verdict cache with negation guard
 │   │   │   ├── _static_cache.py   # mtime-aware hot-reload for data/*.json

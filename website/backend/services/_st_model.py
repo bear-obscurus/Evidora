@@ -55,6 +55,21 @@ _model = None
 _unavailable = False
 
 
+def leere_wort_cache() -> None:
+    """Vergisst die Wörter, die sich der Tokenizer gemerkt hat.
+
+    Der Unigram-Tokenizer hält bis zu 10.000 Wörter samt Zerlegung, ohne
+    Ablauf (gemessen 26.12.2026, tokenizers 0.22.2) — auch Namen aus Claims.
+    Gerufen von ``_claim_speicher.raeume_regelmaessig`` in einem Thread.
+    ``_clear_cache`` ist keine offizielle Schnittstelle; ob es sie noch gibt,
+    prüft das Build-Gate im Dockerfile am echten Modell.
+    """
+    if _model is None:
+        return
+    with _encode_sperre:
+        _model.tokenizer.backend_tokenizer.model._clear_cache()
+
+
 def get_model():
     """Lazy-load und Rückgabe der geteilten SentenceTransformer-Instanz
     (oder ``None``, wenn nicht verfügbar)."""

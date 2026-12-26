@@ -52,15 +52,15 @@ und verlinkt den NBK-/AHRQ-Volltext.
 #   "AHRQ" und/oder "AHRQ EPC" in SOURCE_WHITELIST eintragen.
 #
 # WIRING für services/data_updater.py: KEIN Prefetch nötig — PubMed-Call
-# ist <2 s, läuft on-demand. 24-h-In-Memory-Cache reicht.
+# ist <2 s, läuft on-demand. In-Memory-Cache reicht.
 
 from __future__ import annotations
 
 import logging
 import os
 import time
-from functools import lru_cache
 
+from services._claim_speicher import claim_speicher
 from services._http_polite import polite_client
 from services._schreibweise import normalisiere, norm_terme
 from services._flexion import trifft as _flexion_trifft
@@ -84,10 +84,10 @@ AHRQ_PUBLISHER_FILTER = '"Agency for Healthcare Research and Quality"[Publisher]
 
 TIMEOUT_S = 20.0
 MAX_RESULTS = 5
-CACHE_TTL_S = 24 * 60 * 60  # 24 h
+CACHE_TTL_S = 24 * 60 * 60  # 24 h, wirksam sind 10 min (_claim_speicher.py)
 
 # In-Memory-Cache: query-key → (ts, payload)
-_search_cache: dict[str, tuple[float, dict]] = {}
+_search_cache: dict[str, tuple[float, dict]] = claim_speicher({})
 
 
 # ---------------------------------------------------------------------------
@@ -161,9 +161,8 @@ def _claim_mentions_ahrq(claim_lc: str) -> bool:
     return False
 
 
-@lru_cache(maxsize=2048)
 def claim_mentions_ahrq_cached(claim: str) -> bool:
-    """Public cache-fähiger Trigger-Check (LRU-Cache pro normalisiertem Claim)."""
+    """Trigger-Check für main.py. Merkt sich den Claim nicht (_claim_speicher.py)."""
     return _claim_mentions_ahrq(normalisiere(claim or ""))
 
 
@@ -291,7 +290,7 @@ async def search_ahrq(analysis: dict) -> dict:
     """Search AHRQ EPC reports via PubMed Publisher-Filter.
 
     Gibt strukturierte Liste systematischer Reviews / Comparative
-    Effectiveness Reports zurück. Nutzt 24-h-In-Memory-Cache.
+    Effectiveness Reports zurück. Nutzt einen In-Memory-Cache.
     """
     empty: dict = {
         "source": "AHRQ",

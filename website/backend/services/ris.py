@@ -40,6 +40,7 @@ import time
 from urllib.parse import urlencode
 
 import httpx
+from services._claim_speicher import claim_speicher
 from services._flexion import substring_mit_wortgrenze, wortgrenzen_fassung
 from services._http_polite import polite_client
 from services._schreibweise import normalisiere, norm_terme
@@ -51,10 +52,10 @@ GELTENDE_FASSUNG_BASE = (
     "https://www.ris.bka.gv.at/GeltendeFassung.wxe"
     "?Abfrage=Bundesnormen&Gesetzesnummer={nr}"
 )
-CACHE_TTL = 3600  # 1h für Query-Cache (RIS aktualisiert wöchentlich)
+CACHE_TTL = 3600  # 1 h, wirksam sind 10 min (_claim_speicher.py)
 
 # Per-Query-Cache: {query_string: (timestamp, results)}
-_query_cache: dict[str, tuple[float, list[dict]]] = {}
+_query_cache: dict[str, tuple[float, list[dict]]] = claim_speicher({})
 
 # Häufig zitierte AT-Gesetze mit ihrer RIS-Gesetzesnummer + Anzeige-Name.
 # Verifiziert via Live-Probe gegen GeltendeFassung-URL (2026-04-26).

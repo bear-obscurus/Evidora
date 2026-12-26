@@ -88,6 +88,7 @@ from __future__ import annotations
 import re
 from functools import lru_cache
 
+from services._claim_speicher import claim_speicher
 from services._schreibweise import normalisiere
 
 # Bis zu zwei Buchstaben je Wort. Drei waeren zu viel: „freie" duerfte dann
@@ -140,6 +141,7 @@ _SATZZEICHEN = re.compile(r"[.,;:!?()\[\]{}\"'„“”‚‘’«»…]")
 
 # Gecacht wie ``normalisiere``: der Matcher ruft das je Fakt, also fuer
 # denselben Claim hunderte Male — ungecacht kostete das +2,4 ms je Claim.
+@claim_speicher
 @lru_cache(maxsize=4096)
 def wortgrenzen_fassung(claim_n: str) -> str:
     """Der normalisierte Claim mit Leerzeichen an beiden Raendern und statt

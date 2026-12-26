@@ -70,7 +70,6 @@ from __future__ import annotations
 import logging
 import re
 import time
-from functools import lru_cache
 
 from services._http_polite import polite_client
 from services._schreibweise import normalisiere, norm_terme
@@ -545,27 +544,12 @@ def _claim_mentions_eba(claim_lc: str) -> bool:
     return False
 
 
-# Modul-Level-Cache für Trigger-Check (24h)
-_trigger_cache: dict[str, tuple[float, bool]] = {}
-
-
 def claim_mentions_eba_cached(claim: str) -> bool:
-    """24h-Cache-Wrapper für den EBA-Trigger-Check."""
+    """Trigger-Check für main.py. Merkt sich den Claim nicht (_claim_speicher.py)."""
     claim_lc = normalisiere(claim or "")
     if not claim_lc:
         return False
-    now = time.time()
-    cached = _trigger_cache.get(claim_lc)
-    if cached and (now - cached[0]) < CACHE_TTL_S:
-        return cached[1]
-    result = _claim_mentions_eba(claim_lc)
-    _trigger_cache[claim_lc] = (now, result)
-    # Cache-Hygiene: bei >500 Einträgen die ältesten 100 droppen
-    if len(_trigger_cache) > 500:
-        oldest = sorted(_trigger_cache.items(), key=lambda kv: kv[1][0])[:100]
-        for k, _ in oldest:
-            _trigger_cache.pop(k, None)
-    return result
+    return _claim_mentions_eba(claim_lc)
 
 
 # ---------------------------------------------------------------------------
@@ -968,13 +952,3 @@ async def search_eba(analysis: dict) -> dict:
             "COREP/FINREP-Meldungen von ~160 EU/EEA-Banken."
         ),
     }
-
-
-# Kleiner LRU-Wrapper-Helfer, falls Caller eine sync-Variante des Trigger-
-# Checks bevorzugt (analog era5.claim_mentions_era5_cached). Derzeit ruft ihn
-# niemand auf — er normalisiert seit dem 26.10.2026 trotzdem, wie sein
-# Gegenstueck in era5: Sonst waere er fuer den ersten Caller eine Falle, weil
-# die Trigger-Vokabeln gefaltet sind und ein roher Claim sie nicht trifft.
-@lru_cache(maxsize=512)
-def _claim_mentions_eba_lru(claim: str) -> bool:
-    return _claim_mentions_eba(normalisiere(claim or ""))

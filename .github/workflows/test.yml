@@ -765,6 +765,10 @@ jobs:
     #                                  bricht nach der ersten Ablehnung ab,
     #                                  verbrauch.py zaehlt vorher und nennt,
     #                                  was es nicht zaehlen kann)
+    #   - test_claim_speicher         (Claims lagen in 52 Speichern bis zum
+    #                                  Neustart, zugesagt sind 30 Minuten;
+    #                                  ein Kunstwort laeuft durch alle
+    #                                  Dienste und muss danach weg sein)
     # Together these pin the trigger logic AND the verdict pipeline —
     # a regression in either breaks many claims at once, so this is
     # the highest-value coverage a PR check can buy at this cost.
@@ -1016,7 +1020,8 @@ jobs:
             tests/test_wahlbeteiligung_werte.py \
             tests/test_fakten_primaerquellen_2026_12.py \
             tests/test_easie_amtliche_werte.py \
-            tests/test_schuelerzahlen_at.py
+            tests/test_schuelerzahlen_at.py \
+            tests/test_claim_speicher.py
 
   check-new-urls:
     name: New URLs in data/*.json must work

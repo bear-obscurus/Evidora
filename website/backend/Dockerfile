@@ -44,7 +44,10 @@ COPY --chown=evidora:evidora . .
 # mit revision) als der Runtime (_st_model, der 'main' lud) — es gab grünes
 # Licht, obwohl der Reranker im Prod tot war (Audit 2026-07-08, Lehre aus #54:
 # ein Guard muss den ECHTEN Pfad testen). Jetzt exakt der Laufzeit-Code.
-RUN HF_HUB_OFFLINE=1 python -c "from services._st_model import get_model; m = get_model(); assert m is not None, 'ECHTER Ladepfad _st_model.get_model() lieferte None — Reranker waere im Prod tot'; v = m.encode('Offline-Ladecheck'); assert v is not None and len(v) > 0, 'encode fehlgeschlagen'; print('BUILD-GATE ok: _st_model.get_model() offline ladbar + encode funktioniert')"
+# leere_wort_cache() nutzt eine inoffizielle Schnittstelle von tokenizers und
+# haelt eine Zusage der Datenschutzerklaerung (services/_claim_speicher.py):
+# Verschwindet sie bei einem Upgrade, scheitert der Bau hier.
+RUN HF_HUB_OFFLINE=1 python -c "from services._st_model import get_model, leere_wort_cache; m = get_model(); assert m is not None, 'ECHTER Ladepfad _st_model.get_model() lieferte None — Reranker waere im Prod tot'; v = m.encode('Offline-Ladecheck'); assert v is not None and len(v) > 0, 'encode fehlgeschlagen'; leere_wort_cache(); w = m.encode('Offline-Ladecheck'); assert abs(v - w).max() < 1e-4, 'nach leere_wort_cache() rechnet das Modell anders'; print('BUILD-GATE ok: _st_model.get_model() offline ladbar + encode funktioniert + Wort-Cache leerbar')"
 
 USER evidora
 

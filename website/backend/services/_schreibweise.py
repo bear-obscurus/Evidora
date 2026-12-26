@@ -36,6 +36,8 @@ from __future__ import annotations
 import re
 from functools import lru_cache
 
+from services._claim_speicher import claim_speicher
+
 # ß -> ss ist bewusst dabei: „Straße"/„Strasse" ist in AT/CH-Texten
 # alltaeglich. Kollisionen wie „Buße"/„Busse" sind dadurch moeglich und
 # werden vom Ueber-Trigger-Sweep abgesichert, nicht wegdefiniert.
@@ -56,6 +58,14 @@ _MEHRFACH_LEER = re.compile(r"\s+")
 # erneut normalisiert wuerden: ohne ihn kostet der groesste Pack 0,205 ms
 # statt 0,027 ms — hochgerechnet auf 85 Static-Services rund 17 ms je Claim.
 # Absolut harmlos, aber unnoetig: die Menge der Tokens ist klein und fest.
+#
+# Die CLAIMS sind es nicht, und sie laufen durch dieselbe Funktion. Der Cache
+# kann Token und Claim nicht unterscheiden (kurz sind beide). Deshalb wird er
+# alle 10 min ganz geleert (services/_claim_speicher.py). Der naechste Claim
+# fuellt ihn neu und braucht dafuer einmalig rund 7 ms laenger; danach sind
+# die Tokens so schnell wie zuvor. Wer den Claim gar nicht erst ablegen will,
+# ruft ``normalisiere.__wrapped__`` (so ``_orte.py``).
+@claim_speicher
 @lru_cache(maxsize=16384)
 def normalisiere(text: str) -> str:
     """Bringt Claim und Trigger auf dieselbe Schreibweise.

@@ -48,6 +48,7 @@ import re
 import time
 from urllib.parse import quote
 
+from services._claim_speicher import claim_speicher
 from services._http_polite import polite_client
 from services._schreibweise import normalisiere, norm_terme
 from services._flexion import (
@@ -63,11 +64,11 @@ NVD_BASE_URL = "https://services.nvd.nist.gov/rest/json/cves/2.0"
 
 TIMEOUT_S = 15.0
 MAX_RESULTS = 5
-CACHE_TTL_S = 24 * 60 * 60  # 24 h
+CACHE_TTL_S = 24 * 60 * 60  # 24 h, wirksam sind 10 min (_claim_speicher.py)
 
 # Modul-Level Caches: Key → (ts, payload)
-_cve_cache: dict[str, tuple[float, dict | None]] = {}
-_query_cache: dict[tuple[str, str], tuple[float, list[dict]]] = {}
+_cve_cache: dict[str, tuple[float, dict | None]] = claim_speicher({})
+_query_cache: dict[tuple[str, str], tuple[float, list[dict]]] = claim_speicher({})
 
 
 # ---------------------------------------------------------------------------
@@ -262,7 +263,7 @@ def _api_headers() -> dict[str, str]:
 
 
 async def _fetch_cve_by_id(client, cve_id: str) -> dict | None:
-    """Einzel-CVE-Lookup mit 24h-Cache. Returnt das raw `cve`-Dict oder None."""
+    """Einzel-CVE-Lookup mit Cache. Returnt das raw `cve`-Dict oder None."""
     key = cve_id.upper()
     cached = _cve_cache.get(key)
     if cached and (time.time() - cached[0]) < CACHE_TTL_S:

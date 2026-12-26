@@ -110,9 +110,6 @@ STATIC_JSON_PATH = os.path.join(
     "climate_action_tracker.json",
 )
 
-# 24-Hour-Cache-TTL (CAT-JSON ändert sich nur bei Refresh ~halbjährlich).
-CACHE_TTL_SECONDS = 86400
-
 # Trigger-Keywords (DE + EN). Bei Match + Land → konkretes Country-Result.
 # Bei Match ohne Land → DACH-Default (AT/DE/CH).
 _CAT_KEYWORDS = norm_terme(
@@ -436,7 +433,7 @@ async def search_cat(analysis: dict) -> dict:
         "results": [...],   # max MAX_PRIMARY_COUNTRIES + 1 Caveat
       }
 
-    24h-Cache via services/cache.py.
+    Cache via services/cache.py.
     """
     empty = {
         "source": "Climate Action Tracker (CAT)",
@@ -455,8 +452,8 @@ async def search_cat(analysis: dict) -> dict:
     if not claim:
         return empty
 
-    # 24h-Cache-Hit?
-    cached = cache.get("CAT", analysis, ttl=CACHE_TTL_SECONDS)
+    # Cache-Hit?
+    cached = cache.get("CAT", analysis)
     if cached is not None:
         return cached
 

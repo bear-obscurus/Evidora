@@ -26,7 +26,8 @@ API:
 
 Limitations:
 - 1 req/s ist sehr knapp; bei Burst-Anfragen wäre eine eigene Nominatim-
-  Instanz besser. Wir cachen daher aggressiv (24 h Modul-Cache).
+  Instanz besser. Der Cache hält 10 min, weil Ortsnamen aus dem Claim
+  stammen (_claim_speicher.py).
 - Max 2 Orte pro Claim (sonst frisst das Latency-Budget).
 - Heuristische Ort-Extraktion: bevorzugt analysis.entities, fallback
   capitalised Token-Chunks im Claim.
@@ -40,6 +41,7 @@ import logging
 import re
 import time
 
+from services._claim_speicher import claim_speicher
 from services._http_polite import polite_client
 from services._ausfall import melde_kaputte_nutzlast
 
@@ -61,10 +63,9 @@ MAX_LOCATIONS_PER_CLAIM = 2
 MAX_RESULTS_PER_LOCATION = 3
 HTTP_TIMEOUT_S = 12.0
 
-# Cache: location-key → (timestamp, response_dict). 24h TTL — Geocoding-
-# Ergebnisse sind extrem stabil.
-_CACHE: dict[str, tuple[float, dict]] = {}
-_CACHE_TTL_S = 24 * 3600.0
+# Cache: location-key → (timestamp, response_dict).
+_CACHE: dict[str, tuple[float, dict]] = claim_speicher({})
+_CACHE_TTL_S = 24 * 3600.0  # 24 h, wirksam sind 10 min (_claim_speicher.py)
 
 
 # ---------------------------------------------------------------------------
@@ -461,7 +462,7 @@ async def search_nominatim(analysis: dict) -> dict:
             if built:
                 results.append(built[0])
 
-            # Cache: speichere Top-Results für 24h.
+            # Cache: speichere Top-Results.
             _CACHE[cache_key] = (now, {"results": built[:1]})
 
     # Hard-Cap auf 3 Results (Constraint: "Limit max 3 Results").

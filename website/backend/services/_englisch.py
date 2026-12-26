@@ -93,6 +93,7 @@ from __future__ import annotations
 import re
 from functools import lru_cache
 
+from services._claim_speicher import claim_speicher
 from services._flexion import _muster as _flexion_muster
 from services._schreibweise import normalisiere
 
@@ -1458,6 +1459,7 @@ def englisch_gate(claim: str) -> bool:
             and vokabel_evidenz(claim) >= VOKABEL_EVIDENZ_MIND)
 
 
+@claim_speicher
 @lru_cache(maxsize=512)
 def _fassung(claim_lc: str) -> tuple[str, tuple[tuple[int, int], ...]] | None:
     if not claim_lc or not englisch_gate(claim_lc) or not glossen(claim_lc):

@@ -3,6 +3,7 @@ import json
 import logging
 import time
 
+from services._claim_speicher import ABLAUF_S, raeumt_abgelaufene
 from services._static_cache import get_data_version
 
 logger = logging.getLogger("evidora")
@@ -10,8 +11,8 @@ logger = logging.getLogger("evidora")
 # In-memory cache: key -> (timestamp, data)
 _cache: dict[str, tuple[float, dict]] = {}
 
-# Default TTL: 30 minutes
-DEFAULT_TTL = 1800
+# 30 Minuten minus Räumabstand — die Zusage der Datenschutzerklärung.
+DEFAULT_TTL = ABLAUF_S
 
 
 def _make_key(source: str, analysis: dict) -> str:
@@ -50,6 +51,18 @@ def put(source: str, analysis: dict, data: dict) -> None:
     """Store result in cache."""
     key = _make_key(source, analysis)
     _cache[key] = (time.time(), data)
+
+
+@raeumt_abgelaufene
+def raeume() -> None:
+    """Remove expired entries, even if nobody asks for them again.
+
+    Until 2026-12-26 an entry was only dropped when the SAME key was read
+    after its TTL. Every other result stayed until the next restart.
+    """
+    now = time.time()
+    for key in [k for k, (ts, _) in _cache.items() if now - ts > DEFAULT_TTL]:
+        del _cache[key]
 
 
 def clear() -> None:

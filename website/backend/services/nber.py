@@ -88,6 +88,7 @@ from xml.etree import ElementTree as ET
 
 import httpx
 
+from services._claim_speicher import claim_speicher
 from services._http_polite import polite_client
 from services._schreibweise import normalisiere, norm_terme
 from services._flexion import trifft as _flexion_trifft
@@ -105,7 +106,7 @@ NBER_BASE = "https://www.nber.org"
 
 TIMEOUT_S = 15.0
 RSS_CACHE_TTL_S = 24 * 60 * 60  # 24h
-SEARCH_CACHE_TTL_S = 24 * 60 * 60  # 24h
+SEARCH_CACHE_TTL_S = 24 * 60 * 60  # 24 h, wirksam sind 10 min (_claim_speicher.py)
 MAX_RSS_RESULTS = 5
 MAX_SEARCH_RESULTS = 5
 MAX_TOTAL_RESULTS = 6  # Cap RSS + Search aggregiert
@@ -115,7 +116,7 @@ _rss_cache: list[dict] | None = None
 _rss_cache_time: float = 0.0
 
 # Modul-Level Search-Cache: query-key → (ts, results)
-_search_cache: dict[str, tuple[float, list[dict]]] = {}
+_search_cache: dict[str, tuple[float, list[dict]]] = claim_speicher({})
 
 # ---------------------------------------------------------------------------
 # Trigger

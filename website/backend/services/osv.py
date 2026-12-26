@@ -37,6 +37,7 @@ import re
 import time
 from urllib.parse import quote
 
+from services._claim_speicher import claim_speicher
 from services._http_polite import polite_client
 from services._schreibweise import normalisiere, norm_terme
 from services._flexion import trifft as _flexion_trifft
@@ -51,11 +52,11 @@ OSV_VULN_URL = "https://api.osv.dev/v1/vulns/"
 
 TIMEOUT_S = 12.0
 MAX_RESULTS = 5
-CACHE_TTL_S = 24 * 60 * 60  # 24 h
+CACHE_TTL_S = 24 * 60 * 60  # 24 h, wirksam sind 10 min (_claim_speicher.py)
 
 # Modul-Level Caches: Key → (ts, payload)
-_query_cache: dict[tuple[str, str, str], tuple[float, list[dict]]] = {}
-_vuln_cache: dict[str, tuple[float, dict | None]] = {}
+_query_cache: dict[tuple[str, str, str], tuple[float, list[dict]]] = claim_speicher({})
+_vuln_cache: dict[str, tuple[float, dict | None]] = claim_speicher({})
 
 
 # ---------------------------------------------------------------------------
@@ -230,7 +231,7 @@ def claim_mentions_osv_cached(claim: str) -> bool:
 # HTTP — Lookup + Query
 # ---------------------------------------------------------------------------
 async def _fetch_vuln_by_id(client, vuln_id: str) -> dict | None:
-    """GET /v1/vulns/{id} — direkter Vulnerability-Lookup mit 24h-Cache."""
+    """GET /v1/vulns/{id} — direkter Vulnerability-Lookup mit Cache."""
     key = vuln_id.upper()
     cached = _vuln_cache.get(key)
     if cached and (time.time() - cached[0]) < CACHE_TTL_S:
@@ -268,7 +269,7 @@ async def _query_by_package(
     ecosystem: str,
     version: str | None = None,
 ) -> list[dict]:
-    """POST /v1/query — Package-(+Version-)Lookup mit 24h-Cache."""
+    """POST /v1/query — Package-(+Version-)Lookup mit Cache."""
     cache_key = (name.lower(), ecosystem.lower(), (version or "").lower())
     cached = _query_cache.get(cache_key)
     if cached and (time.time() - cached[0]) < CACHE_TTL_S:

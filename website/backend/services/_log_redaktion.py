@@ -104,6 +104,7 @@ import threading
 import time
 from urllib.parse import unquote_plus
 
+from services._claim_speicher import raeumt_abgelaufene
 from services._schreibweise import normalisiere
 
 # Namensmuster fuer Umgebungsvariablen, die ein Geheimnis tragen. Bewusst
@@ -281,6 +282,7 @@ def vergiss_anfragen() -> None:
         _schnappschuss = (0.0, frozenset())
 
 
+@raeumt_abgelaufene
 def aktive_woerter() -> frozenset:
     """Die zur Zeit geschwaerzten Woerter. Abgelaufene fallen heraus."""
     global _schnappschuss
