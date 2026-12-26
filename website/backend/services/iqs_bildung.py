@@ -136,13 +136,20 @@ async def search_iqs_bildung(analysis: dict) -> dict:
         notes_joined = " | ".join(prompt_notizen(notes))
         year = str(fact.get("year", ""))
 
-        display = f"{fact.get('headline', '?')}. {_data_lines(d)}"
+        # Ohne den Zusatz schrieb das Modell die 63,4 % aller Pflichtschulen in 4 von
+        # 12 Antworten der Unterstufe zu. Nur beim Wort „Unterstufe": Ein ähnlicher
+        # Satz für alle Claims drückte die Frage zur Volksschule auf mostly_true.
+        # Er steht im Titel, weil die Kürzung im Prompt dort nichts weglässt.
+        titel = fact.get("headline", "?")
+        if "unterstufe" in claim.lower() and fact.get("titel_zusatz_unterstufe"):
+            titel += f"; {fact['titel_zusatz_unterstufe']}"
+        display = f"{titel}. {_data_lines(d)}"
         description = (
             (d.get("context", "") + " " + notes_joined).strip()
         )
 
         results.append({
-            "indicator_name": fact.get("headline", "?"),
+            "indicator_name": titel,
             "indicator": "iqs_bildung_fact",
             "country": "AT",
             "year": year,
