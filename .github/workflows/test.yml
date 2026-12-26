@@ -758,6 +758,7 @@ jobs:
             tests/test_datacommons_hintergrund.py \
             tests/test_datacommons_feed_speicher.py \
             tests/test_messwerkzeuge.py \
+            tests/test_messwerkzeug_rekonstruktion.py \
             tests/test_cordis_zip_formats.py \
             tests/test_freshness_cache_health.py \
             tests/test_sipri_percapita.py \
