@@ -91,7 +91,7 @@ from services._static_cache import load_json_mtime_aware
 from services._schreibweise import normalisiere, norm_terme
 from services._flexion import trifft as _flexion_trifft
 from services._orte import orte
-from services.iqs_bildung import spf_bestand_trifft
+from services.iqs_bildung import AHS_WORT, spf_bestand_trifft
 
 logger = logging.getLogger("evidora")
 
@@ -250,7 +250,8 @@ def _detect_countries(claim_lc: str, data: dict) -> list[str]:
 def _stufen_folge(claim_lc: str, requested: list[str]) -> tuple[str, str]:
     """Die gefragte Schulstufe zuerst, die andere danach."""
     sekundar = _SEKUNDARSTUFE.search(claim_lc) or (
-        "CHE" not in requested and _SEKUNDARSTUFE_AUSSER_CH.search(claim_lc))
+        "CHE" not in requested and _SEKUNDARSTUFE_AUSSER_CH.search(claim_lc)) or (
+        "AUT" in requested and "CHE" not in requested and AHS_WORT.search(claim_lc))
     if sekundar and not _PRIMARSTUFE.search(claim_lc):
         return "sekundarstufe_1", "primarstufe"
     return "primarstufe", "sekundarstufe_1"
@@ -394,6 +395,7 @@ def _build_country_result(
     mit_bedarf: bool = False,
     stufen: tuple[str, str] = ("primarstufe", "sekundarstufe_1"),
     unterstufe: bool = False,
+    ahs: bool = False,
 ) -> dict | None:
     """Baue einen Result-Eintrag pro Land.
 
@@ -418,6 +420,12 @@ def _build_country_result(
     (OeAD, bildungssystem.oead.at: ISCED 2). Mit „(Mittelschule,
     AHS-Unterstufe)" statt „(Unterstufe)" schrieb es ihr öfter die 63,4 % aller
     Pflichtschulen zu.
+
+    ``ahs``: Der Claim fragt nach der AHS allein. EASIE fasst in der
+    Sekundarstufe I Mittelschule, AHS-Unterstufe und Sonderschule zusammen
+    (2023/24: 354.105 Kinder, davon rund 125.000 in der AHS-Unterstufe). Solange
+    das nirgends stand, gab das Modell die 66,3 % als Wert der AHS aus und
+    urteilte in 18 von 18 Antworten falsch (26.12.2026).
     """
     erste, zweite = (rating.get(s) or {} for s in stufen)
     if not erste:
@@ -454,7 +462,14 @@ def _build_country_result(
             teile = (_stufe_text(stufe), f"{_alle_kinder_text(stufe)}{vergleich}")
         return ". ".join(t for t in teile if t)
 
-    zusatz = " (Unterstufe)" if unterstufe and stufen[0] == "sekundarstufe_1" else ""
+    zusatz = titel_zusatz = ""
+    if stufen[0] == "sekundarstufe_1":
+        if ahs:
+            zusatz = " (Mittelschule, AHS und Sonderschule zusammen)"
+            titel_zusatz = (": Mittelschule, AHS-Unterstufe und Sonderschule zusammen, "
+                            "kein eigener Wert für die AHS")
+        elif unterstufe:
+            zusatz = " (Unterstufe)"
     display_value = f"{iso2}, {erste_name}{zusatz} {jahr}: {saetze(erste, ref)}"
     # Über 400 Zeichen kürzt der Prompt ganze Sätze weg. Mit vier Vergleichs-
     # ländern fehlen in der Sekundarstufe I zwei Zeichen; die Quelle steht auch
@@ -489,7 +504,7 @@ def _build_country_result(
         kopf = f"{_fmt_pct(erste.get(feld))} aller Kinder außerhalb der Regelschule"
 
     return {
-        "indicator_name": f"EASIE {jahr} — {name}: {kopf} ({erste_name})"[:200],
+        "indicator_name": f"EASIE {jahr} — {name}: {kopf} ({erste_name}{titel_zusatz})"[:200],
         "indicator": "easie_inclusive_enrolment",
         "country": iso2,
         "country_name": name,
@@ -760,6 +775,9 @@ async def search_easie(analysis: dict) -> dict:
         logger.info("easie: reine Oesterreich-Frage, Schulstatistik antwortet")
         return empty
 
+    # Die AHS gibt es nur in Österreich.
+    if not requested and re.search(r"\bahs\b", original_lc):
+        requested = ["AUT"]
     # Wenn nichts erkannt → DACH-Default.
     if not requested:
         requested = list(_DEFAULT_COUNTRIES_FOR_DACH_CLAIMS)
@@ -790,7 +808,8 @@ async def search_easie(analysis: dict) -> dict:
         display_refs = _select_display_countries(requested, country_data, iso3)
         row = _build_country_result(
             iso3, rating, display_refs, country_data, data, sonderschule, mit_bedarf,
-            stufen, unterstufe=iso3 == "AUT" and "unterstufe" in original_lc)
+            stufen, unterstufe=iso3 == "AUT" and "unterstufe" in original_lc,
+            ahs=iso3 == "AUT" and bool(AHS_WORT.search(original_lc)))
         if row:
             results.append(row)
 

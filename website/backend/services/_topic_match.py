@@ -192,7 +192,9 @@ def find_matching_items(
             return _tag_provenance(englisch, exact=False)
     if not full_claim or descriptor_fn is None:
         return []
-    pairs = [descriptor_fn(it) for it in items]
+    # ``nur_exakt``: Der Fakt kommt nur über seine Trigger, nie über Ähnlichkeit.
+    # Er soll auch keinem anderen einen der ``top_n`` Plätze nehmen.
+    pairs = [descriptor_fn(it) for it in items if not it.get("nur_exakt")]
     backup = _backup_best_matches(full_claim, pairs,
                                   threshold=threshold, top_n=top_n)
     return _tag_provenance(backup, exact=False)

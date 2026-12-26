@@ -409,6 +409,83 @@
       ]
     },
     {
+      "id": "nbb_2024_spf_ahs_unterstufe",
+      "topic": "spf_ahs_unterstufe_at_konsens",
+      "scope": "Schüler:innen mit sonderpädagogischem Förderbedarf (SPF) an der AHS-Unterstufe, Österreich 2022/23",
+      "nur_exakt": true,
+      "year": 2022,
+      "source_url": "https://doi.org/10.17888/nbb2024-2-C-dat",
+      "secondary_url": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10009576",
+      "source_label": "IQS, Nationaler Bildungsbericht 2024, Teil 2, Daten zu den Indikatoren C (Abb. C3.2.a) + Statistik Austria, Schulstatistik (Zeitreihe, 16.12.2026) + Schulpflichtgesetz 1985",
+      "headline": "SPF an der AHS-Unterstufe (Gymnasium) in Österreich 2022/23: sehr selten. Nur 528 von 15.840 Schüler:innen mit sonderpädagogischem Förderbedarf in der 5. bis 8. Schulstufe waren an AHS und sonstigen Schulen; gemessen an den 119.776 Schüler:innen der AHS-Unterstufe sind das rund 0,4 % (eigene Rechnung nach Nationalem Bildungsbericht 2024 und Statistik Austria)",
+      "data": {
+        "kernsatz_fuer_synthesizer": "In der gesamten Sekundarstufe I haben 4,3 % der Kinder einen SPF-Bescheid (EASIE). Quoten für die ganze Sekundarstufe I oder für alle Pflichtschulen gelten nicht für die AHS. Wie viele SPF-Kinder an der AHS inklusiv unterrichtet werden, weist keine Quelle aus. Sonderschule und AHS sind verschiedene Schularten: Wer eine Sonderschule besucht, besucht nicht die AHS.",
+        "bescheid": "Gezählt sind nur SPF-Bescheide. Kinder mit Körper- oder Sinnesbehinderung, die die normale AHS-Aufnahme schaffen, verlieren den SPF-Bescheid (§ 8 Abs. 3a Schulpflichtgesetz).",
+        "recht": "Kinder mit SPF dürfen auch die Unterstufe einer AHS besuchen, soweit es eine geeignete Schule in zumutbarer Entfernung gibt (§ 8a Abs. 1 Schulpflichtgesetz)."
+      },
+      "context_notes": [
+        "Zählweise: Der Bildungsbericht ordnet jede Schule dem Schultyp zu, den die meisten ihrer Schüler:innen besuchen. „Sonstiger Primärschultyp“ umfasst neben der AHS auch Statutschulen; die Zahl für die AHS allein liegt eher darunter."
+      ],
+      "claim_phrasings_handled": [
+        "In der AHS-Unterstufe gibt es in Österreich kaum Kinder mit Förderbedarf",
+        "An Gymnasien in Österreich gibt es kaum Kinder mit Förderbedarf",
+        "Im Gymnasium sitzen in Österreich fast keine SPF-Kinder",
+        "Gibt es in der AHS überhaupt Kinder mit SPF?",
+        "Darf mein Kind mit SPF in die AHS gehen?",
+        "In der AHS-Unterstufe besucht ein Drittel der Kinder mit Förderbedarf eine Sonderschule"
+      ],
+      "trigger_keywords": [],
+      "trigger_composite": [
+        [
+          "ahs-unterstufe",
+          " ahs ",
+          "ahs-klasse",
+          "ahs-schüler"
+        ],
+        [
+          "förderbedarf",
+          "förderbescheid",
+          " spf ",
+          "spf-kind",
+          "spf-schüler",
+          "sonderpädagog",
+          "sonderschul",
+          "inklusiv unterricht",
+          "inklusiv beschult",
+          "inklusionsquote",
+          "inklusionsklasse",
+          "integrationsklasse"
+        ]
+      ],
+      "trigger_all": [
+        [
+          [
+            "gymnasium",
+            "gymnasien",
+            "gymnasial"
+          ],
+          [
+            "österreich",
+            " at "
+          ],
+          [
+            "förderbedarf",
+            "förderbescheid",
+            " spf ",
+            "spf-kind",
+            "spf-schüler",
+            "sonderpädagog",
+            "sonderschul",
+            "inklusiv unterricht",
+            "inklusiv beschult",
+            "inklusionsquote",
+            "inklusionsklasse",
+            "integrationsklasse"
+          ]
+        ]
+      ]
+    },
+    {
       "id": "nbb_2024_spf_bestand_at",
       "topic": "spf_bestand_at_konsens",
       "scope": "Sonderpädagogischer Förderbedarf (SPF) AT Bestand 2025/26 — komplementär zu EASIE-Cross-Country-Daten",
@@ -418,6 +495,7 @@
       "source_label": "Statistik Austria, Schulstatistik 2025/26 (Schüler:innen mit sonderpädagogischem Förderbedarf an allgemein bildenden Pflichtschulen, 16.12.2026)",
       "headline": "AT-SPF-Bestand 2025/26: 33.179 Schüler:innen mit sonderpädagogischem Förderbedarf, 5,3 % aller Schüler:innen an allgemein bildenden Pflichtschulen; davon 12.152 (36,6 %) in Sonderschulklassen und 21.027 (63,4 %) integriert unterrichtet (Statistik Austria)",
       "titel_zusatz_unterstufe": "gilt für alle Pflichtschulen zusammen, nicht für die Unterstufe allein",
+      "titel_zusatz_ahs": "gilt nur für Pflichtschulen, die AHS ist nicht mitgezählt",
       "data": {
         "kernsatz_fuer_synthesizer": "Deskriptive Eckwerte zum Sonderpädagogischen Förderbedarf (SPF) in AT, Schuljahr 2025/26 (Statistik Austria): 33.179 Schüler:innen mit SPF, das sind 5,3 % aller 629.252 Schüler:innen an allgemein bildenden Pflichtschulen. Davon sind 12.152 (36,6 %) in Sonderschulklassen und 21.027 (63,4 %) werden integriert unterrichtet, also in Volksschul-, Mittelschul- oder Polytechnischen Klassen. Bundesländer, Anteil integriert: von 50,3 % in Wien bis 84,4 % in der Steiermark. Andere Zählungen (Bildungsministerium, Nationaler Bildungsbericht) haben eine andere Grundgesamtheit und weichen deshalb ab. Pack vermeidet Wertung 'Inklusion gut/schlecht' und nennt nur Quoten.",
         "spf_quote_at_pflicht": "SPF-Quote AT 2025/26: 5,3 % der Schüler:innen an allgemein bildenden Pflichtschulen (33.179 von 629.252, Statistik Austria).",
