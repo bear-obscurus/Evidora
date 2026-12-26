@@ -360,6 +360,9 @@ def _hat_schulstatistik(claim):
     "Inklusions-Quote Schule Österreich",
     "Welcher Anteil der Kinder mit Förderbedarf besucht in Österreich die Sonderschule?",
     "Inklusionsquote in der Steiermark, Österreich",
+    "Sonderschulquote Österreich",
+    "Sonderschüler in Österreich",
+    "Wie viele Sonderschüler gibt es in Österreich?",
 ])
 def test_reine_oesterreich_frage_bekommt_nur_die_schulstatistik(claim):
     assert _hat_schulstatistik(claim)
@@ -376,9 +379,100 @@ def test_reine_oesterreich_frage_bekommt_nur_die_schulstatistik(claim):
     "In Österreich werden 53 Prozent der Kinder mit SPF inklusiv beschult",  # EASIE-Zahl
     "Inklusionsquote Österreich 2022/23",
     "In Österreich gehen viele Kinder in die Sonderschule",   # Schulstatistik greift nicht
+    "In Österreich gibt es immer mehr Sonderschüler",         # ebenso
 ])
 def test_easie_bleibt_wenn_die_schulstatistik_nicht_reicht(claim):
     assert any(r["country"] == "AT" for r in _suche(claim))
+
+
+# „Sonderschulquote" und „Sonderschüler" kannte der Trigger nicht: Ein Claim
+# über „eine der höchsten Sonderschulquoten in Europa" bekam keinen Vergleich.
+
+@pytest.mark.parametrize("claim, land", [
+    ("Österreich hat eine der höchsten Sonderschulquoten in Europa", "Österreich"),
+    ("Sonderschulquote Österreich im EU-Vergleich", "Österreich"),
+    ("Österreich hat die meisten Sonderschüler Europas", "Österreich"),
+    ("Deutschland hat die meisten Förderschüler in Europa", "Deutschland"),
+])
+def test_sonderschul_rang_zaehlt_die_sonderschule(claim, land):
+    """Die Rangliste nach Inklusionsquote waere hier die falsche Groesse."""
+    treffer = _suche(claim)
+    assert not any(r["indicator"] == "easie_inclusive_ranking" for r in treffer)
+    rang = [r for r in treffer if r["indicator"] == "easie_separate_ranking"]
+    assert len(rang) == 1 and rang[0]["display_value"].startswith(land)
+
+
+@pytest.mark.parametrize("claim, laender", [
+    ("Deutschland hat mehr Sonderschüler als Italien", {"DE", "IT"}),
+    ("Sonderschülerinnen und Sonderschüler in Österreich und Deutschland", {"AT", "DE"}),
+    ("Sonderschueler in Deutschland", {"DE"}),
+    ("Sonderschulanteil Österreich im Vergleich mit Schweden", {"AT", "SE"}),
+])
+def test_sonderschueler_bekommen_die_genannten_laender(claim, laender):
+    assert laender <= {r["country"] for r in _suche(claim)}
+
+
+@pytest.mark.parametrize("claim", [
+    "Einstein war Sonderschüler",
+    "Mein Nachbar ist ein Sonderschüler",
+    "Ein Sonderschüler aus Wien wurde Millionär",
+    "Deutschland macht Sonderschulden für die Bundeswehr",
+    "In den USA gibt es viele Sonderschüler",
+])
+def test_sonderschueler_ohne_land_mit_daten_bekommen_nichts(claim):
+    assert _suche(claim) == []
+
+
+# Prod, 26.12.2026: „In Deutschland gehen mehr Kinder in die Sonderschule als in
+# Italien" bekam ``false``, und derselbe Satz nannte 2,9 % gegen 0,03 %. Die
+# Karte stellte die gegenläufige Inklusionsquote voran (49,7 % gegen 99,4 %).
+
+@pytest.mark.parametrize("claim", [
+    "In Deutschland gehen mehr Kinder in die Sonderschule als in Italien",
+    "Deutschland hat mehr Sonderschüler als Italien",
+    "Italien hat mehr Förderschulen als Deutschland",
+])
+def test_sonderschul_frage_nennt_zuerst_den_sonderschul_anteil(claim):
+    de, it = _karte(claim, "DE"), _karte(claim, "IT")
+    assert de["display_value"].startswith(
+        "DE, Primarstufe 2022/2023: 2,9% aller Kinder lernen außerhalb der "
+        "Regelschule — im Vergleich: IT 0,03% aller Kinder.")
+    assert it["display_value"].startswith("IT, Primarstufe 2022/2023: 0,03% aller Kinder")
+    assert de["description"].startswith("Sekundarstufe I 2022/2023: 3,1% aller Kinder")
+    for karte, kopf in ((de, "2,9%"), (it, "0,03%")):
+        assert f": {kopf} aller Kinder außerhalb der Regelschule" in karte["indicator_name"]
+        assert karte["value"] == LAENDER[
+            "DEU" if karte is de else "ITA"]["primarstufe"]["outside_mainstream_all_pupils_pct"]
+
+
+@pytest.mark.parametrize("claim", [
+    "In Deutschland ist die Inklusionsquote höher als in Italien",
+    "Italien hat eine höhere Inklusionsquote als Deutschland, weil es keine Sonderschulen gibt",
+])
+def test_inklusions_frage_behaelt_die_inklusionsquote_vorn(claim):
+    """Sonst träfe dieselbe Verwechslung die andere Richtung."""
+    assert _karte(claim, "DE")["display_value"].startswith("DE, Primarstufe 2022/2023: 49,7%")
+
+
+@pytest.mark.parametrize("iso", sorted(BERICHT))
+def test_sonderschul_anteil_trennt_zaehler_und_bezugsgroesse(iso):
+    """„2,9% aller Kinder lernen mit Förderbescheid außerhalb der Regelschule"
+    wurde zu „2,9 % aller Kinder mit Förderbescheid". Wer gezählt wird, steht
+    jetzt in einem eigenen Satz."""
+    name = re.sub(r" \(.*", "", LAENDER[iso]["country_name"])
+    treffer = _suche(f"Die Sonderschulquote in {name} ist eine der höchsten in Europa")
+    assert treffer
+    for r in treffer:
+        assert "mit Förderbescheid außerhalb" not in r["display_value"] + r["description"]
+        assert "Gezählt sind Kinder mit Förderbescheid" in r["description"]
+
+
+def test_sonderschul_karte_passt_mit_vier_laendern_ins_budget():
+    for iso, land in LAENDER.items():
+        for refs in combinations([i for i in ("DEU", "ITA", "CHE", "FRA", "HRV") if i != iso], 4):
+            text = easie._build_country_result(
+                iso, land, list(refs), LAENDER, DATEN, True)["display_value"]
+            assert len(text) <= 400, (len(text), text)
 
 
 def test_auswahl_kommt_ohne_modell_aus(monkeypatch):
