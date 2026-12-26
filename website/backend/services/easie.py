@@ -43,7 +43,7 @@ GUARDRAILS — Politik-Tabu (siehe project_political_guardrails.md):
 Trigger-Strategie:
   Claim enthält Inklusions-/SEN-Keyword UND mindestens ein Land-Alias
   ODER nur das EASIE-Vokabular ("inklusive bildung quote", "sen-quote
-  europa", ...) — dann DACH-Default (AT/DE/CH).
+  europa", ...) — dann der Durchschnitt der teilnehmenden Länder.
   Reine Österreich-Fragen beantwortet die Schulstatistik, siehe
   ``_schulstatistik_reicht``.
 
@@ -103,9 +103,6 @@ STATIC_JSON_PATH = os.path.join(
 
 MAX_PRIMARY_COUNTRIES = 3
 MAX_DISPLAY_REFERENCE_COUNTRIES = 4
-
-# Wenn Claim Inklusions-Keyword nennt, aber kein Land — fall back auf DACH.
-_DEFAULT_COUNTRIES_FOR_DACH_CLAIMS = norm_terme("AUT", "DEU", "CHE")
 
 # Claims mit einem dieser Wörter fragen nach dem Anteil außerhalb der
 # Regelschule, alle anderen Ranglisten-Claims nach der Inklusionsquote.
@@ -194,7 +191,7 @@ _EASIE_KEYWORDS = norm_terme(
 
 # Diese Wörter meinen oft eine einzelne Person („Einstein war Sonderschüler").
 # Sie zählen nur, wenn der Claim ein Land oder Europa nennt; sonst bekäme er
-# über den DACH-Default drei fremde Länderkarten.
+# den Durchschnitt der teilnehmenden Länder.
 _EASIE_PERSONEN = norm_terme("sonderschüler", "förderschüler")
 
 # Politik-sensitive Marker, die NICHT triggern dürfen (Wertungs-Claims).
@@ -778,16 +775,16 @@ async def search_easie(analysis: dict) -> dict:
     # Die AHS gibt es nur in Österreich.
     if not requested and re.search(r"\bahs\b", original_lc):
         requested = ["AUT"]
-    # Wenn nichts erkannt → DACH-Default.
-    if not requested:
-        requested = list(_DEFAULT_COUNTRIES_FOR_DACH_CLAIMS)
 
     # Begrenze auf MAX_PRIMARY_COUNTRIES — wir liefern max. 3 Länder-Karten.
     primary_list = [c for c in requested if c in country_data][:MAX_PRIMARY_COUNTRIES]
     if not primary_list:
-        # User hat zwar Inklusions-Vokabular + (vermutlich) Country-Namen
-        # genannt, aber wir haben keine Daten dazu → EU-Average ausspielen.
-        avg_result = _build_eu_average_result(data)
+        # Kein Land im Claim: der Durchschnitt, in der Fassung, nach der gefragt
+        # ist. Mit der Inklusionsquote vorn hielt das Modell „nur jedes zehnte
+        # Kind mit Förderbedarf besucht eine Sonderschule" für überwiegend wahr
+        # (26.12.2026).
+        avg_result = _build_eu_average_result(
+            data, sonderschule, mit_bedarf, _stufen_folge(original_lc, requested))
         if avg_result:
             return {**empty, "results": [avg_result]}
         return empty

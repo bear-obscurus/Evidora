@@ -881,6 +881,72 @@ def test_sekundarstufen_karte_passt_mit_vier_laendern_ins_budget(sonderschule, m
             assert len(text) <= 400, (len(text), text)
 
 
+# --------------------------------------------------------------------------
+# Ohne Land im Claim
+# --------------------------------------------------------------------------
+
+# Prod, 26.12.2026: „Nur jedes zehnte Kind mit Förderbedarf besucht eine
+# Sonderschule" bekam ``mostly_true``. Die Karte nannte zuerst die 70,2 %
+# Inklusionsquote, die gefragten 23,3 % fehlten. Mit ihnen vorn war das Urteil in
+# 3 von 3 Läufen richtig, vorher in keinem.
+
+@pytest.mark.parametrize("claim, stufe, zahl, danach, feld", [
+    ("Nur jedes zehnte Kind mit Förderbedarf besucht eine Sonderschule",
+     "Primarstufe", "23,3% der Kinder mit Förderbescheid lernen außerhalb der Regelschule",
+     "Sekundarstufe I 2022/2023: 22,9% der Kinder mit Förderbescheid außerhalb der Regelschule",
+     "outside_mainstream_pct"),
+    ("Wie viele SPF-Kinder gehen in die Förderschule?",
+     "Primarstufe", "23,3% der Kinder mit Förderbescheid lernen außerhalb der Regelschule",
+     "Sekundarstufe I 2022/2023: 22,9% der Kinder mit Förderbescheid außerhalb der Regelschule",
+     "outside_mainstream_pct"),
+    ("Zwei von hundert Kindern gehen in eine Sonderschule",
+     "Primarstufe", "1,4% aller Kinder lernen außerhalb der Regelschule",
+     "Sekundarstufe I 2022/2023: 1,9% aller Kinder außerhalb der Regelschule",
+     "outside_mainstream_all_pupils_pct"),
+    ("In der Mittelschule besucht fast die Hälfte der Kinder mit Förderbedarf eine Sonderschule",
+     "Sekundarstufe I", "22,9% der Kinder mit Förderbescheid lernen außerhalb der Regelschule",
+     "Primarstufe 2022/2023: 23,3% der Kinder mit Förderbescheid außerhalb der Regelschule",
+     "outside_mainstream_pct"),
+    ("In der Mittelschule werden die meisten Kinder mit Förderbedarf inklusiv unterrichtet",
+     "Sekundarstufe I", "61,9% der Kinder mit Förderbescheid inklusiv beschult",
+     "Primarstufe 2022/2023: 70,2% inklusiv beschult",
+     "inclusive_enrolment_pct"),
+    # Gegenprobe: Hier war die Karte schon richtig und bleibt, wie sie war.
+    ("Die meisten Kinder mit Förderbedarf werden inklusiv unterrichtet",
+     "Primarstufe", "70,2% der Kinder mit Förderbescheid inklusiv beschult",
+     "Sekundarstufe I 2022/2023: 61,9% inklusiv beschult",
+     "inclusive_enrolment_pct"),
+])
+def test_ohne_land_antwortet_der_durchschnitt_auf_die_frage(claim, stufe, zahl, danach, feld):
+    karte, = _suche(claim)
+    assert karte["indicator"] == "easie_eu_average"
+    assert karte["display_value"].startswith(
+        f"Durchschnitt der EASIE-Länder, {stufe} 2022/2023: {zahl}")
+    assert karte["indicator_name"].endswith(f"({stufe})")
+    assert karte["description"].startswith(danach)
+    schluessel = "primarstufe" if stufe == "Primarstufe" else "sekundarstufe_1"
+    assert karte["value"] == DATEN["eu_average"][schluessel][feld]["wert"]
+    assert len(karte["display_value"]) <= 400
+
+
+@pytest.mark.parametrize("claim", [
+    "{}nur jedes zehnte Kind mit Förderbedarf besucht eine Sonderschule",
+    "{}zwei von hundert Kindern gehen in eine Sonderschule",
+    "{}die Inklusionsquote steigt",
+])
+def test_ohne_land_dieselbe_karte_wie_fuer_europa(claim):
+    """Beide Fragen beantwortet der Durchschnitt. Der Zusatz „in Europa" darf
+    nicht entscheiden, ob er zur Frage passt."""
+    assert _suche(claim.format("")) == _suche(claim.format("In Europa: "))
+
+
+def test_ahs_ohne_land_bleibt_oesterreich():
+    """Die AHS gibt es nur hier. Daran ändert der Durchschnitt nichts."""
+    laender = [r["country"] for r in _suche(
+        "Kinder mit Förderbedarf besuchen selten die AHS und oft die Sonderschule")]
+    assert laender == ["AT"]
+
+
 def test_schweiz_hinweis_sagt_wofuer_die_schwelle_gilt():
     """„ab 50 % statt ab 80 %" ließ offen, was ab dort zählt. Quelle: European
     Agency, Schweiz, „Placement in a mainstream group/class implies over 50% of
