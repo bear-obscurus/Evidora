@@ -719,7 +719,8 @@ _N_ZAHL_RE = re.compile(r"\b(\d[\d.]*(?:,\d+)?)\b")
 # Wert stehen: Ist sie so gut verankert wie die beste Zahl, schweigt N. Damit
 # feuert N nur seltener als vorher, nie oefter. Beim Ueberspringen wurde es im
 # Replay neu aktiv und las bei "Mammographie wird Frauen unter 50 nicht
-# empfohlen" die 40 aus "Frauen von 40 bis 74 Jahren" (5 von 5 falsch).
+# empfohlen" die 40 aus "Frauen von 40 bis 74 Jahren": 5 von 7 richtigen
+# Urteilen wurden falsch.
 _N_ZEITANGABE_RE = re.compile(
     r"(?<![\d.,])(?:"
     r"(?:19|20)\d\d[-–/]\d\d(?:-\d\d)?"               # 2026-10(-05), 2025/26
