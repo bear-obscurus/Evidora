@@ -578,7 +578,7 @@ def test_frage_zur_mittelschule_beginnt_mit_der_sekundarstufe(claim, land, anfan
      "66,3% der Kinder mit Förderbescheid inklusiv"),
     ("In der Unterstufe wird in Österreich nur ein Drittel der Kinder mit Förderbedarf inklusiv unterrichtet",
      "66,3% der Kinder mit Förderbescheid inklusiv"),
-    ("In der AHS-Unterstufe besucht in Österreich ein Drittel der Kinder mit Förderbedarf eine Sonderschule",
+    ("In der Unterstufe besucht in Österreich ein Drittel der Kinder mit Förderbedarf eine Sonderschule",
      "33,7% der Kinder mit Förderbescheid lernen"),
 ])
 def test_frage_zur_unterstufe_nennt_das_wort_an_der_zahl(claim, anfang):
@@ -657,7 +657,7 @@ def _spf_titel(claim):
 
 @pytest.mark.parametrize("claim", [
     "Inklusions-Anteil in der Unterstufe in Österreich",
-    "Wie hoch ist in der AHS-Unterstufe in Österreich der Anteil der Sonderschüler?",
+    "Wie hoch ist in der Unterstufe in Österreich der Anteil der Sonderschüler?",
 ])
 def test_schulstatistik_sagt_dass_sie_nicht_fuer_die_unterstufe_allein_gilt(claim):
     """Die 63,4 % aller Pflichtschulen standen in 4 von 12 Antworten als Wert der
@@ -674,6 +674,120 @@ def test_schulstatistik_sagt_dass_sie_nicht_fuer_die_unterstufe_allein_gilt(clai
 ])
 def test_schulstatistik_bleibt_ohne_das_wort_unterstufe_wie_sie_war(claim):
     assert _spf_titel(claim).endswith("integriert unterrichtet (Statistik Austria)")
+
+
+# --------------------------------------------------------------------------
+# AHS und Gymnasium
+# --------------------------------------------------------------------------
+# EASIE fasst Mittelschule, AHS-Unterstufe und Sonderschule zusammen, die
+# Schulstatistik zählt die AHS gar nicht mit. Kein Beleg sagte das: 24 von 24
+# Antworten zu fünf AHS-Fragen bekamen ein falsches Urteil (26.12.2026).
+
+_AHS_KAUM = "In der AHS-Unterstufe gibt es in Österreich kaum Kinder mit Förderbedarf"
+_AHS_DRITTEL = "In der AHS-Unterstufe besucht in Österreich ein Drittel der Kinder mit Förderbedarf eine Sonderschule"
+_AHS_66 = "In der AHS-Unterstufe werden in Österreich rund 66 Prozent der Kinder mit Förderbedarf inklusiv unterrichtet"
+_GYM_KAUM = "An Gymnasien in Österreich gibt es kaum Kinder mit Förderbedarf"
+
+
+def _iqs(claim):
+    return asyncio.run(iqs_bildung.search_iqs_bildung({"claim": claim, "original_claim": claim}))["results"]
+
+
+def _ahs_fakt(claim):
+    return [r for r in _iqs(claim) if r["topic"] == "spf_ahs_unterstufe_at_konsens"]
+
+
+@pytest.mark.parametrize("claim, anfang", [
+    (_AHS_KAUM, "66,3%"), (_AHS_DRITTEL, "33,7%"), (_AHS_66, "66,3%"), (_GYM_KAUM, "66,3%"),
+    ("Gibt es in der AHS überhaupt Kinder mit SPF?", "66,3%"),     # AHS ohne Land = Österreich
+])
+def test_ahs_frage_sagt_dass_easie_keinen_eigenen_wert_hat(claim, anfang):
+    assert len(_suche(claim)) == 1
+    karte = _karte(claim, "AT")
+    assert karte["display_value"].startswith(
+        f"AT, Sekundarstufe I (Mittelschule, AHS und Sonderschule zusammen) 2022/2023: {anfang}")
+    assert len(karte["display_value"]) <= 400
+    # Der Titel wird im Prompt nie gekürzt. Bei 200 Zeichen schneidet easie.py ab.
+    assert karte["indicator_name"].endswith(
+        "(Sekundarstufe I: Mittelschule, AHS-Unterstufe und Sonderschule zusammen, "
+        "kein eigener Wert für die AHS)")
+
+
+@pytest.mark.parametrize("claim, land, anfang", [
+    ("In der AHS-Oberstufe gibt es in Österreich kaum Kinder mit Förderbedarf", "AT", "Primarstufe 2022"),
+    ("An Gymnasien in Deutschland gibt es kaum Kinder mit Förderbedarf", "DE", "Primarstufe 2022"),
+    ("In der Unterstufe besucht in Österreich ein Drittel der Kinder mit Förderbedarf eine Sonderschule",
+     "AT", "Sekundarstufe I (Unterstufe) 2022"),
+    ("In der Mittelschule besucht in Österreich ein Drittel der Kinder mit Förderbedarf eine Sonderschule",
+     "AT", "Sekundarstufe I 2022"),
+])
+def test_zusatz_fuer_die_ahs_nur_bei_der_ahs(claim, land, anfang):
+    karte = _karte(claim, land)
+    assert karte["display_value"].startswith(f"{land}, {anfang}")
+    assert "AHS" not in karte["display_value"] + karte["indicator_name"]
+
+
+@pytest.mark.parametrize("claim", [
+    _AHS_KAUM, _AHS_DRITTEL, _AHS_66, _GYM_KAUM,
+    "Im Gymnasium sitzen in Österreich fast keine SPF-Kinder",
+    "Darf mein Kind mit SPF in die AHS gehen?",
+])
+def test_ahs_frage_bekommt_den_fakt_aus_dem_bildungsbericht_ungekuerzt(claim):
+    from services.synthesizer import _claim_centered_truncate, _prompt_claim_terms
+    fakt, = _ahs_fakt(claim)
+    assert fakt["_matched_exact"] is True
+    # Die Zahl steht im Titel, den der Prompt nie kürzt: Bei „Gymnasien" fiel
+    # der Kernsatz sonst der Kürzung zum Opfer.
+    assert "sehr selten. Nur 528 von 15.840" in fakt["indicator_name"] and len(fakt["indicator_name"]) <= 400
+    text = fakt["display_value"]
+    assert "gelten nicht für die AHS" in text and "weist keine Quelle aus" in text
+    assert _claim_centered_truncate(text, _prompt_claim_terms({"original_claim": claim}, claim), 1200) == text
+
+
+def test_ahs_fakt_steht_vor_der_schulstatistik():
+    """Nur das erste Ergebnis einer Quelle bekommt das volle Budget."""
+    assert [r["topic"] for r in _iqs(_AHS_66)] == ["spf_ahs_unterstufe_at_konsens", "spf_bestand_at_konsens"]
+
+
+@pytest.mark.parametrize("claim", [
+    # § 8 Abs. 3a Schulpflichtgesetz: Diese Kinder verlieren an der AHS den Bescheid.
+    "An der AHS gibt es in Österreich kaum Kinder mit Behinderung",
+    "An Gymnasien in Deutschland gibt es kaum Kinder mit Förderbedarf",
+    "In der Mittelschule haben in Österreich viele Kinder Förderbedarf",
+    "Die AHS kostet in Österreich inklusive Nachmittagsbetreuung mehr als früher",
+    "In der AHS-Unterstufe sind in Österreich so viele Kinder wie noch nie",
+])
+def test_ahs_fakt_nur_bei_fragen_zum_foerderbedarf_an_der_ahs(claim):
+    assert _ahs_fakt(claim) == []
+
+
+def test_ahs_fakt_rechnet_mit_den_zahlen_der_quellen():
+    """Bildungsbericht 2024, Abb. C3.2.a, 2022/23, Schulstufen 5 bis 8: Sonderschule,
+    Volks-/Mittel-/Polytechnische Schule und „sonstiger Primärschultyp" (AHS und
+    Statutschulen); Statistik Austria, Zeitreihe vom 16.12.2026."""
+    sonstige = 142 + 115 + 140 + 131
+    titel, text = (_ahs_fakt(_AHS_KAUM)[0][k] for k in ("indicator_name", "display_value"))
+    assert 5_328 + 9_984 + sonstige == 15_840
+    assert f"Nur {sonstige} von 15.840 Schüler:innen mit" in titel and "an AHS und sonstigen Schulen" in titel
+    assert round(sonstige / 119_776 * 100, 1) == 0.4
+    assert "gemessen an den 119.776 Schüler:innen der AHS-Unterstufe sind das rund 0,4 %" in titel
+    assert round(LAENDER["AUT"]["sekundarstufe_1"]["identified_sen_rate_pct"], 1) == 4.3
+    assert "In der gesamten Sekundarstufe I haben 4,3 % der Kinder einen SPF-Bescheid" in text
+
+
+def test_schulstatistik_sagt_dass_die_ahs_nicht_mitgezaehlt_ist():
+    titel = _spf_titel(_AHS_66)
+    assert titel.endswith("; gilt nur für Pflichtschulen, die AHS ist nicht mitgezählt") and len(titel) <= 400
+
+
+def test_ahs_fakt_kommt_nie_ueber_den_modell_rueckfall(monkeypatch):
+    """Er soll auch keinem anderen Fakt einen der drei Plätze nehmen."""
+    from services import _topic_match
+    gesehen = []
+    monkeypatch.setattr(_topic_match, "_backup_best_matches",
+                        lambda claim, paare, **k: gesehen.extend(f["topic"] for f, _ in paare) or [])
+    assert _iqs("In der Unterstufe haben in Österreich viele Kinder Förderbedarf") == []
+    assert "spf_bestand_at_konsens" in gesehen and "spf_ahs_unterstufe_at_konsens" not in gesehen
 
 
 def test_mittelschul_vergleich_nennt_ueberall_dieselbe_stufe():

@@ -6,7 +6,7 @@ Datenquelle: IQS (Institut des Bundes für Qualitätssicherung im
 mehrbändigen Nationalen Bildungsbericht. Letzte Edition: NBB 2024
 in 3 Bänden (Indikatoren / Controlling / Wissenschaft).
 
-Pack-Snapshot 2026-05-23 enthält 10 Kern-Facts:
+Pack-Snapshot 2026-05-23, seither ergänzt, enthält 11 Kern-Facts:
   - schueler_eckwerte_at_konsens (Volksschule + Sek-I + Sek-II Bestand)
   - pisa_2022_at_konsens (Mathematik 487 / Lesen 480 / Naturwiss 491)
   - lehrkraefte_pensionierung_at_konsens (132.000 VAE + 32.000 Pension
@@ -22,6 +22,8 @@ Pack-Snapshot 2026-05-23 enthält 10 Kern-Facts:
     + 8 übergreifende Themen seit 2023/24)
   - spf_bestand_at_konsens (Schulstatistik 2025/26: 5,3 % SPF-Quote, 63,4 %
     integriert; bei reinen Österreich-Fragen statt services/easie.py)
+  - spf_ahs_unterstufe_at_konsens (NBB 2024: 528 von 15.840 Kindern mit SPF
+    der 5. bis 8. Schulstufe an AHS und sonstigen Schulen; nur exakte Trigger)
 
 Komplementär zu existierenden Quellen:
   - services/education_dach.py (TIMSS/PIRLS/PISA-DACH/Lehrermangel/
@@ -51,6 +53,7 @@ services/_topic_match.py) mit Reranker-Backup-Fallback.
 
 import logging
 import os
+import re
 
 from services._topic_match import find_matching_items, load_items, stamp_provenance
 from services._notizen import prompt_notizen
@@ -62,6 +65,11 @@ STATIC_JSON_PATH = os.path.join(
     "data",
     "iqs_bildung.json",
 )
+
+
+# Fragt der Claim nach der AHS (ohne Oberstufe) oder dem Gymnasium? Auch für
+# ``easie.py``. Beide Statistiken haben für sie keinen eigenen Wert.
+AHS_WORT = re.compile(r"\bahs\b(?![- ]?oberstufe)|\bgymnasi(?:um|en|al)")
 
 
 def _descriptor(f: dict) -> tuple[dict, str]:
@@ -141,8 +149,12 @@ async def search_iqs_bildung(analysis: dict) -> dict:
         # Satz für alle Claims drückte die Frage zur Volksschule auf mostly_true.
         # Er steht im Titel, weil die Kürzung im Prompt dort nichts weglässt.
         titel = fact.get("headline", "?")
-        if "unterstufe" in claim.lower() and fact.get("titel_zusatz_unterstufe"):
-            titel += f"; {fact['titel_zusatz_unterstufe']}"
+        # Bei der AHS ein anderer: Die Schulstatistik zählt sie hier gar nicht mit.
+        zusatz = (fact.get("titel_zusatz_ahs") if AHS_WORT.search(claim.lower())
+                  else fact.get("titel_zusatz_unterstufe") if "unterstufe" in claim.lower()
+                  else None)
+        if zusatz:
+            titel += f"; {zusatz}"
         display = f"{titel}. {_data_lines(d)}"
         description = (
             (d.get("context", "") + " " + notes_joined).strip()
