@@ -684,6 +684,94 @@ def schwelle_verneint(claim_lower, start):
         claim_lower[max(0, start - 50):start]))
 
 
+# --- Muster S: "ist damit korrekt" gegen die eigenen Zahlen (26.12.2026) ---
+# "Die Inflation in Italien liegt nicht unter 10 Prozent" -> true@0.85, und
+# die Summary schreibt: "bei 1,7 % und 1,53 %, also deutlich unter 10 %. Die
+# Behauptung, sie liege nicht unter 10 %, ist damit korrekt." Das Modell
+# stolpert ueber die Verneinung; live bekamen 2 von 5 solcher Claims true.
+#
+# Pattern H rechnet hier absichtlich nicht: Ein einzelner ungebundener Wert
+# darf eine ausdrueckliche Schlussformel nicht ueberstimmen. S lockert diese
+# Sperre nicht, sondern verlangt mehr: Der Text muss die Gegenseite SELBST in
+# Worten nennen ("unter 10 %"), und alle seine Prozentwerte muessen dort
+# liegen. Dann widerspricht die Schlussformel dem eigenen Text.
+#
+# Nur in Richtung false. Umgekehrt ("... ist damit falsch", Zahlen passen)
+# kann ein zweiter Teil des Claims die Behauptung zu Fall gebracht haben.
+# Nur Prozent, weil dort die Einheit die Werte erkennbar macht; Anzahlen
+# rechnet Muster N.
+_S_PROZENT = r"(\d{1,3}(?:,\d+)?)[\s-]*(?:%|prozent(?!punkt))"
+_S_CLAIM_SCHWELLE_RE = re.compile(
+    r"\b(unter|weniger\s+als|höchstens|hoechstens|"
+    r"über|ueber|mehr\s+als|mindestens)\s+" + _S_PROZENT)
+_S_TEXT_SEITE_RE = re.compile(
+    r"\b(unter|unterhalb|weniger\s+als|über|ueber|oberhalb|mehr\s+als)\s+"
+    r"(?:(?:von|der|den|die)\s+)?(?:(?:marke|schwelle|grenze)\s+(?:von\s+)?)?"
+    + _S_PROZENT)
+_S_WERT_RE = re.compile(
+    r"(?<![\d.,])(?:(\d{1,3}(?:,\d+)?)\s*(?:–|-|bis)\s*)?" + _S_PROZENT)
+_S_OBEN = ("über", "ueber", "mehr", "mindestens", "oberhalb")
+_S_VERNEINUNG_RE = re.compile(
+    r"\b(?:nicht|nichts|kein\w*|nie|niemals|weder|kaum)\b")
+# Weist der Claim die Aussage selbst zurueck ("..., ist Unsinn"), dreht sich
+# ihr Sinn noch einmal um. Dann schweigt S.
+_S_ZURUECKWEISUNG_RE = re.compile(
+    r"\b(?:stimmt|falsch|gelogen|lüge|luege|irrtum|gerücht|geruecht|"
+    r"widerlegt)\b|" + "|".join(map(re.escape, _ANTI_MYTHOS_DISMISSALS)))
+_S_VERGLEICHSRAEUME = (
+    "eu-schnitt", "eu-durchschnitt", "eu-mittel", "eu-weit", "eurozone",
+    "euroraum", "oecd-schnitt", "oecd-durchschnitt")
+
+
+def korrekt_satz_gegen_schwelle(claim_lower, summary_lower):
+    """Widerlegen Worte UND Zahlen der Summary eine verneinte
+    Prozent-Schwelle des Claims? Aufzurufen, wenn die Schlussformel der
+    Summary den Claim bestaetigt.
+
+    Rueckgabe ``(seite, schwelle, werte)`` mit ``seite`` "unter"/"über" oder
+    ``None``. Im Zweifel ``None``: Kein Fix ist besser als ein falscher.
+    """
+    if "?" in claim_lower or _S_ZURUECKWEISUNG_RE.search(claim_lower):
+        return None
+    if len(_S_VERNEINUNG_RE.findall(claim_lower)) != 1:
+        return None                                    # doppelte Verneinung
+    schwellen = list(_S_CLAIM_SCHWELLE_RE.finditer(claim_lower))
+    if len(schwellen) != 1 or not schwelle_verneint(claim_lower,
+                                                    schwellen[0].start()):
+        return None
+    schwelle = _parse_de_number(schwellen[0].group(2))
+    if not schwelle:
+        return None
+    # "nicht unter 10" ist widerlegt, wenn der Text "unter 10" belegt.
+    gegen_oben = schwellen[0].group(1).startswith(_S_OBEN)
+
+    raeume = _AT_BUNDESLAENDER + _COMPARISON_COUNTRIES + _S_VERGLEICHSRAEUME
+    if any(r in summary_lower and r not in claim_lower for r in raeume):
+        return None                                    # fremde Werte im Text
+
+    seiten = {m.group(1).startswith(_S_OBEN)
+              for m in _S_TEXT_SEITE_RE.finditer(summary_lower)
+              if _parse_de_number(m.group(2)) == schwelle
+              and not schwelle_verneint(summary_lower, m.start())}
+    if seiten != {gegen_oben}:
+        return None
+
+    werte = []
+    for m in _S_WERT_RE.finditer(summary_lower):
+        schranke = _is_bound_or_age(summary_lower, m.start(), m.end())
+        for roh in filter(None, m.groups()):
+            wert = _parse_de_number(roh)
+            if wert == schwelle:
+                continue                               # Echo der Schwelle
+            if (wert > schwelle) != gegen_oben:
+                return None                            # Wert stuetzt den Claim
+            if not schranke:
+                werte.append(wert)
+    if not werte:
+        return None
+    return ("über" if gegen_oben else "unter"), schwelle, werte
+
+
 # --- Muster N: Schwellen-Claim gegen die zugeschriebene Zahl (QA50F) -------
 # "In Deutschland sterben jedes Jahr ueber 300 Frauen durch ihren Partner"
 # -> true@0.9, waehrend die Summary selbst 133 fuer den Partnerschaftskontext
@@ -3086,6 +3174,27 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                     _numeric_fix = "false"
                     _numeric_reason = (f"Pattern J Top-N: Rang {_rank} "
                                        f"> {_n}")
+
+    # Muster S — die Schlussformel sagt "korrekt", Worte und Zahlen der
+    # Summary widerlegen die verneinte Schwelle des Claims.
+    if (_numeric_fix is None
+            and verdict_from_summary in ("true", "mostly_true")):
+        _s_fund = korrekt_satz_gegen_schwelle(claim_lower, summary_lower)
+        if _s_fund:
+            _s_seite, _s_schwelle, _s_werte = _s_fund
+            _s_zahl = f"{_s_schwelle:g}".replace(".", ",")
+            _numeric_fix = "false"
+            _numeric_reason = (
+                f"Muster S Schlussformel gegen Zahlen: verneinte Schwelle "
+                f"{_s_zahl} %, Summary-Werte alle {_s_seite} der "
+                f"Schwelle ({_s_werte[:3]})")
+            _s_hinweis = (
+                f"Hinweis: Der Text nennt die Behauptung korrekt, seine "
+                f"eigenen Werte liegen aber {_s_seite} {_s_zahl} %. Das "
+                f"Urteil folgt den Werten.")
+            _s_bisher = result.get("nuance")
+            result["nuance"] = (f"{_s_bisher} {_s_hinweis}".strip()
+                                if _s_bisher else _s_hinweis)
 
     if _numeric_fix:
         if _numeric_fix != verdict:
