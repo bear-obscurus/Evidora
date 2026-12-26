@@ -49,6 +49,7 @@ WICHTIG — Politische Guardrails (memory/project_political_guardrails.md):
 from __future__ import annotations
 
 import logging
+import re
 import time
 from urllib.parse import quote_plus
 
@@ -71,7 +72,9 @@ CACHE_TTL_S = 24 * 3600  # 24h
 # auf vorherige Ausgaben. Die "WEO"-Variante ohne Vintage-Suffix existiert
 # bei DBnomics NICHT (nur versionierte Datasets), daher entfernt.
 # Hot-fix: tools/refresh_imf_weo_vintage.py kann das saisonal aktualisieren.
-_WEO_VINTAGE_CANDIDATES = norm_terme(
+# Datensatz-Codes, keine Trigger: NICHT durch norm_terme (DBnomics antwortet
+# auf "weo:2025 04" mit HTTP 500).
+_WEO_VINTAGE_CANDIDATES = (
     "WEO:2025-04",
     "WEO:2024-10",
     "WEO:2024-04",
@@ -351,9 +354,11 @@ def _format_observation(
     val_str = _format_value(value, unit)
     is_forecast = False
     try:
-        # IMF WEO publiziert Schätzungen für aktuelles + Zukunfts-Jahre.
-        # Konservativ: alles ≥ aktuelles Jahr als Schätzung markieren.
-        is_forecast = int(year) >= time.gmtime().tm_year
+        # Ab dem Jahr der Ausgabe schätzt der IWF: Der Wert 2025 aus der
+        # Ausgabe 2025-04 bleibt eine Schätzung, auch wenn 2025 vorbei ist.
+        ausgabe = _JAHR.match(vintage or "")
+        is_forecast = int(year) >= (
+            int(ausgabe.group()) if ausgabe else time.gmtime().tm_year)
     except (TypeError, ValueError):
         pass
 
@@ -374,7 +379,7 @@ def _format_observation(
         f"Wert: {val_str} {unit}. "
         f"Quellenpfad: {source_path}. "
         + (
-            "WICHTIG: WEO-Werte für das laufende Jahr und Folgejahre sind "
+            "WICHTIG: WEO-Werte ab dem Jahr der Ausgabe sind "
             "Modell-Schätzungen des IWF; sie können von späteren amtlichen "
             "Statistiken abweichen. Keine Aussage über Verschulden."
             if is_forecast else
@@ -527,14 +532,27 @@ async def _fetch_imf_direct_weo(
     return None
 
 
-def _pick_latest_value(
-    periods: list, values: list,
+_JAHR = re.compile(r"\b(?:19|20)\d{2}\b")
+
+
+def _zieljahr(claim: str) -> int:
+    """Das (späteste) im Claim genannte Jahr, sonst das laufende."""
+    genannt = [int(j) for j in _JAHR.findall(claim)]
+    return max(genannt) if genannt else time.gmtime().tm_year
+
+
+def _pick_value(
+    periods: list, values: list, jahr: int,
 ) -> tuple[str, float] | None:
-    """Letzte nicht-None-Beobachtung."""
+    """Letzte nicht-None-Beobachtung bis einschließlich ``jahr``.
+
+    Nicht einfach die letzte: WEO-Reihen reichen fünf Jahre in die Zukunft.
+    Eine Frage zu 2025 bekam sonst den Wert für 2030.
+    """
     if not periods or not values:
         return None
     for p, v in zip(reversed(periods), reversed(values)):
-        if v is None:
+        if v is None or not str(p)[:4].isdigit() or int(str(p)[:4]) > jahr:
             continue
         try:
             return str(p), float(v)
@@ -554,13 +572,14 @@ async def _lookup_one(
     indicator_code: str,
     indicator_name_de: str,
     unit: str,
+    jahr: int,
 ) -> dict | None:
     """Versuch in Reihenfolge (Pattern analog OeNB-SDMX: Mirror primary):
        (a) DBnomics-IMF-Mirror mit jeder Vintage-Variante (PRIMARY)
        (b) IMF-Direkt-SDMX als Best-Effort-Fallback (nur wenn Feature-Flag on)
-    Cached pro (iso3, indicator_code) für 24h.
+    Cached pro (iso3, indicator_code, jahr) für 24h.
     """
-    cache_key = f"weo::{iso3}::{indicator_code}"
+    cache_key = f"weo::{iso3}::{indicator_code}::{jahr}"
     cached = _cache_get(cache_key)
     if cached is not None:
         return cached[0] if cached else None
@@ -573,8 +592,8 @@ async def _lookup_one(
         )
         if not doc:
             continue
-        latest = _pick_latest_value(
-            doc.get("period", []), doc.get("value", []),
+        latest = _pick_value(
+            doc.get("period", []), doc.get("value", []), jahr,
         )
         if not latest:
             continue
@@ -600,8 +619,8 @@ async def _lookup_one(
             client, iso3=iso3, indicator_code=indicator_code,
         )
         if direct:
-            latest = _pick_latest_value(direct.get("period", []),
-                                        direct.get("value", []))
+            latest = _pick_value(direct.get("period", []),
+                                 direct.get("value", []), jahr)
             if latest:
                 year, value = latest
                 result = _format_observation(
@@ -680,6 +699,7 @@ async def search_imf(analysis: dict) -> dict:
                     indicator_code=indicator_code,
                     indicator_name_de=indicator_name_de,
                     unit=unit,
+                    jahr=_zieljahr(matchable),
                 )
             except Exception as e:
                 logger.debug(
