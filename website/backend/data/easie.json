@@ -71,7 +71,7 @@
       "country_name": "Schweiz",
       "primarstufe": {"identified_sen_rate_pct": 3.80, "inclusive_enrolment_pct": 46.76, "mainstream_enrolment_pct": 54.80, "separate_classes_pct": 8.03, "outside_mainstream_pct": 49.39, "inclusive_all_pupils_pct": 1.78, "outside_mainstream_all_pupils_pct": 1.88},
       "sekundarstufe_1": {"identified_sen_rate_pct": 4.08, "inclusive_enrolment_pct": 29.83, "mainstream_enrolment_pct": 37.55, "separate_classes_pct": 7.72, "outside_mainstream_pct": 59.17, "inclusive_all_pupils_pct": 1.22, "outside_mainstream_all_pupils_pct": 2.41},
-      "note": "Die Schweiz zählt Kinder dort, wo sie den größeren Teil der Schulzeit verbringen, also schon ab 50 % statt ab 80 %. In der Primarstufe ergeben die Anteile zusammen mehr als 100 %."
+      "note": "Die Schweiz zählt ein Kind schon als inklusiv beschult, wenn es den größeren Teil der Schulzeit in der Regelklasse verbringt; EASIE verlangt sonst mindestens 80 %. In der Primarstufe ergeben die Anteile zusammen mehr als 100 %."
     },
     "ITA": {
       "country_name": "Italien",
