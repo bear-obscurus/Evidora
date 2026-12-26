@@ -553,8 +553,6 @@ def test_foerderbedarf_karte_nennt_jede_bezugsgroesse_und_passt_ins_budget():
 @pytest.mark.parametrize("claim, land, anfang, danach", [
     ("In der Mittelschule besucht in Österreich ein Drittel der Kinder mit Förderbedarf eine Sonderschule",
      "AT", "33,7% der Kinder mit Förderbescheid lernen", "46,6% der Kinder mit Förderbescheid"),
-    ("In der Unterstufe werden in Österreich zwei Drittel der Kinder mit Förderbedarf inklusiv unterrichtet",
-     "AT", "66,3% der Kinder mit Förderbescheid inklusiv", "53,4% der Kinder mit Förderbescheid"),
     ("In der Schweiz besucht in der Sekundarstufe mehr als die Hälfte der Kinder mit Förderbedarf eine Sonderschule",
      "CH", "59,2% der Kinder mit Förderbescheid lernen", "49,4% der Kinder mit Förderbescheid"),
     ("In der Sekundarstufe I gehen in Deutschland mehr Kinder in die Sonderschule als in Italien",
@@ -569,6 +567,51 @@ def test_frage_zur_mittelschule_beginnt_mit_der_sekundarstufe(claim, land, anfan
     assert karte["indicator_name"].endswith("(Sekundarstufe I)")
     assert karte["description"].startswith(f"Primarstufe 2022/2023: {danach}")
     assert easie._fmt_pct(karte["value"]) in (None, anfang.split()[0])
+
+
+# Kein Beleg nannte das Wort „Unterstufe". Zu „nur ein Drittel" erklärte das
+# Modell sie in 12 von 12 Antworten als Volksschule oder als „Volksschule +
+# Sekundarstufe I" (26.12.2026).
+
+@pytest.mark.parametrize("claim, anfang", [
+    ("In der Unterstufe werden in Österreich zwei Drittel der Kinder mit Förderbedarf inklusiv unterrichtet",
+     "66,3% der Kinder mit Förderbescheid inklusiv"),
+    ("In der Unterstufe wird in Österreich nur ein Drittel der Kinder mit Förderbedarf inklusiv unterrichtet",
+     "66,3% der Kinder mit Förderbescheid inklusiv"),
+    ("In der AHS-Unterstufe besucht in Österreich ein Drittel der Kinder mit Förderbedarf eine Sonderschule",
+     "33,7% der Kinder mit Förderbescheid lernen"),
+])
+def test_frage_zur_unterstufe_nennt_das_wort_an_der_zahl(claim, anfang):
+    karte = _karte(claim, "AT")
+    assert karte["display_value"].startswith(f"AT, Sekundarstufe I (Unterstufe) 2022/2023: {anfang}")
+    assert karte["indicator_name"].endswith("(Sekundarstufe I)")
+    assert karte["description"].startswith("Primarstufe 2022/2023:")
+
+
+@pytest.mark.parametrize("claim, land, stufe", [
+    ("In der Mittelschule besucht in Österreich ein Drittel der Kinder mit Förderbedarf eine Sonderschule",
+     "AT", "Sekundarstufe I"),
+    ("In Volksschule und Unterstufe gehen in Österreich viele Kinder mit Förderbedarf in die Sonderschule",
+     "AT", "Primarstufe"),
+    # In Deutschland sind das meist die Klassen 5 bis 7, nicht die ganze Sekundarstufe I.
+    ("In der Unterstufe gehen in Deutschland viele Kinder in die Sonderschule", "DE", "Sekundarstufe I"),
+    ("In der Unterstufe gehen in Österreich mehr Kinder in die Sonderschule als in Deutschland",
+     "DE", "Sekundarstufe I"),
+    # Mit der Schweiz im Claim ist unklar, welche Klassen gemeint sind.
+    ("In der Unterstufe gehen in Österreich mehr Kinder in die Sonderschule als in der Schweiz",
+     "AT", "Primarstufe"),
+])
+def test_zusatz_unterstufe_nur_wo_er_stimmt(claim, land, stufe):
+    karte = _karte(claim, land)
+    assert karte["display_value"].startswith(f"{land}, {stufe} 2022/2023:")
+    assert "Unterstufe" not in karte["display_value"]
+
+
+def test_unterstufe_mit_vier_vergleichslaendern_bleibt_unter_der_kuerzung():
+    karte = _karte("In der Unterstufe werden in Österreich mehr Kinder mit Förderbedarf inklusiv "
+                   "unterrichtet als in Deutschland, Italien, Portugal, Slowenien", "AT")
+    assert "(Unterstufe)" in karte["display_value"] and karte["display_value"].count("%") >= 8
+    assert len(karte["display_value"]) <= 400
 
 
 def test_mittelschul_vergleich_nennt_ueberall_dieselbe_stufe():
