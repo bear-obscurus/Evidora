@@ -28,6 +28,8 @@ Pack-Snapshot 2026-05-23 enthält 10 Facts:
     schaeftigungslos (weiter gefasst) + Wien-Spitze 37 %
   - ams_at_stellenmarkt_konsens — offene Stellen + Lehrstellen +
     Bundeslaender-Andrang-Spread (Wien 4,4 vs. Tirol 0,3)
+  - ams_at_stellenmeldungen_bundeslaender — neu gemeldete Stellen je
+    Bundesland, getrennt vom Bestand
   - ams_at_beschaeftigung_konsens — unselbst. Beschäftigte 3,96 Mio
     + Bundeslaender-Aufschluesselung (Wien +1,0 %, OÖ -0,6 %)
   - ams_at_zeitreihe_konsens — 2015-2024 Zeitreihe + Corona-Schock
