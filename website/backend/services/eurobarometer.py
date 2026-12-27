@@ -14,17 +14,16 @@ Komplementaer zu:
 - migration_pack (Migrations-Mythen)
 - verschwoerungen_pack (Verschwörungs-Narrative)
 
-Topics:
-  - eb_eu_vertrauen (EU-27, Welle 106 / Herbst 2026: 49 %)
-  - eb_eu_vertrauen_at (nur Österreich, Welle 106: 55 %). Zwei Fakten,
-    weil das Modell beide Werte in EINER Zeile verwechselt hat
-  - eb_top_themen (EU-Bürger-Sorgen + Prioritäten 2024)
-  - eb_klimawandel_einstellung (77 % halten Klimawandel für sehr ernst)
-  - eb_demokratie_zufriedenheit (Mehrheit zufrieden, Differenzierung
-    Demokratie-System vs Regierung)
-  - eb_eu_mitgliedschaft (~76 % 'EU-Mitgliedschaft eine gute Sache')
-  - eb_einwanderung_einstellung (nuancierte Position: 65 % Sorge um
-    unkontrollierte Migration, 60 % Asyl-Pakt-Unterstützung)
+Topics (Stand: Standard-Eurobarometer 106, Herbst 2026). Jeder Fakt trägt
+genau eine Bezugsgröße, weil das Modell den Wert für Österreich und den für
+die EU-27 in EINER Zeile verwechselt hat:
+  - eb_eu_vertrauen (EU-27), eb_eu_vertrauen_at (nur Österreich)
+  - eb_top_themen (EU-27: Probleme der EU, des Landes, persönliche Probleme)
+  - eb_klimawandel_einstellung (EU-27), dazu _at und _de. Die Fragen zum
+    Klimawandel selbst stammen aus dem Spezial-Eurobarometer 565 (2025)
+  - eb_demokratie_zufriedenheit (EU-27); Österreich steht im demokratie_pack
+  - eb_eu_mitgliedschaft (EU-27), dazu _at und _de
+  - eb_einwanderung_einstellung (EU-27)
 
 Methodische Disziplin: Eurobarometer-Daten sind Bevölkerungs-Stim-
 mungen, nicht objektive Wahrheiten. Aussagen über die EU-Bürger-
@@ -104,7 +103,7 @@ async def search_eurobarometer(analysis: dict) -> dict:
         d = fact.get("data") or {}
         url = fact.get("source_url", "")
         secondary = fact.get("secondary_url", "")
-        label = fact.get("source_label", "Standard Eurobarometer 102 (Herbst 2024)")
+        label = fact.get("source_label", "Eurobarometer")
         notes = fact.get("context_notes") or []
         notes_joined = " | ".join(prompt_notizen(notes))
         year = str(fact.get("year", ""))

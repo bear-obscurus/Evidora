@@ -206,15 +206,21 @@ def test_eu_vertrauen_in_oesterreich(monkeypatch):
         "eb_eu_vertrauen": "EU", "eb_eu_vertrauen_at": "AT"}
 
 
-@pytest.mark.parametrize("datei,kennung,feld", [
-    ("demokratie_pack.json", "at_demokratie_zufriedenheit_2026", "eb105_vertrauen_institutionen"),
-    ("eurobarometer.json", "eb_demokratie_2024", "vertrauen_vs_zufriedenheit"),
+@pytest.mark.parametrize("datei,kennung,feld,parlament", [
+    ("demokratie_pack.json", "at_demokratie_zufriedenheit_2026",
+     "vertrauen_institutionen_oesterreich", "Parlament 61 %"),
+    ("demokratie_pack.json", "at_demokratie_zufriedenheit_2026",
+     "vertrauen_institutionen_eu_schnitt", "Parlament 34 %"),
+    ("eurobarometer.json", "eb_demokratie_2024",
+     "vertrauen_vs_zufriedenheit", "nationales Parlament 34 %"),
 ])
-def test_eu_vertrauen_steht_in_keiner_institutionen_liste(datei, kennung, feld):
-    """In diesen Listen stand das EU-Vertrauen neben einem Dutzend anderer Werte."""
+def test_eu_vertrauen_steht_in_keiner_institutionen_liste(datei, kennung, feld, parlament):
+    """In diesen Listen stand das EU-Vertrauen neben einem Dutzend anderer Werte.
+    Seit Welle 106 hat der Österreich-Fakt je Bezugsgröße ein eigenes Feld."""
     text = _fakt(datei, kennung)["data"][feld]
     assert "Europäische Union" not in text and " EU 51 %" not in text
-    assert "37 %" in text, "die nationalen Werte bleiben"
+    assert "49 %" not in text and "55 %" not in text, "EU-Vertrauen der Welle 106 (EU-27, AT)"
+    assert parlament in text, "die nationalen Werte bleiben"
 
 
 def test_eu_vertrauen_ohne_ueberholte_und_unbelegte_angaben():

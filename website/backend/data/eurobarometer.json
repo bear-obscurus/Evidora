@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "fetched_at_iso": "2026-09-06",
+  "fetched_at_iso": "2026-12-27",
   "refresh_kadenz": "jaehrlich",
   "kadenz_begruendung": "Das Standard-Eurobarometer erscheint halbjaehrlich (Fruehjahr und Herbst); ein jaehrlicher Refresh-Takt ist die konservative Untergrenze.",
-  "letzte_pruefung": "2026-12-27: Nur das Vertrauen in die EU auf Standard-Eurobarometer 106 (Herbst 2026) nachgezogen, EU-27 und Österreich als getrennte Fakten. Die übrigen Fakten sind NICHT geprüft und stehen auf ihrer alten Welle. — 2026-09-06: NICHT aktualisiert. Die Eurobarometer-Website ist eine JavaScript-Anwendung ohne server-gerenderte Inhalte; die dahinterliegende API (europa.eu/eurobarometer/api/survey/search) antwortet auf alle geprueften Parameter-Varianten mit HTTP 500, weitere Endpunkte mit 404. Statt Zahlen zu schaetzen tragen alle sechs Fakten ihren Erhebungszeitpunkt jetzt ausdruecklich in der Headline.",
-  "source_label": "Eurobarometer (Europäische Kommission, EP). Vertrauen in die EU: Welle 106 (Herbst 2026); Zufriedenheit mit der Demokratie: Welle 105 (Frühjahr 2026); alle übrigen Fakten: Welle 102 (Herbst 2024), neuere Wellen sind dort NICHT eingearbeitet.",
+  "letzte_pruefung": "2026-12-27: Alle Fakten an den amtlichen Tabellen geprüft und auf Standard-Eurobarometer 106 (Herbst 2026) gezogen; was nur eine ältere Umfrage hat, trägt deren Datum. Weg zu den Zahlen: Die Website ist eine JavaScript-Anwendung und liefert einfachen Abrufen keinen Inhalt. Metadaten und Berichte nennt europa.eu/eurobarometer/api/survey/get/one?id=NUMMER; die Tabellen (Volume A, xlsx) stehen beim Datensatz der Welle auf data.europa.eu. — 2026-09-06: NICHT aktualisiert, weil die Such-API mit HTTP 500 antwortete.",
+  "source_label": "Eurobarometer (Europäische Kommission, Europäisches Parlament). Alle Fakten: Welle 106 (Herbst 2026). Fragen zum Klimawandel selbst: Spezial-Eurobarometer 565 (Februar/März 2025). Einzelne ältere Werte tragen ihr Datum; spätere Wellen sind NICHT eingearbeitet.",
   "facts": [
     {
       "id": "eb_eu_vertrauen_at_2026",
@@ -81,28 +81,29 @@
     {
       "id": "eb_top_themen_2024",
       "topic": "eb_top_themen",
-      "scope": "Top-Sorgen + Themen-Prioritäten EU-Bürger:innen 2024",
-      "year": 2024,
-      "headline": "STAND HERBST 2024 (Standard Eurobarometer 102), nicht aktuell: Eurobarometer 2024: Inflation/Lebenshaltungskosten Top-Sorge (41 %), Wirtschaft + Sicherheit dahinter — Klima auf Platz 4",
+      "scope": "Wichtigste Probleme aus Sicht der Befragten, EU-27",
+      "year": 2026,
+      "headline": "STAND HERBST 2026 (Standard-Eurobarometer 106): Als wichtigste Probleme der EU nennen die Menschen in der EU-27 Preise und Lebenshaltungskosten (22 %), Russlands Krieg gegen die Ukraine (21 %), Einwanderung (19 %) und die internationale Lage (19 %). Umwelt und Klimawandel nennen 10 %",
       "data": {
-        "datenstand": "DATENSTAND: Standard Eurobarometer 102, Erhebung Herbst 2024. Neuere Wellen erscheinen halbjaehrlich und sind in diesem Fakt NICHT enthalten — eine Aussage ueber die heutige Stimmungslage laesst sich damit nicht belegen.",
-        "kernsatz_fuer_synthesizer": "WICHTIG: Aussagen 'X ist DAS Top-Thema in der EU' brauchen Quelle + Jahr. Eurobarometer 2024: Inflation/Lebenshaltungskosten 41 % Top-Sorge, Wirtschaft + Jobs 35 %, Sicherheit (aktive Konflikte 72 %, Terrorismus 67 %, Klima-bedingte Naturkatastrophen 66 %, Cyber 66 %, unkontrollierte Migration 65 %). Klima rückte auf Platz 4 (vorher Platz 1-2 in 2019). Migration und Klima geteilte Spitze als TOP-EU-AUFGABEN. Bei mittelfristigen 5-Jahres-Prioritäten: Sicherheit + Verteidigung 34 %, Klima + Umwelt 30 %, Gesundheit 26 %.",
-        "top_sorgen_2024": "Eurobarometer 2024 (EP-Special): persönliche Sorgen — Inflation/Lebenshaltungskosten 41 %, Wirtschaft + Jobs 35 %. Sicherheits-Sorgen: aktive Konflikte 72 %, Terrorismus 67 %, klima-bedingte Naturkatastrophen 66 %, Cyber-Angriffe 66 %, unkontrollierte Migration 65 %.",
-        "eu_aufgaben_top": "Bei der Frage 'Worauf soll EU sich primär fokussieren': Migration + Umwelt/Klima geteilte Spitze. Italienische Befragte: ~50 % nennen Klima Top-3. Frankreich + Deutschland: ~40 %. Schweden 36 %, Polen 29 %.",
-        "5_jahres_prioritaeten": "Eurobarometer 2024 (Frage 'Was sind EU-Prioritäten der nächsten 5 Jahre'): Sicherheit + Verteidigung 34 %, Klima + Umwelt 30 %, Gesundheit 26 %. Migration auf Platz 4-5 mit ~24 %.",
-        "klima_kontext": "Klimawandel als Sorge: 2019-Eurobarometer zeigte Klima oft auf Platz 1 vor Migration. 2022-2024 verschoben sich Prioritäten zu Inflation + Sicherheit. Klima bleibt aber auf Platz 4 — NICHT 'verschwunden'.",
-        "migration_kontext": "Migration als Sorge: starke regionale Variation. In Frontier-Staaten (Italien, Griechenland, Spanien) höher; in DE/AT mittel; in Skandinavien niedriger. EU-Asyl-Pakt 2024 von Mehrheit der Befragten unterstützt.",
-        "context": "Top-Themen ändern sich mit Krisen-Wahrnehmung. 2014-2017 dominierte Migration. 2019-2021 Klima. 2022-2024 Inflation + Sicherheit. Aussagen 'Thema X ist nicht mehr wichtig' sind oft kurzschlüssig — die Skalierung verschiebt sich, nicht die zugrundeliegende Sorge."
+        "datenstand": "DATENSTAND: Herbst 2026, 26.336 Befragte in der EU-27; spätere Wellen sind NICHT enthalten.",
+        "kernsatz_fuer_synthesizer": "Gefragt wird getrennt nach Problemen der EU, des eigenen Landes und der Befragten selbst. Bei allen drei Fragen ist die Teuerung (Inflation) im Herbst 2026 die größte Sorge der Europäer. Einwanderung (Migration) und Klimawandel sind bei keiner der drei Fragen das Top-Anliegen der EU-Bürger.",
+        "probleme_der_eu": "Wichtigste Probleme der EU, EU-27, Herbst 2026: Preise, Inflation und Lebenshaltungskosten 22 %, Russlands Krieg gegen die Ukraine 21 %, Einwanderung 19 %, internationale Lage 19 %, Wirtschaftslage 16 %, Energieversorgung 16 %, Sicherheit und Verteidigung 15 %, Konflikt im Nahen Osten 12 %, Bedrohungen für die Demokratie 12 %, Umwelt und Klimawandel 10 %.",
+        "persoenliche_probleme": "Wichtigste persönliche Probleme, EU-27, Herbst 2026: Preise, Inflation und Lebenshaltungskosten 54 %, Gesundheit 17 %, Geldlage des Haushalts 13 %, Umwelt und Klimawandel 9 %, Einwanderung 5 %.",
+        "probleme_des_eigenen_landes": "Wichtigste Probleme des eigenen Landes, EU-27, Herbst 2026: Preise, Inflation und Lebenshaltungskosten 40 %, Wirtschaftslage 20 %, Wohnen 17 %, Einwanderung 14 %, Umwelt und Klimawandel 8 %.",
+        "probleme_der_eu_herbst_2024": "Älterer Stand, Herbst 2024 (Standard-Eurobarometer 102), Probleme der EU, EU-27: Krieg in der Ukraine 31 %, Einwanderung 28 %, internationale Lage 22 %, Preise und Inflation 16 %, Umwelt und Klimawandel 15 %. Die Antwortliste war damals eine andere.",
+        "persoenliche_probleme_herbst_2024": "Älterer Stand, Herbst 2024 (Standard-Eurobarometer 102), persönliche Probleme, EU-27: Preise und Inflation 47 %, Gesundheit 19 %.",
+        "sicherheitssorgen_november_2025": "Andere Umfrage und andere Frage (Europäisches Parlament, November 2025, EU-27): Große Sorgen, also 7 bis 10 auf einer Skala bis 10, machen sich 72 % wegen Kriegen nahe der EU, 67 % wegen Terrorismus, 66 % wegen Cyberangriffen, 66 % wegen Naturkatastrophen durch den Klimawandel und 65 % wegen unkontrollierter Migration.",
+        "context": "Deskriptiv: gemessene Anteile, keine Bewertung der Themen."
       },
       "context_notes": [
-        "Eurobarometer-Format: 'Was sind die zwei wichtigsten Themen für Sie?' — Mehrfach-Antworten möglich, deshalb Summen über 100 %.",
-        "Differenzierung 'persönliche Sorgen' vs 'EU-Prioritäten' vs '5-Jahres-Prioritäten' — drei unterschiedliche Skalen mit unterschiedlichen Spitzenwerten.",
-        "Special-Eurobarometer zu spezifischen Themen (z.B. Klima 2024, Demokratie 2024) liefern detailliertere Daten."
+        "Jede befragte Person darf bis zu zwei Probleme nennen, deshalb ergeben die Anteile zusammen mehr als 100 %.",
+        "Korrigiert 2026-12-27: Die frühere Fassung schrieb Werte aus Umfragen des Europäischen Parlaments vom Herbst 2025 dem Standard-Eurobarometer vom Herbst 2024 zu und gab eine Frage nach Aufgaben des Parlaments als größte Sorge aus. Ohne Beleg gestrichen: Platz des Klimas, Länderwerte zum Klima, Fünf-Jahres-Prioritäten, Verlauf seit 2014 und die Zustimmung zum Asylpakt."
       ],
       "claim_phrasings_handled": [
         "Klima ist nicht mehr Top-Thema in der EU",
         "Inflation ist die größte Sorge der Europäer",
-        "Migration ist Top-Anliegen der EU-Bürger"
+        "Migration ist Top-Anliegen der EU-Bürger",
+        "Den Leuten in der EU ist die Teuerung das wichtigste Thema, nicht das Klima"
       ],
       "trigger_keywords": [
         "eurobarometer top", "eurobarometer thema",
@@ -116,35 +117,35 @@
         ["eurobarometer", "eu-buerger", "eu-bürger", "europäer", "europaeer", "europäische union", "europaeische union", " eu ", "europa"],
         ["sorge", "thema", "themen", "prioritaet", "prioritäten", "aufgabe", "wichtig", " top ", "anliegen"]
       ],
-      "source_label": "Eurobarometer 2024 — EP-Special + Standard EB 102",
-      "source_url": "https://europa.eu/eurobarometer/surveys/detail/3232",
-      "secondary_url": "https://www.europarl.europa.eu/at-your-service/en/be-heard/eurobarometer"
+      "source_label": "Standard-Eurobarometer 106 (Herbst 2026) und 102 (Herbst 2024), Volume A, Fragen QA3, QA4 und QA5 — Europäische Kommission; Sicherheitssorgen: EP-Herbstumfrage 2025 (EB 104.2), Frage QA11 — Europäisches Parlament",
+      "source_url": "https://europa.eu/eurobarometer/surveys/detail/3683",
+      "secondary_url": "https://europa.eu/eurobarometer/surveys/detail/3632",
+      "fetched_at_iso": "2026-12-27"
     },
     {
       "id": "eb_klimawandel_2024",
       "topic": "eb_klimawandel_einstellung",
-      "scope": "Bevölkerungs-Einstellung zum Klimawandel in EU + DE/AT",
-      "year": 2024,
-      "headline": "STAND HERBST 2024 (Standard Eurobarometer 102), nicht aktuell: Eurobarometer 2024: Mehrheit der EU-Bürger:innen für Klimaschutz — DE 40 % bei Top-3-Themen, EU-weit 77 % Klimawandel als 'sehr ernstes Problem'",
+      "scope": "Einstellung zu Klimawandel und Klimapolitik, EU-27",
+      "year": 2026,
+      "headline": "STAND HERBST 2026 (Standard-Eurobarometer 106): 74 % der Menschen in der EU-27 sind für eine gemeinsame europäische Klima- und Umweltpolitik, 22 % sind dagegen",
       "data": {
-        "datenstand": "DATENSTAND: Standard Eurobarometer 102, Erhebung Herbst 2024. Neuere Wellen erscheinen halbjaehrlich und sind in diesem Fakt NICHT enthalten — eine Aussage ueber die heutige Stimmungslage laesst sich damit nicht belegen.",
-        "kernsatz_fuer_synthesizer": "WICHTIG: Aussagen 'Bürger sind nicht mehr für Klimaschutz' oder 'Klimaschutz ist gegen Mehrheits-Willen' sind FALSE. Eurobarometer 2024 (Special EB 'Citizens' support for climate action'): 77 % der EU-Bürger:innen halten Klimawandel für 'sehr ernstes Problem'. 64 % unterstützen ambitioniertere EU-Klimaziele. In DE: 40 % nennen Klima Top-3-Thema; 78 % der Deutschen sehen Klimawandel als ernstes Problem. Aussage 'Klima-Politik fehlt Mehrheits-Rückhalt' wird durch Daten widerlegt.",
-        "klimawandel_ernsthaftigkeit": "Special EB Climate Action 2024: 77 % EU-Bürger:innen sehen Klimawandel als 'sehr ernstes Problem'. Skandinavische Länder + Spanien Spitze (>85 %), Osteuropa niedriger (~65-70 %), aber Mehrheit überall.",
-        "klima_top3_de_2024": "Bei 'Top-3-Themen für die EU': DE ~40 % nennen Klima/Umwelt. Italien ~50 %, Frankreich ~40 %, Schweden 36 %, Polen 29 %.",
-        "klima_aktion_unterstuetzung": "EU-Bürger:innen unterstützen mehr Klima-Aktion: 64 % wollen ambitioniertere EU-Klimaziele. 88 % wollen mehr erneuerbare Energien. 87 % wollen Energie-Effizienz steigern.",
-        "klima_zustimmung_kontext": "Bruegel-Analyse 2024: 'Europeans still want climate action, but don't trust governments to deliver' — Vertrauen in Umsetzung niedriger als Wunsch.",
-        "klima_de_at": "Spezielle DE-Daten: Vertrauen in Klima-Politik der Bundesregierung deutlich gesunken seit 2022 (Heizungsgesetz-Debatte), aber Wunsch nach KLIMA-Aktion bleibt hoch. AT: ähnliches Muster.",
-        "context": "Klima-Skeptizismus + Klima-Politik-Skepsis sind unterschiedliche Dimensionen. Mehrheit der EU-Bürger:innen akzeptiert wissenschaftlichen Konsens UND fordert Klima-Aktion — auch wenn sie spezifische Politik-Maßnahmen (Heizung, Verbrenner-Verbot) kritisch sehen."
+        "datenstand": "DATENSTAND: Herbst 2026; Fragen zum Klimawandel selbst Februar/März 2025 (Spezial-Eurobarometer 565, 26.319 Befragte in der EU-27); spätere Wellen sind NICHT enthalten.",
+        "kernsatz_fuer_synthesizer": "Dass die Mehrheit der Bürger in der EU gegen Klimaschutz ist, geben die Umfragen nicht her. Zustimmung zum Ziel ist nicht Zustimmung zu jeder Maßnahme.",
+        "klimawandel_als_problem": "Klimawandel als Problem, EU-27, Februar/März 2025: 85 % der Europäer halten ihn für ein ernstes Problem (37 % sehr ernst, 48 % ziemlich ernst), 14 % für kein ernstes.",
+        "klimaneutralitaet_2050": "Ziel Klimaneutralität bis 2050, EU-27, Februar/März 2025: 81 % unterstützen es, 14 % lehnen es ab.",
+        "erneuerbare_energie": "Dass die EU den Ausbau erneuerbarer Energie vorantreibt, finden in der EU-27 88 % wichtig, 10 % nicht (Februar/März 2025).",
+        "aelterer_wert_2023": "Älterer Stand, EU-27, Mai/Juni 2023: 77 % nannten den Klimawandel sehr ernst. Ob die Antwortskala 2025 dieselbe war, ist nicht geprüft, ein Rückgang also nicht belegt.",
+        "context": "Deskriptiv: gemessene Anteile, keine Bewertung einer Klimapolitik."
       },
       "context_notes": [
-        "Klimawandel-Skeptizismus (Wissenschaft) vs Klima-Politik-Kritik (Maßnahmen) sind methodisch zu trennen — Eurobarometer trennt das in unterschiedlichen Fragen.",
-        "Generations-Effekt: jüngere Befragte zeigen höhere Klima-Sorge + höhere Aktion-Unterstützung.",
-        "Die Klima-Frage in Eurobarometer wird seit 2008 standardisiert gestellt; Trend-Vergleich möglich."
+        "Ob jemand den Klimawandel für ein Problem hält und ob jemand eine bestimmte Maßnahme gut findet, sind zwei verschiedene Fragen.",
+        "Korrigiert 2026-12-27: Die frühere Fassung schrieb einen Wert aus dem Jahr 2023 dem Herbst 2024 zu. Ohne Beleg gestrichen: der Wunsch nach strengeren Klimazielen, die Werte für Deutschland und einzelne andere Länder, der Verlauf in Deutschland und Österreich und der Unterschied nach Alter. Deutschland und Österreich haben jetzt eigene Fakten."
       ],
       "claim_phrasings_handled": [
         "Klimaschutz ist gegen den Mehrheits-Willen der Bevölkerung",
         "Bürger sind nicht für Klima-Politik",
-        "Mehrheit der Europäer hält Klimawandel für übertrieben"
+        "Mehrheit der Europäer hält Klimawandel für übertrieben",
+        "Den meisten Europäern ist der Klimawandel doch egal"
       ],
       "trigger_keywords": [
         "klimaschutz mehrheit",
@@ -156,28 +157,99 @@
         ["klimaschutz", "klimawandel", "klima-politik", "klima-aktion", "klimawandel-skepsis"],
         ["mehrheit", "buerger", "bürger", "bevoelkerung", "bevölkerung", "umfrage", "europaeer", "europäer", "deutsche", "oesterreicher", "österreicher", "wunsch", "wollen"]
       ],
-      "source_label": "Eurobarometer Special 2024 — Citizens' support for climate action",
-      "source_url": "https://climate.ec.europa.eu/citizens-stakeholders/citizen-support-climate-action_en",
-      "secondary_url": "https://www.bruegel.org/policy-brief/europeans-still-want-climate-action-dont-trust-governments-deliver"
+      "source_label": "Standard-Eurobarometer 106 (Herbst 2026), Volume A, Frage QB1.11, und Spezial-Eurobarometer 565 „Climate change“ (2025), Volume A — Europäische Kommission",
+      "source_url": "https://europa.eu/eurobarometer/surveys/detail/3683",
+      "secondary_url": "https://europa.eu/eurobarometer/surveys/detail/3472",
+      "fetched_at_iso": "2026-12-27"
+    },
+    {
+      "id": "eb_klimawandel_at_2026",
+      "topic": "eb_klimawandel_einstellung_at",
+      "scope": "Einstellung zu Klimawandel und Klimapolitik, nur Österreich",
+      "year": 2026,
+      "country": "AT",
+      "nur_exakt": true,
+      "headline": "STAND HERBST 2026 (Standard-Eurobarometer 106): 65 % der Befragten in Österreich sind für eine gemeinsame europäische Klima- und Umweltpolitik, 33 % sind dagegen",
+      "data": {
+        "datenstand": "DATENSTAND: Herbst 2026; Fragen zum Klimawandel selbst Februar/März 2025 (Spezial-Eurobarometer 565, 1.008 Befragte in Österreich); spätere Wellen sind NICHT enthalten.",
+        "kernsatz_fuer_synthesizer": "Dass die Mehrheit der Bevölkerung in Österreich gegen Klimaschutz ist oder der Klimawandel den meisten Österreichern egal ist, geben die Umfragen nicht her. Zustimmung zum Ziel ist nicht Zustimmung zu jeder Maßnahme.",
+        "klimawandel_als_problem": "Klimawandel als Problem, nur Österreich, Februar/März 2025: 74 % der Österreicher halten ihn für ein ernstes Problem (25 % sehr ernst, 49 % ziemlich ernst), 24 % für kein ernstes.",
+        "klimaneutralitaet_2050": "Ziel Klimaneutralität bis 2050, nur Österreich, Februar/März 2025: 79 % unterstützen es, 19 % lehnen es ab.",
+        "context": "Deskriptiv: gemessene Anteile, keine Bewertung einer Klimapolitik."
+      },
+      "context_notes": [
+        "Rund 1.000 Befragte in Österreich. Ob jemand den Klimawandel für ein Problem hält und ob jemand eine bestimmte Maßnahme gut findet, sind zwei verschiedene Fragen."
+      ],
+      "claim_phrasings_handled": [
+        "Die Mehrheit der Österreicher hält den Klimawandel für übertrieben",
+        "In Österreich ist die Bevölkerung gegen Klimaschutz",
+        "Den meisten Österreichern ist der Klimawandel wurscht",
+        "Bei uns in Österreich will doch keiner mehr Klimaschutz"
+      ],
+      "trigger_keywords": [],
+      "trigger_composite": [
+        ["österreich"],
+        ["klimaschutz", "klimawandel", "klimapolitik", "klima-politik", "klimakrise", "klimaneutral"],
+        ["mehrheit", "bevölkerung", "umfrage", "den meisten", "die meisten", "österreicher halten", "österreicher glauben", "österreicher wollen", "österreicher sind", "keiner", "niemand", "übertrieben", "wurscht"]
+      ],
+      "source_label": "Standard-Eurobarometer 106 (Herbst 2026), Volume A, Frage QB1.11, und Spezial-Eurobarometer 565 „Climate change“ (2025), Volume A, Werte für Österreich — Europäische Kommission",
+      "source_url": "https://europa.eu/eurobarometer/surveys/detail/3683",
+      "secondary_url": "https://europa.eu/eurobarometer/surveys/detail/3472",
+      "fetched_at_iso": "2026-12-27"
+    },
+    {
+      "id": "eb_klimawandel_de_2026",
+      "topic": "eb_klimawandel_einstellung_de",
+      "scope": "Einstellung zu Klimawandel und Klimapolitik, nur Deutschland",
+      "year": 2026,
+      "country": "DE",
+      "nur_exakt": true,
+      "headline": "STAND HERBST 2026 (Standard-Eurobarometer 106): 74 % der Befragten in Deutschland sind für eine gemeinsame europäische Klima- und Umweltpolitik, 23 % sind dagegen",
+      "data": {
+        "datenstand": "DATENSTAND: Herbst 2026; Fragen zum Klimawandel selbst Februar/März 2025 (Spezial-Eurobarometer 565, 1.510 Befragte in Deutschland); spätere Wellen sind NICHT enthalten.",
+        "kernsatz_fuer_synthesizer": "Dass die Mehrheit der Bevölkerung in Deutschland gegen Klimaschutz ist oder der Klimawandel die meisten Deutschen nicht interessiert, geben die Umfragen nicht her. Zustimmung zum Ziel ist nicht Zustimmung zu jeder Maßnahme.",
+        "klimawandel_als_problem": "Klimawandel als Problem, nur Deutschland, Februar/März 2025: 84 % der Deutschen halten ihn für ein ernstes Problem (33 % sehr ernst, 51 % ziemlich ernst), 15 % für kein ernstes.",
+        "klimaneutralitaet_2050": "Ziel Klimaneutralität bis 2050, nur Deutschland, Februar/März 2025: 80 % unterstützen es, 16 % lehnen es ab.",
+        "context": "Deskriptiv: gemessene Anteile, keine Bewertung einer Klimapolitik."
+      },
+      "context_notes": [
+        "Rund 1.500 Befragte in Deutschland. Ob jemand den Klimawandel für ein Problem hält und ob jemand eine bestimmte Maßnahme gut findet, sind zwei verschiedene Fragen."
+      ],
+      "claim_phrasings_handled": [
+        "Die Mehrheit der Deutschen hält den Klimawandel für übertrieben",
+        "In Deutschland ist die Bevölkerung gegen Klimaschutz",
+        "Die meisten Deutschen interessiert der Klimawandel nicht mehr"
+      ],
+      "trigger_keywords": [],
+      "trigger_composite": [
+        ["deutschland", "deutsche"],
+        ["klimaschutz", "klimawandel", "klimapolitik", "klima-politik", "klimakrise", "klimaneutral"],
+        ["mehrheit", "bevölkerung", "umfrage", "den meisten", "die meisten", "deutschen halten", "deutschen glauben", "deutschen wollen", "deutschen sind", "keiner", "niemand", "übertrieben"]
+      ],
+      "source_label": "Standard-Eurobarometer 106 (Herbst 2026), Volume A, Frage QB1.11, und Spezial-Eurobarometer 565 „Climate change“ (2025), Volume A, Werte für Deutschland — Europäische Kommission",
+      "source_url": "https://europa.eu/eurobarometer/surveys/detail/3683",
+      "secondary_url": "https://europa.eu/eurobarometer/surveys/detail/3472",
+      "fetched_at_iso": "2026-12-27"
     },
     {
       "id": "eb_demokratie_2024",
       "topic": "eb_demokratie_zufriedenheit",
-      "scope": "Demokratie-Zufriedenheit in EU + DE/AT",
+      "scope": "Zufriedenheit mit der Demokratie im eigenen Land, EU-27",
       "year": 2026,
-      "headline": "STAND FRÜHJAHR 2026 (Standard-Eurobarometer 105, Feldzeit 12.3.–5.4.2026): 60 % in der EU-27 sind mit dem Funktionieren der Demokratie im eigenen Land zufrieden — Spanne von Dänemark 91 % bis Griechenland 28 %. Vertrauen in nationale Regierung und Parlament je 37 %, in politische Parteien 25 %",
+      "headline": "STAND HERBST 2026 (Standard-Eurobarometer 106, Feldzeit 29.10.–22.11.2026): 57 % der Menschen in der EU-27 sind mit dem Funktionieren der Demokratie im eigenen Land zufrieden, 42 % sind es nicht. Im Frühjahr 2026 waren 60 % zufrieden",
       "data": {
-        "datenstand": "DATENSTAND: Standard-Eurobarometer 105, Frühjahr 2026, Feldzeit 12.3.–5.4.2026 (Volume A, Fragen SD18a und QA6). Die Wellen erscheinen halbjährlich; spätere Wellen sind in diesem Fakt NICHT enthalten.",
-        "kernsatz_fuer_synthesizer": "Aussagen wie 'Die Demokratie in Europa kollabiert' oder 'Die Bürger sind unzufrieden mit der Demokratie' brauchen Differenzierung. Amtliche Eurobarometer-Tabellen: (1) EU-27 insgesamt sind 60 % mit dem Funktionieren der Demokratie im eigenen Land zufrieden (Frühjahr 2026), gegenüber 55 % im Herbst 2024 und 56 % im Winter 2021/22 — also mehrheitlich zufrieden, mit Schwankung statt Absturz. (2) Die nationale Spanne ist groß: Dänemark 91 %, Luxemburg 88 %, Schweden 85 %, Finnland 81 %, Irland 78 % oben; Griechenland 28 %, Zypern 36 %, Rumänien 45 % unten. Deutschland 61 %, Österreich 65 %, Frankreich 56 %. (3) Demokratie-Zufriedenheit ist NICHT Regierungs-Zufriedenheit: Dem nationalen Parlament vertrauen EU-weit 37 %, der nationalen Regierung 37 %, politischen Parteien 25 % — deutlich weniger als die 60 % Demokratie-Zufriedenheit. Wer beide Größen gleichsetzt, vergleicht zwei verschiedene Fragen.",
-        "eu_verlauf": "EU-27, Anteil zufrieden mit dem Funktionieren der Demokratie im eigenen Land (SD18a, Total 'Satisfied'): Winter 2021/22 56 %, Herbst 2023 55 %, Frühjahr 2024 58 %, Herbst 2024 55 %, Frühjahr 2026 60 %.",
-        "laender_spanne_2026": "Frühjahr 2026: DK 91 %, LU 88 %, SE 85 %, FI 81 %, IE 78 %; AT 65 %, DE 61 %, FR 56 %; RO 45 %, CY 36 %, EL 28 %.",
-        "vertrauen_vs_zufriedenheit": "Eurobarometer 105, QA6 'neige dazu zu vertrauen', EU-27: Gesundheitspersonal 83 %, Lehrkräfte 80 %, Wissenschaft 79 %, Armee 77 %, Polizei 74 %, regionale und lokale Behörden 63 %, Justiz 58 %, NATO 52 %, UNO 49 %, Medien 43 %, nationales Parlament 37 %, nationale Regierung 37 %, politische Parteien 25 %.",
-        "context": "Die Demokratie als System hat eine solide Mehrheit hinter sich; konkrete Regierungen, Parlamente und Parteien werden deutlich kritischer bewertet und schwanken stärker. Eine pauschale 'Demokratie-Krise' lässt sich aus diesen Zahlen nicht ableiten, ein Gleichsetzen von Regierungs- und Demokratie-Zufriedenheit ebenso wenig."
+        "datenstand": "DATENSTAND: Standard-Eurobarometer 106, Herbst 2026, Feldzeit 29.10.–22.11.2026, 26.336 Befragte in der EU-27 (Volume A, Fragen SD18a, SD18b und QA6). Die Wellen erscheinen halbjährlich; spätere Wellen sind in diesem Fakt NICHT enthalten.",
+        "kernsatz_fuer_synthesizer": "Die Mehrheit der Bürger in der EU ist mit der Demokratie im eigenen Land zufrieden. Dass die Demokratie in Europa kollabiert oder niemand mehr an sie glaubt, geben die Zahlen nicht her: Der Wert schwankt in den erfassten Wellen seit Winter 2021/22 zwischen 55 % und 60 %. Demokratie-Zufriedenheit ist NICHT Regierungs-Zufriedenheit, das sind zwei verschiedene Fragen.",
+        "eu_verlauf": "EU-27, Anteil zufrieden mit dem Funktionieren der Demokratie im eigenen Land (SD18a, Total 'Satisfied'): Winter 2021/22 56 %, Herbst 2023 55 %, Frühjahr 2024 58 %, Herbst 2024 55 %, Frühjahr 2026 60 %, Herbst 2026 57 %.",
+        "laender_spanne_2026": "Einzelne Länder, Herbst 2026, zufrieden mit der Demokratie im eigenen Land: DK 90 %, LU 89 %, SE 85 %, FI 80 %, IE 78 %; AT 64 %, DE 59 %, FR 44 %; CY 40 %, RO 40 %, EL 35 %.",
+        "vertrauen_vs_zufriedenheit": "Vertrauen in Institutionen, EU-27, Herbst 2026 (QA6, 'neige dazu zu vertrauen'): Gesundheitspersonal 80 %, Armee 75 %, Polizei 71 %, regionale und lokale Behörden 60 %, Justiz 54 %, NATO 53 %, UNO 50 %, nationales Parlament 34 %, nationale Regierung 31 %, politische Parteien 25 %.",
+        "demokratie_in_der_eu": "Andere Frage, EU-27, Herbst 2026: Mit dem Funktionieren der Demokratie auf Ebene der EU sind 57 % zufrieden, 39 % sind es nicht.",
+        "context": "Mit dem Funktionieren der Demokratie ist eine Mehrheit zufrieden; dem nationalen Parlament, der nationalen Regierung und den Parteien vertraut im EU-Schnitt nur eine Minderheit. Ob jemand die Demokratie als Staatsform befürwortet, fragt SD18a nicht. Eine pauschale 'Demokratie-Krise' lässt sich aus diesen Zahlen nicht ableiten, ein Gleichsetzen von Regierungs- und Demokratie-Zufriedenheit ebenso wenig."
       },
       "context_notes": [
         "Die Eurobarometer-Frage SD18a fasst 'sehr zufrieden' und 'eher zufrieden' zu 'zufrieden' zusammen; Stichprobe rund 1.000 Befragte je Land.",
         "Für Österreich gibt es einen eigenen Fakt mit Verlauf und Institutionen-Vertrauen (demokratie_pack :: at_demokratie_zufriedenheit).",
-        "Korrigiert 2026-09-22: Die frühere Fassung nannte '~58-62 % EU' für Herbst 2024 (amtlich 55 %), dazu einen nicht auffindbaren Rückgang 'DE -8 PP' und eine Frage zur Verteidigungsbereitschaft, die im Standard-Eurobarometer nicht so erhoben wird."
+        "Korrigiert 2026-09-22: Die frühere Fassung nannte für Herbst 2024 eine Spanne statt des amtlichen Werts, dazu einen nicht auffindbaren Rückgang in Deutschland und eine Frage zur Verteidigungsbereitschaft, die im Standard-Eurobarometer nicht so erhoben wird. 2026-12-27 auf Welle 106 nachgezogen."
       ],
       "claim_phrasings_handled": [
         "Die Demokratie in Europa kollabiert",
@@ -220,34 +292,34 @@
           "europäer"
         ]
       ],
-      "source_label": "Standard-Eurobarometer 105 (Frühjahr 2026) und 96/100/101/102, Volume A, Fragen SD18a und QA6 — amtliche Tabellen der Europäischen Kommission",
-      "source_url": "https://europa.eu/eurobarometer/surveys/detail/3613",
-      "secondary_url": "https://www.veriangroup.com/news-and-insights/trust-in-the-eu-national-parliament-and-national-government"
+      "source_label": "Standard-Eurobarometer 106 (Herbst 2026) und 96/100/101/102/105, Volume A, Fragen SD18a, SD18b und QA6 — amtliche Tabellen der Europäischen Kommission",
+      "source_url": "https://europa.eu/eurobarometer/surveys/detail/3683",
+      "secondary_url": "https://europa.eu/eurobarometer/surveys/detail/3613",
+      "fetched_at_iso": "2026-12-27"
     },
     {
       "id": "eb_eu_mitgliedschaft_2024",
       "topic": "eb_eu_mitgliedschaft",
-      "scope": "Bewertung der EU-Mitgliedschaft in DE/AT/EU",
-      "year": 2024,
-      "headline": "STAND HERBST 2024 (Standard Eurobarometer 102), nicht aktuell: Eurobarometer 2024: ~76 % EU-Bürger:innen sehen EU-Mitgliedschaft als 'gute Sache' — DE + AT klar oberhalb des EU-Schnitts",
+      "scope": "Bewertung der EU-Mitgliedschaft, EU-27",
+      "year": 2026,
+      "headline": "STAND HERBST 2026 (Standard-Eurobarometer 106): 56 % der Menschen in der EU-27 halten die EU-Mitgliedschaft ihres Landes für eine gute Sache, 13 % für eine schlechte, 29 % für weder gut noch schlecht",
       "data": {
-        "datenstand": "DATENSTAND: Standard Eurobarometer 102, Erhebung Herbst 2024. Neuere Wellen erscheinen halbjaehrlich und sind in diesem Fakt NICHT enthalten — eine Aussage ueber die heutige Stimmungslage laesst sich damit nicht belegen.",
-        "kernsatz_fuer_synthesizer": "WICHTIG: Aussagen 'Mehrheit will EU verlassen' oder 'EU-Mitgliedschaft wird abgelehnt' sind FALSE im DACH-Kontext. Eurobarometer 2024: EU-Mitgliedschaft wird von ~76 % der EU-Bürger:innen als 'gute Sache' bewertet (höchster Wert seit 2007). Deutschland + Österreich liegen typisch über EU-Schnitt (DE ~80 %, AT ~70-75 %). Brexit-ähnliche Mehrheits-Forderungen existieren in keinem Mitgliedstaat 2024 mehr (UK ist außerhalb der EU).",
-        "eu_mitgliedschaft_gut": "Eurobarometer 2024: ~76 % EU-weit 'EU-Mitgliedschaft eine gute Sache'. Spitzenwerte in IE, NL, LU, DK (>85 %). DE ~80 %, AT ~70-75 %. Schwächste Werte in Tschechien (~50-55 %), Bulgarien (~55 %).",
-        "kein_austritt_mehrheit": "Brexit-Effekt: nach UK-Austritt (2020) verschwand die Pro-Austritts-Mehrheit in allen verbliebenen 27 Mitgliedstaaten. Selbst in Tschechien + Ungarn + Italien sind Pro-Austritts-Stimmen <30 %.",
-        "vorteil_zugehoerigkeit": "Eurobarometer-Frage 'Profitiert mein Land von EU-Mitgliedschaft?': ~72 % EU-weit JA. DE ~78 %, AT ~70 %.",
-        "demokratie_eu_zugehoerigkeit": "Aussage 'EU ist undemokratisch' in EB-Spezial-Umfragen 2024: ~30 % stimmen 'eher zu', 60 % NICHT. Mehrheit der EU-Bürger sieht EU als (im weitesten Sinne) demokratische Institution.",
-        "context": "EU-Mitgliedschafts-Akzeptanz hat seit Brexit-Vote 2016 + nach Pandemie + Ukraine-Krieg an Höhe gewonnen. Wahrnehmung 'gemeinsam stärker' verstärkt durch geopolitische Lage."
+        "datenstand": "DATENSTAND: Herbst 2026, 26.336 Befragte in der EU-27; spätere Wellen sind NICHT enthalten.",
+        "kernsatz_fuer_synthesizer": "Dass die Mehrheit der EU-Bürger die EU-Mitgliedschaft ablehnt oder die EU verlassen will, geben die Zahlen nicht her. Nach einem Austritt fragt die Umfrage nicht direkt.",
+        "nutzen": "Nutzen der Mitgliedschaft, EU-27, Herbst 2026: 71 % sagen, ihr Land habe unterm Strich von der EU profitiert, 23 % sagen nein.",
+        "zukunft_ausserhalb_der_eu": "Zukunft außerhalb der EU, EU-27, Herbst 2026: 35 % meinen, ihr Land könnte die Zukunft außerhalb der EU besser meistern, 59 % widersprechen. Im Herbst 2024 meinten das 30 %.",
+        "zukunft_ausserhalb_nach_laendern": "Zukunft außerhalb der EU, einzelne Länder, Herbst 2026: höchste Zustimmung in Polen (49 %) und Italien (48 %), dort widersprechen je 45 %; niedrigste in Dänemark (9 %).",
+        "umfrage_des_parlaments": "Gute Sache oder nicht, Umfrage des Europäischen Parlaments, EU-27, September/Oktober 2026: 60 % gute Sache, 12 % schlechte.",
+        "context": "Deskriptiv: gemessene Anteile, keine Bewertung der EU oder einer Regierung."
       },
       "context_notes": [
-        "Frage 'EU-Mitgliedschaft eine gute Sache?' ist Standard-Eurobarometer-Frage seit 1973.",
-        "Differenzierung 'Eu-Mitgliedschaft' (System) vs 'aktuelle EU-Politik' (Maßnahmen) — beide werden separat erhoben.",
-        "Bei Klima-Politik, Migrations-Politik können Bürger:innen kritische Position haben + dennoch EU-Zugehörigkeit befürworten."
+        "Die Mitgliedschaft und die aktuelle Politik der EU sind zwei verschiedene Fragen. Wer eine Maßnahme der EU ablehnt, kann trotzdem für die Mitgliedschaft sein.",
+        "Korrigiert 2026-12-27: Die Frage nach der guten Sache wurde im Herbst 2024 in den EU-Ländern gar nicht gestellt; der genannte Wert steht dort bei einer anderen Frage. Ohne Beleg gestrichen: der höchste Wert seit 2007, die Länderwerte, Angaben zu Austritts-Stimmen und die Frage, ob die EU undemokratisch ist. Deutschland und Österreich haben jetzt eigene Fakten."
       ],
       "claim_phrasings_handled": [
-        "Mehrheit der Deutschen will die EU verlassen",
         "Bürger lehnen EU-Mitgliedschaft ab",
-        "Brexit ist auch in Deutschland mehrheitsfähig"
+        "Die meisten Europäer wollen, dass ihr Land die EU verlassen soll",
+        "Die Mehrheit der EU-Bürger sieht die EU-Mitgliedschaft als gute Sache"
       ],
       "trigger_keywords": [
         "eu austritt", "dexit",
@@ -259,35 +331,107 @@
         [" eu ", "europäische union", "europaeische union", "brexit", "dexit", "deutschland", "österreich", "oesterreich"],
         ["austritt", "verlassen", "mitgliedschaft", "dexit", " raus", "ablehnen", "ablehnung", "abstimmung", "referendum", "brexit-ähnlich", "brexit-aehnlich", "mehrheitsfaehig", "mehrheitsfähig", "brexit"]
       ],
-      "source_label": "Standard Eurobarometer 102 (Herbst 2024) — EU-Mitgliedschaft",
-      "source_url": "https://europa.eu/eurobarometer/surveys/detail/3215",
-      "secondary_url": "https://www.europarl.europa.eu/at-your-service/en/be-heard/eurobarometer"
+      "source_label": "Standard-Eurobarometer 106 (Herbst 2026), Volume A, Fragen QA9, QA10 und QA14.2 — Europäische Kommission; dazu EP-Herbstumfrage 2026 (EB 106.1), Frage QA3 — Europäisches Parlament",
+      "source_url": "https://europa.eu/eurobarometer/surveys/detail/3683",
+      "secondary_url": "https://www.europarl.europa.eu/at-your-service/en/be-heard/eurobarometer",
+      "fetched_at_iso": "2026-12-27"
+    },
+    {
+      "id": "eb_eu_mitgliedschaft_at_2026",
+      "topic": "eb_eu_mitgliedschaft_at",
+      "scope": "Bewertung der EU-Mitgliedschaft, nur Österreich",
+      "year": 2026,
+      "country": "AT",
+      "nur_exakt": true,
+      "headline": "STAND HERBST 2026 (Standard-Eurobarometer 106): 51 % der Befragten in Österreich halten die EU-Mitgliedschaft für eine gute Sache, 27 % für eine schlechte, 22 % für weder gut noch schlecht",
+      "data": {
+        "datenstand": "DATENSTAND: Herbst 2026, 1.020 Befragte in Österreich; spätere Wellen sind NICHT enthalten.",
+        "kernsatz_fuer_synthesizer": "Dass die Mehrheit der Österreicher raus aus der EU will, geben die Zahlen nicht her. Nach einem Austritt (Öxit) fragt die Umfrage nicht direkt.",
+        "zukunft_ausserhalb_der_eu": "Zukunft außerhalb der EU, nur Österreich, Herbst 2026: 44 % meinen, Österreich könnte die Zukunft außerhalb der EU besser meistern, 52 % widersprechen. Im Herbst 2024 meinten das 39 %.",
+        "nutzen": "Nutzen der Mitgliedschaft, nur Österreich, Herbst 2026: 63 % sagen, Österreich habe unterm Strich von der EU profitiert, 33 % sagen nein.",
+        "umfrage_des_parlaments": "Gute Sache oder nicht, Umfrage des Europäischen Parlaments, nur Österreich, September/Oktober 2026: 48 % gute Sache, 23 % schlechte. Ob es knapp mehr oder knapp weniger als die Hälfte ist, hängt also von der Umfrage ab.",
+        "context": "Deskriptiv: gemessene Anteile, keine Bewertung der EU oder einer Regierung."
+      },
+      "context_notes": [
+        "Rund 1.000 Befragte in Österreich. Unterschiede von zwei bis drei Punkten zwischen zwei Umfragen sind nicht zwingend eine Trendwende."
+      ],
+      "claim_phrasings_handled": [
+        "Die Mehrheit der Österreicher will aus der EU austreten",
+        "Die Österreicher halten die EU-Mitgliedschaft für eine gute Sache",
+        "Stimmt es, dass in Österreich die meisten raus aus der EU wollen?",
+        "Bei uns in Österreich will doch eh jeder raus aus der EU"
+      ],
+      "trigger_keywords": ["öxit"],
+      "trigger_composite": [
+        ["österreich"],
+        [" eu ", "eu-mitgliedschaft", "eu-austritt", "europäische union", "europäischen union"],
+        ["austritt", "austreten", "verlassen", " raus ", "gute sache", "schlechte sache", "außerhalb der eu"]
+      ],
+      "source_label": "Standard-Eurobarometer 106 (Herbst 2026), Volume A, Fragen QA9, QA10 und QA14.2, Werte für Österreich — Europäische Kommission; dazu EP-Herbstumfrage 2026 (EB 106.1), Frage QA3 — Europäisches Parlament",
+      "source_url": "https://europa.eu/eurobarometer/surveys/detail/3683",
+      "secondary_url": "https://www.europarl.europa.eu/at-your-service/en/be-heard/eurobarometer",
+      "fetched_at_iso": "2026-12-27"
+    },
+    {
+      "id": "eb_eu_mitgliedschaft_de_2026",
+      "topic": "eb_eu_mitgliedschaft_de",
+      "scope": "Bewertung der EU-Mitgliedschaft, nur Deutschland",
+      "year": 2026,
+      "country": "DE",
+      "nur_exakt": true,
+      "headline": "STAND HERBST 2026 (Standard-Eurobarometer 106): 64 % der Befragten in Deutschland halten die EU-Mitgliedschaft für eine gute Sache, 9 % für eine schlechte, 24 % für weder gut noch schlecht",
+      "data": {
+        "datenstand": "DATENSTAND: Herbst 2026, 1.509 Befragte in Deutschland; spätere Wellen sind NICHT enthalten.",
+        "kernsatz_fuer_synthesizer": "Dass die Mehrheit der Deutschen die EU verlassen will oder ein Brexit in Deutschland mehrheitsfähig wäre, geben die Zahlen nicht her. Nach einem Austritt (Dexit) fragt die Umfrage nicht direkt.",
+        "zukunft_ausserhalb_der_eu": "Zukunft außerhalb der EU, nur Deutschland, Herbst 2026: 22 % meinen, Deutschland könnte die Zukunft außerhalb der EU besser meistern, 71 % widersprechen. Im Herbst 2024 meinten das 21 %.",
+        "nutzen": "Nutzen der Mitgliedschaft, nur Deutschland, Herbst 2026: 71 % sagen, Deutschland habe unterm Strich von der EU profitiert, 21 % sagen nein.",
+        "umfrage_des_parlaments": "Gute Sache oder nicht, Umfrage des Europäischen Parlaments, nur Deutschland, September/Oktober 2026: 67 % gute Sache, 8 % schlechte.",
+        "context": "Deskriptiv: gemessene Anteile, keine Bewertung der EU oder einer Regierung."
+      },
+      "context_notes": [
+        "Rund 1.500 Befragte in Deutschland. Unterschiede von zwei bis drei Punkten zwischen zwei Umfragen sind nicht zwingend eine Trendwende."
+      ],
+      "claim_phrasings_handled": [
+        "Mehrheit der Deutschen will die EU verlassen",
+        "Brexit ist auch in Deutschland mehrheitsfähig",
+        "Die meisten Deutschen wollen den Dexit",
+        "In Deutschland will doch jeder raus aus der EU"
+      ],
+      "trigger_keywords": ["dexit"],
+      "trigger_composite": [
+        ["deutschland", "deutsche"],
+        [" eu ", "eu-mitgliedschaft", "eu-austritt", "europäische union", "europäischen union", "brexit"],
+        ["austritt", "austreten", "verlassen", " raus ", "gute sache", "schlechte sache", "außerhalb der eu", "mehrheitsfähig"]
+      ],
+      "source_label": "Standard-Eurobarometer 106 (Herbst 2026), Volume A, Fragen QA9, QA10 und QA14.2, Werte für Deutschland — Europäische Kommission; dazu EP-Herbstumfrage 2026 (EB 106.1), Frage QA3 — Europäisches Parlament",
+      "source_url": "https://europa.eu/eurobarometer/surveys/detail/3683",
+      "secondary_url": "https://www.europarl.europa.eu/at-your-service/en/be-heard/eurobarometer",
+      "fetched_at_iso": "2026-12-27"
     },
     {
       "id": "eb_einwanderung_2024",
       "topic": "eb_einwanderung_einstellung",
-      "scope": "Bevölkerungs-Einstellung zu Einwanderung + EU-Asyl-Politik",
-      "year": 2024,
-      "headline": "STAND HERBST 2024 (Standard Eurobarometer 102), nicht aktuell: Eurobarometer 2024: Mehrheit der EU-Bürger sieht Migration ambivalent — 65 % sorgen sich um 'unkontrollierte Migration', 60 % unterstützen EU-Asyl-Pakt",
+      "scope": "Einstellung zu Einwanderung und Migrationspolitik, EU-27",
+      "year": 2026,
+      "headline": "STAND HERBST 2026 (Standard-Eurobarometer 106): 58 % der Menschen in der EU-27 stimmen zu, dass Einwanderer einen positiven Beitrag zu ihrem Land leisten, 37 % widersprechen",
       "data": {
-        "datenstand": "DATENSTAND: Standard Eurobarometer 102, Erhebung Herbst 2024. Neuere Wellen erscheinen halbjaehrlich und sind in diesem Fakt NICHT enthalten — eine Aussage ueber die heutige Stimmungslage laesst sich damit nicht belegen.",
-        "kernsatz_fuer_synthesizer": "WICHTIG: Bürger-Einstellung zu Migration ist nuanciert. Eurobarometer 2024: 65 % der EU-Bürger:innen sorgen sich um 'unkontrollierte Migration' (Sicherheits-Frage). GLEICHZEITIG ~60 % unterstützen den EU-Asyl- und Migrations-Pakt 2024 (geordnete EU-weite Lösung). Aussage 'Mehrheit will Migration komplett stoppen' ist FALSE — Mehrheit will GEORDNETE Migration. Aussage 'Mehrheit ist liberal pro-Migration' ist auch FALSE — Sorge ist real.",
-        "unkontrollierte_migration_sorge": "Eurobarometer 2024 EP-Special: 65 % der Befragten sorgen sich um 'unkontrollierte Migration' als Sicherheits-Risiko. Höher in Italien, Griechenland, Spanien (Frontier-Staaten). Mittel in DE/AT. Niedriger in Skandinavien.",
-        "asyl_pakt_unterstuetzung": "EU-Asyl- und Migrations-Pakt (April 2024 verabschiedet): EB 2024 zeigt ~60 % Unterstützung. Pakt vereinheitlicht EU-weite Verteilung + Schnellverfahren an Außengrenzen.",
-        "integration_pro_kontra": "Bei 'Integration funktioniert in meinem Land': ~45 % EU-Bürger:innen positiv, ~55 % negativ-kritisch. Stark variiert je Land + Migration-Dichte.",
-        "asyl_recht_grundsatz": "Bei 'Asyl-Recht ist wichtig': Mehrheit (~70 %) der EU-Bürger:innen stimmt zu. Differenzierung Asyl-Recht-Grundsatz vs Asyl-Verfahrens-Praxis.",
-        "fachkraefte_zuwanderung": "Bei 'EU braucht Fachkräfte-Migration': ~70 % positive Einstellung. Wirtschafts-Aspekt von Migration wird mehrheitlich positiv bewertet — anders als Sicherheits-Aspekt.",
-        "context": "Bürger-Position ist 'geordnete legale Migration ja, unkontrollierte irreguläre Migration nein'. Pauschale Aussagen 'Bürger sind anti-Migration' oder 'Bürger sind pro-alle-Migration' verkennen die nuancierte Realität."
+        "datenstand": "DATENSTAND: Herbst 2026, 26.336 Befragte in der EU-27; spätere Wellen sind NICHT enthalten.",
+        "kernsatz_fuer_synthesizer": "Wie die Mehrheit der Bürger zu Einwanderung steht, hängt von der Frage ab: Dass sie Einwanderung komplett ablehnt, geben die Zahlen nicht her, dass sie darin kein Problem sieht, auch nicht. Nach einem völligen Stopp fragen die Umfragen nicht.",
+        "gefuehl_zu_einwanderung": "Einwanderung aus Ländern außerhalb der EU, EU-27, Herbst 2024: Bei 54 % weckt sie ein negatives Gefühl, bei 42 % ein positives.",
+        "sorge": "Umfrage des Europäischen Parlaments, EU-27, November 2025: 65 % machen sich große Sorgen wegen unkontrollierter Migration (7 bis 10 auf einer Skala bis 10).",
+        "fluechtlinge": "EU-27, Herbst 2026: 71 % stimmen zu, dass ihr Land Flüchtlingen helfen soll, 25 % widersprechen.",
+        "migrationspolitik": "EU-27, Herbst 2026: 67 % sind für eine gemeinsame europäische Migrationspolitik, 29 % dagegen. Nach dem EU-Asylpakt selbst fragt die Umfrage nicht.",
+        "context": "Deskriptiv: gemessene Anteile, keine Bewertung einer Migrationspolitik."
       },
       "context_notes": [
-        "Eurobarometer trennt klar: Asyl-Migration (humanitär), Fachkräfte-Migration (Wirtschaft), Familien-Zusammenführung (Grundrechte) — Bürger:innen bewerten unterschiedlich.",
-        "Sicherheits-Sorge ist nicht identisch mit Ablehnung-Position. Eurobarometer 'Migration ist Top-Sorge' bedeutet 'wir brauchen Lösungen' — nicht zwingend 'Stop'.",
-        "Special-Eurobarometer 'Integration of immigrants' liefert detaillierter."
+        "Sorge wegen unkontrollierter Migration und Ablehnung jeder Einwanderung sind zwei verschiedene Fragen.",
+        "Korrigiert 2026-12-27: Die Sorge vor unkontrollierter Migration stammt aus einer Umfrage des Europäischen Parlaments vom November 2025, nicht vom Herbst 2024. Ohne Beleg gestrichen: die Zustimmung zum Asylpakt, zum Asylrecht und zur Fachkräfte-Zuwanderung, das Urteil über die Integration und die Unterschiede zwischen Ländern."
       ],
       "claim_phrasings_handled": [
         "Mehrheit der Bürger lehnt Einwanderung komplett ab",
         "Niemand will mehr Migration in Europa",
-        "Bürger sind komplett gegen Asyl-Politik"
+        "Bürger sind komplett gegen Asyl-Politik",
+        "Die Leute in Europa wollen einfach keine Zuwanderung mehr"
       ],
       "trigger_keywords": [
         "buerger migration einstellung",
@@ -300,9 +444,10 @@
         ["migration", "einwanderung", "zuwanderung", "asyl"],
         ["mehrheit", "bevoelkerung", "bevölkerung", "buerger", "bürger", "europaeer", "europäer", "umfrage", "ablehnung", "akzeptanz", "einstellung", "wille", "wollen", "will", "niemand", "europa"]
       ],
-      "source_label": "Eurobarometer 2024 — EP-Special Migration + Asyl-Pakt-Unterstützung",
-      "source_url": "https://europa.eu/eurobarometer/surveys/detail/3232",
-      "secondary_url": "https://euobserver.com/eu-political/ardac0aa17"
+      "source_label": "Standard-Eurobarometer 106 (Herbst 2026), Volume A, Fragen QB1.4, QB3.1 und QB3.2, und 102 (Herbst 2024), Frage QB4.2 — Europäische Kommission; Sorge vor unkontrollierter Migration: EP-Herbstumfrage 2025 (EB 104.2), Frage QA11.8 — Europäisches Parlament",
+      "source_url": "https://europa.eu/eurobarometer/surveys/detail/3683",
+      "secondary_url": "https://europa.eu/eurobarometer/surveys/detail/3632",
+      "fetched_at_iso": "2026-12-27"
     }
   ]
 }

@@ -1025,6 +1025,7 @@ jobs:
             tests/test_schuelerzahlen_at.py \
             tests/test_bundesheer_personal.py \
             tests/test_belege_je_bezugsgroesse.py \
+            tests/test_eurobarometer_welle_106.py \
             tests/test_bundesheer_budget.py \
             tests/test_claim_speicher.py
 

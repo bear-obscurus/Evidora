@@ -86,7 +86,7 @@ and rate limits.
 
 ### 2.2 Static-first topic services
 
-Curated facts shipped as `data/*.json` (682 facts in 63 files, 481 of
+Curated facts shipped as `data/*.json` (686 facts in 63 files, 481 of
 them in the 40 `*_pack.json` packs), queried via deterministic trigger
 logic. A semantic-similarity fallback exists but is switched off for all
 packs (§3.3). Examples:
