@@ -432,18 +432,18 @@
       "topic": "fat_burning_zone_mythos",
       "scope": "Behauptung, niedrige Trainings-Intensität (60-70 % HF) verbrennt mehr Fett",
       "year": 2024,
-      "headline": "Die 'Fett-Verbrennungs-Zone' bei niedriger Intensität ist irreführend — höhere Intensität verbrennt MEHR Gesamt-Kalorien + mehr Fett insgesamt",
+      "headline": "Fettverbrennungszone: Pro Minute verbrennt der Körper bei mittlerer Intensität am meisten Fett, bei hoher deutlich weniger — ein Vorteil beim Abnehmen folgt daraus nicht: HIIT und moderates Ausdauertraining senkten das Körperfett ohne signifikanten Unterschied (Meta-Analyse, 13 Studien)",
       "data": {
-        "kernsatz_fuer_synthesizer": "WICHTIG: Die These 'Bei 60-70 % der Maximalherzfrequenz wird mehr Fett verbrannt' ist MIXED/MOSTLY_FALSE. Bei niedriger Intensität ist der RELATIVE Anteil der Fett-Verbrennung an Gesamt-Energie höher (~60-65 % Fett, 35-40 % Kohlenhydrate). Bei hoher Intensität sinkt der relative Fett-Anteil (~30 % Fett, 70 % Kohlenhydrate), aber die ABSOLUTE Kalorien-Verbrennung ist VIEL HÖHER. Resultat: hohe Intensität verbrennt MEHR Fett-Gramm pro Trainings-Einheit + mehr Gesamt-Kalorien. Für Fett-Reduktion: was zählt ist Gesamt-Kalorien-Defizit + Trainings-Volumen, nicht 'Zone'.",
-        "relative_vs_absolute": "ACSM Erklärung: bei Sport mit 50 % VO2max werden ~60 % des Energie-Bedarfs aus Fett gedeckt; bei 70 % VO2max ~40 %; bei 85 % VO2max ~20 %. ABER: bei 50 % VO2max werden insgesamt ~5 kcal/min verbraucht, bei 85 % ~12 kcal/min. Resultat absolut: 50 %-Intensität = 3 kcal Fett/min, 85 %-Intensität = 2,4 kcal Fett/min — knapp ähnlich, aber Gesamt-Kalorien-Verbrennung höher.",
-        "epoc_effekt": "EPOC (Excess Post-Exercise Oxygen Consumption, 'Nachbrenn-Effekt'): hochintensives Training (HIIT, Tabata) erzeugt 24-h-erhöhten Stoffwechsel — zusätzliche ~7-15 % Kalorien-Verbrennung in den 24h NACH Training. Niedrige Intensität: kaum EPOC.",
-        "hiit_studien_2024": "Wewege et al. 2017 + Update 2022 (Obesity Reviews): HIIT vs Moderate-Cardio Meta-Analyse. HIIT verbrennt MEHR oder gleich viel Fett pro Zeit-Einheit + braucht weniger Trainings-Zeit. 30 Min HIIT ≈ 60 Min moderate Cardio in Fett-Verlust.",
+        "kernsatz_fuer_synthesizer": "WICHTIG: Zwei Aussagen trennen. (1) WÄHREND des Trainings stimmt der Kern der 'Fettverbrennungszone': Pro Minute wird bei mittlerer Intensität am meisten Fett verbrannt, im Schnitt bei 64 % der VO2max bzw. 74 % der Maximalherzfrequenz. Darüber sinkt die Fettverbrennung stark, ab etwa 89 % der VO2max ist sie vernachlässigbar (Achten 2002). Hohe Intensität verbrennt pro Minute NICHT mehr Fett, sondern mehr Kohlenhydrate. (2) Für das ABNEHMEN folgt daraus kein Vorteil: HIIT und moderates Dauertraining senkten Körperfett und Taillenumfang ohne signifikanten Unterschied, HIIT brauchte rund 40 % weniger Trainingszeit (Wewege 2017, 13 Studien). Einordnung: 'In der Zone verbrennt man während des Trainings mehr Fett als bei hoher Intensität' ist im Kern richtig, sagt aber nichts über das Abnehmen (MIXED). 'Die Zone ist optimal zum Abnehmen' und 'langsames Cardio ist besser als HIIT' sind durch diese Studien nicht gedeckt (MOSTLY_FALSE).",
+        "fettverbrennung_pro_minute": "van Loon et al. 2001 (J Physiol), acht Radfahrer: 32 kJ Fett pro Minute (rund 7,6 kcal) bei 55 % der maximalen Leistung, nur noch 19 kJ (rund 4,5 kcal) bei 75 %. Der Verbrauch von Kohlenhydraten stieg mit jeder Stufe.",
+        "epoc_effekt": "EPOC ('Nachbrenn-Effekt') wächst mit der Intensität, macht aber auch nach hartem Training nur 6-15 % des Sauerstoffverbrauchs der Einheit aus. Die Hoffnung auf eine wichtige Rolle beim Abnehmen nennt die Übersichtsarbeit LaForgia et al. 2006 (J Sports Sci) weitgehend unbegründet.",
+        "hiit_meta_analyse_2017": "Wewege et al. 2017 (Obesity Reviews): 13 Studien mit übergewichtigen Erwachsenen (18-45 Jahre), im Mittel 10 Wochen mit 3 Einheiten pro Woche. HIIT und moderates Dauertraining senkten Körperfett und Taillenumfang, bei keinem Maß gab es einen signifikanten Unterschied. HIIT brauchte rund 40 % weniger Trainingszeit.",
         "praktische_strategie": "Für Fett-Reduktion: was tatsächlich wirkt (Hierarchie nach Wirksamkeit): 1) Kalorien-Defizit (~80 % des Effekts), 2) Trainings-Volumen (egal welche Intensität), 3) Krafttraining-Anteil (erhalten Muskelmasse), 4) Variation bei Plateau. Die 'Fett-Verbrennungs-Zone' ist nicht oben in der Liste.",
-        "wann_niedrig_intensiv_sinnvoll": "Niedrige Intensität ist sinnvoll bei: Anfängern (Konditionierung), Erholungstraining zwischen harten Einheiten, Bei Verletzungen, Bei langer Trainings-Dauer (60+ Min). NICHT für maximalen Fett-Verlust.",
-        "context": "Mythos kommt aus Polar-/Garmin-Pulsuhren-Marketing 1990er — 'Find your fat-burning zone' war Verkaufsargument. Wissenschaftlich überholt seit Coyle 1995 + nachfolgende Forschung."
+        "wann_niedrig_intensiv_sinnvoll": "Niedrige Intensität ist sinnvoll bei: Anfängern (Konditionierung), Erholungstraining zwischen harten Einheiten, Bei Verletzungen, Bei langer Trainings-Dauer (60+ Min).",
+        "context": "Die Messungen der Fettverbrennung (Achten 2002, van Loon 2001) stammen von Radfahrern; auf Untrainierte sind die Prozentwerte nur bedingt übertragbar."
       },
       "context_notes": [
-        "Differenzierung Trainings-Ziel: für Endurance-Aufbau (Marathon-Training): 70-80 % Zeit in niedriger Intensität sinnvoll (Polarisierungs-Modell Seiler). Aber NICHT für Fett-Verlust.",
+        "Differenzierung Trainings-Ziel: für Endurance-Aufbau (Marathon-Training): 70-80 % Zeit in niedriger Intensität sinnvoll (Polarisierungs-Modell Seiler).",
         "EKG-/Diabetiker-Patienten: medizinisch oft auf moderate Intensität limitiert — andere Diskussion.",
         "Pulsuhr-Genauigkeit: optische Pulsmesser am Handgelenk sind bei hoher Intensität ungenau — Brustgurt für präzise HF-Steuerung."
       ],
@@ -491,8 +491,8 @@
           "fett"
         ]
       ],
-      "source_label": "Wewege 2017 Obesity Reviews + Coyle 1995",
-      "source_url": "https://www.acsm.org/blog-detail/acsm-blog/2014/06/24/exercise-fuels-low-intensity-vs-high-intensity",
+      "source_label": "Achten 2002 Med Sci Sports Exerc + van Loon 2001 J Physiol + LaForgia 2006 J Sports Sci + Wewege 2017 Obesity Reviews",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/11782653/",
       "secondary_url": "https://pubmed.ncbi.nlm.nih.gov/28401638/"
     },
     {
