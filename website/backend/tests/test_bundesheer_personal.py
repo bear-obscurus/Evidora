@@ -23,6 +23,8 @@ Quellen, gelesen am 27.12.2026:
                    Rechnungshof, Reihe BUND 2022/39
   Besetzungsgrad   Rechnungshof, Reihe BUND 2026/40, Tabelle 2
   Soldatinnen      BMLV-Bericht III-141 d.B.: 818 am 31.12.2024, rund 6 %
+  47.000           BMLV, bmlv.gv.at/sk/, ohne Stichtag: 14.000 Soldaten,
+                   8.000 Zivilbedienstete, 25.000 Miliz-Soldaten
 
 Keine Netzabfrage, kein Modell.
 """
@@ -106,6 +108,26 @@ def test_55000_steht_nie_ohne_mobilmachung(fid):
                  *f["context_notes"]]:
         if "55.000" in text:
             assert re.search(r"[Mm]obilmachung", text), text[:120]
+
+
+def test_47000_steht_nie_ohne_den_hinweis_auf_die_miliz():
+    """Live am 27.12.2026 nannte die Begründung die 47.000 „Friedensstand“."""
+    texte = [t for t in _aussagen(PERSONAL).split(" | ") if "47.000" in t]
+    assert texte
+    for text in texte:
+        for stelle in re.finditer(r"47\.000", text):
+            umfeld = text[stelle.start():stelle.start() + 250]
+            assert "kein Friedensstand" in umfeld, umfeld
+
+
+def test_mehr_als_die_haelfte_der_47000_ist_miliz():
+    gesamt, soldaten, zivil, miliz = map(_zahl, re.search(
+        r"(\d+\.000) Personen \((\d+\.000) Soldaten, (\d+\.000) "
+        r"Zivilbedienstete, (\d+\.000) Miliz-Soldaten\), ohne Stichtag\. "
+        r"[^.]*mehr als die Hälfte davon sind Miliz-Soldaten\.",
+        _aussagen(PERSONAL)).groups())
+    assert gesamt == soldaten + zivil + miliz
+    assert miliz > gesamt / 2
 
 
 @pytest.mark.parametrize("claim, fid", [
