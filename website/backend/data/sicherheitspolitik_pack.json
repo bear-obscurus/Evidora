@@ -95,6 +95,84 @@
       ]
     },
     {
+      "id": "wehrpflicht_volksbefragung_2013_laender",
+      "topic": "wehrpflicht_volksbefragung_2013_laender",
+      "scope": "AT Volksbefragung 20.1.2013 zum Bundesheer — Ergebnis je Bundesland",
+      "year": 2013,
+      "source_url": "https://www.bmi.gv.at/416/volksbefragung_2013.html",
+      "source_label": "BMI, endgültiges Ergebnis der Volksbefragung 20.1.2013",
+      "headline": "Volksbefragung 20. Januar 2013 nach Bundesländern: Wien stimmte mehrheitlich für das Berufsheer (53,9 %), die anderen acht Bundesländer mehrheitlich für die Wehrpflicht",
+      "data": {
+        "ergebnis_je_bundesland": "Wien: 53,9 % für das Berufsheer, 46,1 % für die Wehrpflicht. Die anderen acht Bundesländer stimmten mehrheitlich für die Wehrpflicht: Vorarlberg 66,2 %, Steiermark 65,8 %, Kärnten 63,2 %, Oberösterreich 62,5 %, Tirol 62,5 %, Niederösterreich 60,9 %, Salzburg 60,8 %, Burgenland 50,6 %.",
+        "context": "Anteile an den gültigen Stimmen. Die Volksbefragung war rechtlich nicht bindend."
+      },
+      "context_notes": [
+        "Korrigiert 2026-12-27: Das Länderergebnis stand im Fakt zur Wehrpflicht insgesamt und ist jetzt ein eigener Beleg."
+      ],
+      "claim_phrasings_handled": [
+        "Wien hat 2013 mehrheitlich für das Berufsheer gestimmt",
+        "Die Wiener waren 2013 mehrheitlich für ein Berufsheer",
+        "Wien stimmte 2013 als einziges Bundesland für das Berufsheer",
+        "In allen Bundesländern gab es 2013 eine Mehrheit für die Wehrpflicht",
+        "Im Burgenland war die Zustimmung zur Wehrpflicht 2013 am höchsten",
+        "Die Steirer haben für die Wehrpflicht gestimmt",
+        "Welches Bundesland war bei der Volksbefragung für das Berufsheer",
+        "Wien war fürs Berufsheer"
+      ],
+      "trigger_keywords": [],
+      "trigger_all": [
+        [
+          [
+            "wien",
+            "niederösterreich",
+            "oberösterreich",
+            "salzburg",
+            "tirol",
+            "vorarlberg",
+            "kärnt",
+            "steiermark",
+            "steirer",
+            "burgenland",
+            "burgenländ",
+            "bundesland",
+            "bundesländer"
+          ],
+          [
+            "wehrpflicht",
+            "berufsheer"
+          ],
+          [
+            "2013",
+            "volksbefragung",
+            "gestimmt",
+            "stimmte",
+            "mehrheit",
+            "zustimmung"
+          ]
+        ],
+        [
+          [
+            "wien",
+            "niederösterreich",
+            "oberösterreich",
+            "salzburg",
+            "tirol",
+            "vorarlberg",
+            "kärnt",
+            "steiermark",
+            "steirer",
+            "burgenland",
+            "burgenländ",
+            "bundesland",
+            "bundesländer"
+          ],
+          [
+            "berufsheer"
+          ]
+        ]
+      ]
+    },
+    {
       "id": "wehrpflicht_reform_debatte_2026",
       "topic": "wehrpflicht_reform_debatte_konsens",
       "scope": "AT Wehrpflicht — Volksbefragung 2013 + Grundwehrdienst 6 Monate + Wehrdienstreform ab 2027 + rund 15.000 Grundwehrdiener/Jahr",
@@ -105,7 +183,7 @@
       "headline": "AT Volksbefragung 20. Januar 2013 zum Bundesheer: 59,7 % für Beibehaltung der Wehrpflicht (vs. 40,3 % Berufsheer); Grundwehrdienst 6 Monate (Wehrgesetz 2001), für alle ab 1.1.2027 erstmals Tauglichen mit anschließendem Pflichtdienst als Zeitsoldat (Wehrdienstreformgesetz) + rund 15.000 Grundwehrdiener pro Jahr (BMLV)",
       "data": {
         "kernsatz_fuer_synthesizer": "WICHTIG: Die allgemeine Wehrpflicht besteht in Österreich weiter. Die Wehrdienstreform ab 2027 ändert den Ablauf des Dienstes, sie schafft die Wehrpflicht nicht ab. Empirische Lage: (1) VOLKSBEFRAGUNG 20. JANUAR 2013: erste und bisher einzige bundesweite Volksbefragung, rechtlich nicht bindend, zur Frage Beibehaltung der allgemeinen Wehrpflicht oder Übergang zu Berufsheer. Beteiligung 52,4 % der Stimmberechtigten (3.344.620 abgegebene Stimmen, davon 3.262.394 gültig). Ergebnis: 59,7 % der gültigen Stimmen für Beibehaltung Wehrpflicht / 40,3 % für Berufsheer. Die Wehrpflicht blieb bestehen; im Amt war die SPÖ-ÖVP-Regierung Faymann I (2.12.2008 bis 16.12.2013). (2) WEHRDIENST-DAUER: 6 Monate Grundwehrdienst (verkürzt von 8 Monaten 2006). Für alle, die ab 1.1.2027 erstmals als tauglich befunden werden, folgt direkt danach ein verpflichtender Wehrdienst als Zeitsoldat: 1 Monat plus später 60 Tage Milizübungen oder 3 Monate ohne diese Übungspflicht. Wer früher als tauglich befunden wurde, bleibt im bisherigen Modell. Alternativ Zivildienst 9 Monate; auf 11 Monate steigt er erst, wenn eine gesetzliche Schwelle unterschritten wird. (3) GRUNDWEHRDIENER-ZAHLEN: rund 15.000 pro Jahr (BMLV, Landesverteidigungsberichte 2024/2025 und 2026/2027). 2023 traten 15.544 Männer den Grundwehrdienst an, 2024 ca. 16.000, von denen ca. 1.000 bei der Einstellungsuntersuchung oder in den ersten Wochen wieder ausschieden (Parlamentarische Bundesheerkommission, Jahresbericht 2024). Stellungspflichtig waren im Geburtsjahrgang 2006 37.452 junge Männer (BMLV). (4) FRAUEN: Wehrpflicht gilt nur für männliche AT-Staatsbürger. Frauen können freiwillig Berufssoldatinnen werden seit 1998 — am 31.12.2024 dienten 818 Soldatinnen, ein Anteil von rund 6 % (BMLV-Bericht an den Nationalrat, III-141 d.B.). (5) REFORM 2026: Die Wehrdienstkommission empfahl das Modell 'Österreich PLUS' mit 8 Monaten Grundwehrdienst, danach rund 2 Monaten Milizübungen und mindestens 12 Monaten Zivildienst. Beschlossen wurde ein anderes Modell, in dem der Grundwehrdienst bei 6 Monaten bleibt: im Nationalrat am 9.12.2026 mit den Stimmen von ÖVP, SPÖ, NEOS und FPÖ gegen die Grünen, im Bundesrat am 16.12.2026. Der Zivildienst-Novelle stimmten im Nationalrat am selben Tag ÖVP, SPÖ, NEOS und Grüne zu, die FPÖ war dagegen. (6) Faktencheck-relevant: Aussagen wie 'Wehrpflicht ist abgeschafft' sind falsch (gilt seit 2013-Volksbefragung weiter). Aussagen wie 'Volksbefragung war 80 % für Wehrpflicht' verkennen das tatsächliche 59,7 %-Ergebnis. Pack zitiert demokratisch beschlossene Faktenlage, distanziert sich von Pro/Contra-Wehrpflicht-Wertung.",
-        "volksbefragung_2013_ergebnis": "AT Volksbefragung 20.1.2013 zum Bundesheer (BMI, endgültiges Ergebnis): 6.378.628 Stimmberechtigte, Beteiligung 52,4 % (3.344.620 abgegebene Stimmen, davon 3.262.394 gültig). Zur Wahl standen a) Berufsheer und bezahltes freiwilliges Sozialjahr oder b) Beibehaltung der allgemeinen Wehrpflicht und des Zivildienstes. Ergebnis: 59,7 % für Wehrpflicht und Zivildienst (1.947.116 Stimmen) / 40,3 % für Berufsheer (1.315.278 Stimmen). Anteil für die Wehrpflicht 2013 je Bundesland: Vorarlberg 66,2 %, Steiermark 65,8 %, Kärnten 63,2 %, Oberösterreich 62,5 %, Tirol 62,5 %, Niederösterreich 60,9 %, Salzburg 60,8 %, Burgenland 50,6 %, Wien 46,1 %. Nur in Wien gab es 2013 eine Mehrheit für das Berufsheer (53,9 %).",
+        "volksbefragung_2013_ergebnis": "AT Volksbefragung 20.1.2013 zum Bundesheer (BMI, endgültiges Ergebnis): 6.378.628 Stimmberechtigte, Beteiligung 52,4 % (3.344.620 abgegebene Stimmen, davon 3.262.394 gültig). Zur Wahl standen a) Berufsheer und bezahltes freiwilliges Sozialjahr oder b) Beibehaltung der allgemeinen Wehrpflicht und des Zivildienstes. Ergebnis: 59,7 % für Wehrpflicht und Zivildienst (1.947.116 Stimmen) / 40,3 % für Berufsheer (1.315.278 Stimmen).",
         "wehrdienst_dauer": "AT-Wehrdienst-Dauer: 6 Monate Grundwehrdienst seit 2006 (verkürzt von 8 Monaten). Nach dem Wehrdienstreformgesetz bleibt das so (§ 20 Abs. 2 Wehrgesetz 2001); für alle, deren Eignung ab 1.1.2027 erstmals mit 'Tauglich' festgestellt wird, folgt ein verpflichtender Wehrdienst als Zeitsoldat (§ 23): 1 Monat für jene, die für eine Funktion in der Einsatzorganisation in Betracht kommen, laut Gesetzesmaterialien die überwiegende Mehrheit, und für sie später 60 Tage Milizübungen; 3 Monate für alle übrigen. Alternativ Zivildienst 9 Monate (§ 1 Abs. 5 Zivildienstgesetz 1986). Wehrgesetz 2001 (BGBl. I Nr. 146/2001) regelt Stellung, Tauglichkeit, Milizübungen. Tauglichkeit im Geburtsjahrgang 2004 (Stellung 2022, 36.989 Stellungspflichtige): 79,8 % tauglich, 3,4 % vorübergehend untauglich, 16,9 % untauglich (Statistik Austria). Für spätere Jahrgänge erhält Statistik Austria keine Daten zur Tauglichkeit mehr.",
         "grundwehrdiener_und_personal": "Rund 15.000 Grundwehrdiener pro Jahr; wegen der 6 Monate Grundwehrdienst dienen sie nicht alle gleichzeitig. Weitere Personalstände (BMLV, Landesverteidigungsbericht 2026/2027): Berufssoldaten 14.238 (September 2024) und 15.042 (März 2026), Zivilbedienstete 7.636 (Jänner 2024) und 8.328 (März 2026). Die 55.000 sind die Mobilmachungsstärke einschließlich Miliz, kein Friedensstand.",
         "frauen_im_bundesheer": "AT-Bundesheer-Frauen: seit 1998 freiwillig Berufssoldatinnen möglich (Gesetz über die Ausbildung von Frauen im Bundesheer GAFB, BGBl I 30/1998, in Kraft 1.1.1998). Am 31.12.2024 dienten 818 Soldatinnen (31.12.2023: 742), davon 167 im Ausbildungsdienst. Ihr Anteil im Bundesheer lag laut BMLV bei rund 6 %. EU-Durchschnitt 2024: 13 % des Vollzeitpersonals der Streitkräfte (EIGE, 26 Mitgliedstaaten). BMLV-Initiative für Frauen-Förderung seit 2010er-Jahren.",
