@@ -13,8 +13,8 @@ Topics (12):
   - at_neutralitaet_recht_konsens (BVG 1955 BGBl 211/1955 + EU-
     Beitritt 1995 + VfGH G170/97)
   - wehrpflicht_reform_debatte_konsens (Volksbefragung 20.1.2013
-    59,7 % für Wehrpflicht; Wehrdienst 6 Monate; rund 15.000
-    Grundwehrdiener/Jahr)
+    59,7 % für Wehrpflicht; Grundwehrdienst 6 Monate; Wehrdienstreform
+    ab 2027; rund 15.000 Grundwehrdiener/Jahr)
   - nato_mitgliedstaaten_at_diskurs_konsens (NATO 32 Mitglieder seit
     7.3.2024; AT-Beitritt erfordert BVG-Aufhebung + Volks-
     abstimmung; Eurobarometer ~63 % gegen NATO)

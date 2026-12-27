@@ -1020,6 +1020,7 @@ jobs:
             tests/test_wahlbeteiligung_werte.py \
             tests/test_fakten_primaerquellen_2026_12.py \
             tests/test_easie_amtliche_werte.py \
+            tests/test_wehrdienstreform.py \
             tests/test_schuelerzahlen_at.py \
             tests/test_bundesheer_personal.py \
             tests/test_bundesheer_budget.py \
