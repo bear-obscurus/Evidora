@@ -9,7 +9,7 @@ Diskurs, EU-Verteidigung, Drohnen-Krieg, Atomwaffen, Bundesheer-
 Personal, Sky Shield, Russland-Bedrohung, Krim/Donbas-Völkerrecht,
 Cyber-Verteidigung, Hybrid-Krieg).
 
-Topics (12):
+Topics (13):
   - at_neutralitaet_recht_konsens (BVG 1955 BGBl 211/1955 + EU-
     Beitritt 1995 + VfGH G170/97)
   - wehrpflicht_reform_debatte_konsens (Volksbefragung 20.1.2013
@@ -24,8 +24,10 @@ Topics (12):
   - drohnen_krieg_empirie_konsens (~15.000 US-Strikes 2002-2024,
     ~1.500-2.500 Zivilist-Tote; Targeted Killing umstritten;
     BVerwG 25.11.2020 Ramstein-Mit-Verantwortung DE)
-  - atomwaffen_faktoide_konsens (SIPRI 2024: ~12.121 Atomwaffen, RU
-    5.580 + USA 5.044 = 90 %; 9 Atomwaffen-Staaten; AT TPNW-
+  - atomwaffen_einsatzbereit_konsens (SIPRI 2026, nur stationierte
+    Sprengköpfe: RU 1.796, USA 1.770)
+  - atomwaffen_faktoide_konsens (SIPRI 2026, Gesamtbestand: 12.187, RU
+    5.420 + USA 5.042 = 86 %; 9 Atomwaffen-Staaten; AT TPNW-
     Ratifizierung 8.5.2018 + Wien-Konferenz 2022)
   - bundesheer_personal_krise_konsens (55.000 = Mobilmachungsstärke samt
     Miliz; Personalstände je Gruppe mit Stichtag;

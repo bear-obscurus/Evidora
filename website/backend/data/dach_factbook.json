@@ -74,6 +74,51 @@
       "fetched_at_iso": "2026-10-19"
     },
     {
+      "id": "bamf_asylentscheidungen_de_2015_2026",
+      "topic": "bamf_asylentscheidungen_de",
+      "scope": "BAMF: abgelehnte Asylanträge in Deutschland je Jahr, 2015 bis September 2026",
+      "year": "2015-2026",
+      "headline": "Abgelehnte Asylanträge in Deutschland je Jahr (BAMF)",
+      "data": {
+        "entscheidungen_je_jahr": [
+          {"jahr": 2025, "entscheidungen": 310930, "abgelehnt": 145561, "abgelehnt_pct": 46.8},
+          {"jahr": 2024, "entscheidungen": 301350, "abgelehnt": 91940, "abgelehnt_pct": 30.5},
+          {"jahr": 2023, "entscheidungen": 261601, "abgelehnt": 61778, "abgelehnt_pct": 23.6},
+          {"jahr": 2022, "entscheidungen": 228673, "abgelehnt": 49330, "abgelehnt_pct": 21.6},
+          {"jahr": 2021, "entscheidungen": 149954, "abgelehnt": 35071, "abgelehnt_pct": 23.4},
+          {"jahr": 2020, "entscheidungen": 145071, "abgelehnt": 46586, "abgelehnt_pct": 32.1},
+          {"jahr": 2019, "entscheidungen": 183954, "abgelehnt": 54034, "abgelehnt_pct": 29.4},
+          {"jahr": 2018, "entscheidungen": 216873, "abgelehnt": 75395, "abgelehnt_pct": 34.8},
+          {"jahr": 2017, "entscheidungen": 603428, "abgelehnt": 232307, "abgelehnt_pct": 38.5},
+          {"jahr": 2016, "entscheidungen": 695733, "abgelehnt": 173846, "abgelehnt_pct": 25.0},
+          {"jahr": 2015, "entscheidungen": 282726, "abgelehnt": 91514, "abgelehnt_pct": 32.4}
+        ],
+        "abgelehnt_summe_2015_2025": 1057362,
+        "abgelehnt_summe_2020_2025": 430266,
+        "abgelehnt_jan_sep_2026": 72285,
+        "entscheidungen_jan_sep_2026": 157901,
+        "abgelehnt_jan_sep_2026_pct": 45.8,
+        "gesamtschutzquote_2025_pct": 28.1,
+        "formelle_entscheidungen_2025_pct": 25.1
+      },
+      "context_notes": [
+        "Abgelehnt heißt hier: vom BAMF als unbegründet oder offensichtlich unbegründet abgelehnt, Erst- und Folgeanträge zusammen.",
+        "Formelle Entscheidungen, etwa in Dublin-Verfahren, zählt das BAMF getrennt und nicht als Ablehnung.",
+        "Es sind Entscheidungen des BAMF; spätere Urteile der Gerichte sind nicht eingerechnet."
+      ],
+      "claim_phrasings_handled": [
+        "In Deutschland wurden über eine Million Asylanträge abgelehnt",
+        "Wie viele Asylanträge wurden 2023 in Deutschland abgelehnt?",
+        "Das BAMF lehnt fast jeden zweiten Asylantrag ab",
+        "Ablehnungsquote Asyl Deutschland 2025",
+        "In Deutschland wird eh kaum ein Asylbewerber abgelehnt"
+      ],
+      "source_label": "BAMF, Aktuelle Zahlen (Ausgaben Dezember 2024, Dezember 2025, September 2026), Tabelle Entscheidungen und Entscheidungsquoten",
+      "source_url": "https://www.bamf.de/SharedDocs/Anlagen/DE/Statistik/AsylinZahlen/aktuelle-zahlen-dezember-2025.pdf?__blob=publicationFile&v=4",
+      "secondary_url": "https://www.bamf.de/SharedDocs/Meldungen/DE/2026/260112-asylzahlen-dezember-und-gesamtjahr-2025.html",
+      "fetched_at_iso": "2026-12-27"
+    },
+    {
       "id": "buergergeld_de_2026",
       "topic": "buergergeld_de",
       "scope": "Bürgergeld Deutschland 2026 — Regelsätze und Falschmeldungs-Counter",
