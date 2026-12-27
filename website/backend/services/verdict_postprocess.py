@@ -1944,6 +1944,9 @@ def _summary_refutes_superlative(claim_lower, summary_lower,
     if _superlative_attributed_elsewhere(claim_lower, summary_norm,
                                          summary_original):
         return True
+    if summary_original and _superlativ_gehoert_anderem(claim_lower,
+                                                        summary_original):
+        return True
     claim_countries = {c for c in _COMPARISON_COUNTRIES if c in claim_lower}
     if not claim_countries:
         return False
@@ -2016,6 +2019,204 @@ def _attr_stem_match(a, b):
     return n >= 5 and (a[:n] == b[:n])
 
 
+# --- Wem gehoert der Superlativ? (27.12.2026) -----------------------------
+# Live an evidora.eu: "Im Burgenland war die Zustimmung zur Wehrpflicht 2013
+# am hoechsten". Das Modell gab richtig ``false``, die Begruendung sagte
+# "... waehrend Vorarlberg mit 66,2 % die hoechste Zustimmung ... hatte", und
+# Pattern A machte ``true`` daraus. Zwei Luecken:
+#
+#   1. ``_superlative_attributed_elsewhere`` sucht den Traeger nur HINTER dem
+#      Superlativ ("die hoechste Quote hat X"). Die haeufigste Stellung ist
+#      die andere: "X hat die hoechste Quote". Davor sah nur der
+#      Laender-Zweig nach, und der kennt keine Bundeslaender.
+#   2. Der GEGENTEILIGE Superlativ galt als Bestaetigung: "Graz hat die
+#      niedrigste Belastung" bestaetigte "Graz hat die hoechste Belastung".
+#
+# Im Zweifel gilt der Superlativ als fremd: Dann bleibt das Label des Modells
+# stehen. Ein falsches ``true`` ist der teurere Fehler (siehe Pattern B2).
+_SUPERLATIV_UNTEN = ("niedrigste", "geringste", "schlusslicht")
+_SUPERLATIV_OBEN = ("höchste", "größte", "meiste", "stärkste", "spitzenreiter",
+                    "an erster stelle", "an der spitze", "rang #1")
+
+# Ein Teilsatz endet an Satzzeichen (nicht in "66,2") und vor einem
+# Gegensatz. "und" trennt nicht: "X lag bei 66 % und hatte die hoechste ...".
+_TEILSATZ_GRENZE = re.compile(
+    r"[;:,](?!\d)|\s[–—]\s|\b(?:während|wohingegen|wogegen|aber|jedoch|"
+    r"hingegen|sondern)\b", re.I)
+# Abkuerzungen beenden keinen Satz. Ohne die Wortgrenze davor galt
+# auch "Bilanz." als "z.".
+_SATZ_GRENZE = re.compile(
+    r"(?<!\d)(?<!\bMio)(?<!\bMrd)(?<!\bTsd)(?<!\bca)(?<!\bz)(?<!\bB)"
+    r"(?<!\bNr)(?<!\bSt)[.!?]\s+|(?<=\d)[.!?]\s+(?=[A-ZÄÖÜ])")
+
+# "mit 22,4 Mio. Euro", "57 Sitzen": Messwerte, keine Traeger.
+_MESSWERT = re.compile(
+    r"(?:\bmit\s+(?:[\w-]+\s+){0,3}?)?[~<>]?\d[\d.,/]*\s*"
+    r"(?:(?:Mio|Mrd|Tsd)\.?|Millionen|Milliarden)?\s*"
+    r"(?:[%€°]|[A-ZÄÖÜ][\w³²-]*)?")
+_QUELLENANGABE = re.compile(
+    r"\b(?:laut|gemäß|lt\.)\s+(?:de[rmsn]\s+)?[\w-]+", re.I)
+_VERHAELTNISWORT_DAVOR = re.compile(
+    r"\b(?:in|im|an|am|auf|bei|beim|von|vom|für|unter|zu|zur|zum|aus|nach|"
+    r"seit|mit|neben|vor|innerhalb)\s+(?:(?:de[rmsn]|die|das|allen)\s+)?"
+    r"(?:[a-zäöüß]+e[nrms]?\s+)?$", re.I)
+# "die Inserate DER OEFFENTLICHEN HAND": Beifuegung, nicht Satzgegenstand.
+_BEIFUEGUNG_DAVOR = re.compile(
+    r"(?:[A-ZÄÖÜ][\w-]+|%)\s+(?:der|des|aller)\s+(?:[a-zäöüß]+e[nrs]\s+)?$")
+# Das Hauptwort direkt hinter dem Superlativ: "die hoechste (oeffentliche)
+# ZUSTIMMUNG" — die gemessene Groesse. "die hoechste aller Laender" hat keins.
+_GROESSE_DANACH = re.compile(
+    r"(?:\s+(?!aller\b|der\b|unter\b|über\b)[a-zäöüß]+e[nrs]?)*"
+    r"\s+([A-ZÄÖÜ][\w-]+)")
+
+# Der Teilsatz beginnt mit dem Superlativ, der Traeger folgt dem Verb:
+# "An erster Stelle liegt die INDUSTRIE", "Die meisten Antraege stellten 2024
+# SYRER". Bewusst ohne Verbliste; das Hauptwort muss direkt anschliessen.
+_TRAEGER_NACH_VERB = re.compile(
+    r"\s+[a-zäöüß]+\s+(?:(?:im\s+Jahr\s+)?\d{4}\s+)?"
+    r"(?:(?:die|der|das|den)\s+)?(?:[a-zäöüß]+e[nrs]?\s+)?"
+    r"([A-ZÄÖÜ][\w-]+)")
+
+_JAHR = re.compile(r"(?<![\d.,])(?:19|20)\d\d(?![\d.,]\d|\d)")
+
+# Grossgeschrieben, aber nie Traeger: Satzanfaenge, Rangwoerter, Monate.
+_KEIN_TRAEGER = frozenset((
+    "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem",
+    "in", "im", "an", "am", "auf", "bei", "beim", "von", "vom", "für", "unter",
+    "zu", "zur", "zum", "aus", "nach", "seit", "mit", "laut", "gemäß", "auch",
+    "es", "er", "sie", "dies", "damit", "dabei", "davon", "dort", "hier",
+    "nicht", "nur", "somit", "daher", "tatsächlich", "insgesamt", "allerdings",
+    "bundesweit", "österreichweit", "europaweit", "weltweit", "aktuell",
+    "zwar", "doch", "denn", "da", "weil", "wobei", "obwohl", "innerhalb",
+    "rang", "platz", "abstand", "spitze",
+    "januar", "jänner", "februar", "märz", "april", "mai", "juni", "juli",
+    "august", "september", "oktober", "november", "dezember",
+)) | _ATTR_STOPWORDS | _G2_NON_ENTITIES
+
+
+def _traeger_im_teilsatz(teil, groesse, praedikativ):
+    """Die Woerter, denen der Superlativ hinter ``teil`` gehoeren kann.
+
+    "X hat die hoechste Quote" -> der Satzgegenstand X.
+    "Die Quote ist bei X die hoechste" (praedikativ) -> das X hinter dem
+    Verhaeltniswort; der Satzgegenstand ist dort die gemessene Groesse.
+    Fehlt die bevorzugte Form, gilt die andere. "in Oesterreich" ist ein
+    Rahmen, kein Traeger; Laender-Claims prueft der Aufrufer vorher.
+    """
+    teil = re.sub(r"\([^)]*\)", " ", teil)
+    teil = _QUELLENANGABE.sub(" ", _MESSWERT.sub(" ", teil))
+    gegenstand, umstand = [], []
+    for m in re.finditer(r"(?<![\w-])[A-ZÄÖÜ][\w-]+", teil):
+        wort, davor = m.group().lower(), teil[:m.start()]
+        if wort in _KEIN_TRAEGER or (
+                groesse and _attr_stem_match(wort, groesse)):
+            continue
+        if _BEIFUEGUNG_DAVOR.search(davor):
+            continue
+        if _VERHAELTNISWORT_DAVOR.search(davor):
+            if wort not in _AT_BUNDESLAENDER + _COMPARISON_COUNTRIES:
+                umstand = [wort]          # der naechste am Superlativ
+        else:
+            gegenstand.append(wort)
+    if praedikativ:
+        return umstand or gegenstand
+    return gegenstand or umstand
+
+
+def _superlativ_gehoert_anderem(claim_lower, summary_original):
+    """Bestaetigt die Begruendung den Superlativ des Claims NICHT?
+
+    True, wenn kein Superlativ derselben Richtung vorkommt oder wenn einer
+    davon verneint ist, fuer ein anderes Jahr gilt oder einen Traeger hat, den
+    der Claim nicht nennt. Der Traeger steht meist davor ("X hat die hoechste
+    Quote"), sonst direkt hinter dem Verb ("Die hoechste Quote hat X"). Ist
+    keiner erkennbar, entscheiden die uebrigen Pruefungen des Aufrufers.
+    """
+    claim_unten = any(w in claim_lower for w in _SUPERLATIV_UNTEN)
+    claim_oben = any(w in claim_lower for w in _SUPERLATIV_OBEN)
+    claim_woerter = normalisiere(claim_lower).split()
+    entitaeten = _claim_entities(claim_lower)
+    klein = summary_original.lower()
+    claim_jahre = set(_JAHR.findall(claim_lower))
+
+    def im_claim(wort):
+        # "Herz-Kreislauf-Erkrankungen": jeder Teil muss im Claim stehen.
+        # "SUV"/"SUVs", "Wien"/"Wiens": das s ist Beugung.
+        return all(any(_attr_stem_match(teil, w)
+                       or teil.rstrip("s") == w.rstrip("s")
+                       for w in claim_woerter)
+                   for teil in normalisiere(wort).split())
+
+    stellen = []
+    for m in re.finditer(_SUPERLATIVE_PHRASE + r"|\brang #1\b",
+                         summary_original, re.I):
+        phrase = m.group().lower()
+        unten = any(w in phrase for w in _SUPERLATIV_UNTEN)
+        if claim_unten if unten else claim_oben:
+            danach = _GROESSE_DANACH.match(summary_original, m.end())
+            stellen.append((m, phrase, danach))
+    if not stellen:
+        return True
+    # "X hat den groessten Anstieg, Y die meisten Emissionen": Nennt eine
+    # Stelle die Groesse des Claims, zaehlen Superlative anderer Groessen
+    # nicht mit.
+    if any(d and im_claim(d.group(1).lower()) for _, _, d in stellen):
+        stellen = [x for x in stellen
+                   if not x[2] or im_claim(x[2].group(1).lower())]
+
+    for m, phrase, danach in stellen:
+        saetze = _SATZ_GRENZE.split(summary_original[:m.start()])[-2:]
+        teile = _TEILSATZ_GRENZE.split(saetze[-1])
+        if re.search(r"\b(?:nicht|keineswegs)\s*$", teile[-1], re.I):
+            return True
+        rest = re.sub(r"\s*\([^)]*\)", "", summary_original[
+            danach.end() if danach else m.end():])
+        jahre = set(_JAHR.findall(
+            teile[-1] + _TEILSATZ_GRENZE.split(_SATZ_GRENZE.split(rest)[0])[0]))
+        if claim_jahre and jahre and not claim_jahre & jahre:
+            return True                   # "2022 am hoechsten", nicht 2023
+        if re.fullmatch(r"\s*(?:(?:die|der|das|den)\s+)?", teile[-1], re.I):
+            # Teilsatz beginnt mit dem Superlativ, der Traeger folgt.
+            folgt = _TRAEGER_NACH_VERB.match(rest)
+            if folgt and folgt.group(1).lower() in _G2_NON_ENTITIES:
+                # "... hatten Personen mit PFLICHTSCHULABSCHLUSS"
+                folgt = re.match(
+                    r"\s+(?:mit|ohne|aus|in|im|über|unter)\s+"
+                    r"(?:[a-zäöüß]+\s+)?([A-ZÄÖÜ][\w-]+)",
+                    rest[folgt.end():])
+            if folgt:
+                wort = folgt.group(1).lower()
+                if wort not in _KEIN_TRAEGER and not im_claim(wort):
+                    return True
+            continue
+
+        naechste = entitaeten and _nearest_entity_before(klein, m.start())
+        if naechste and _value_attributed_elsewhere(
+                klein, m.start(), entitaeten):
+            return True
+        if naechste and naechste != "österreich":
+            continue                      # Land des Claims, nichts zu klaeren
+
+        praedikativ = not danach and phrase.startswith(
+            ("die ", "der ", "das ", "den "))
+        # "Klagenfurt kam auf 24. Das ist die hoechste ..." meint den Satz
+        # davor; weiter zurueck wird nicht gesucht.
+        for teil in reversed(_TEILSATZ_GRENZE.split(saetze[0]) + teile
+                             if len(saetze) > 1 else teile):
+            traeger = _traeger_im_teilsatz(
+                teil, danach.group(1).lower() if danach else "", praedikativ)
+            if traeger:
+                # "Norwegen fuehrt den Pressefreiheits-Index an und ist ...":
+                # Das Thema teilt der Satz mit dem Claim, das Land nicht.
+                fremdes_land = entitaeten and any(
+                    k in _AT_BUNDESLAENDER + _COMPARISON_COUNTRIES
+                    and k not in entitaeten for k in traeger)
+                if fremdes_land or not any(im_claim(k) for k in traeger):
+                    return True
+                break
+    return False
+
+
 def _superlative_attributed_elsewhere(claim_lower, summary_norm,
                                       summary_original=""):
     """True, wenn die Summary den Superlativ per Attributions-Präposition
@@ -2069,8 +2270,10 @@ def _superlative_attributed_elsewhere(claim_lower, summary_norm,
                 #     eine enge Verb-Whitelist statt „irgendein Wort nach
                 #     dem Superlativ", damit der Guard nicht bei jedem
                 #     Nebensatz anschlägt.
-                r"|\b(?:hat|hatte|hält|haelt|erhält|erhaelt|erhielt|bekommt|"
-                r"bekam|betreibt|verzeichnet|stellt|liefert|meldet|führt|"
+                r"|\b(?:hat|hatte|haben|hatten|hält|haelt|erhält|erhaelt|"
+                r"erhielt|erhielten|bekommt|bekommen|bekam|bekamen|betreibt|"
+                r"verzeichnet|verzeichnete|verzeichnen|erreichte|erzielte|"
+                r"stellt|stellte|stellen|liefert|meldet|meldete|führt|"
                 r"fuehrt|entfallen|entfielen|gehen|ging|gingen)\s+"
                 r"(?:die|der|den|das|dem|des)?\s*([a-zäöüß-]{4,})", window):
             cand = am.group(1) or am.group(2)
