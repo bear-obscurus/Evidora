@@ -115,6 +115,24 @@ PAARE = [
      "an (Rang 1/180) und war auch 2024 mit 91,89 Punkten Spitzenreiter.",
      "Norwegen ist Spitzenreiter bei der Pressefreiheit",
      "Finnland ist Spitzenreiter bei der Pressefreiheit"),
+    # Geteiltes Gattungswort, anderer Name
+    ("Die Zeitung Krone erhielt 2024 mit 22,4 Mio. € die meisten Inserate.",
+     "Die Zeitung Krone bekommt die meisten Inserate",
+     "Die Zeitung Österreich bekommt die meisten Inserate"),
+    ("Die Universität Wien hat mit rund 85.000 die meisten Studierenden, die "
+     "Universität Graz kommt auf 30.000.",
+     "Die Universität Wien hat die meisten Studierenden",
+     "Die Universität Graz hat die meisten Studierenden"),
+    ("Die Partei FPÖ stellt seit 2024 mit 57 Sitzen die meisten Abgeordneten.",
+     "Die FPÖ stellt die meisten Abgeordneten",
+     "Die Partei ÖVP stellt die meisten Abgeordneten"),
+    ("Der Sender Ö3 erreicht mit 32 % die meisten Hörer, Kronehit folgt.",
+     "Ö3 hat die meisten Hörer",
+     "Der Sender Kronehit hat die meisten Hörer"),
+    ("Im Index zur Pressefreiheit führt Norwegen; Norwegen hat damit die "
+     "höchste Punktzahl.",
+     "norwegen hat die höchste punktzahl bei der pressefreiheit",
+     "schweden hat die höchste punktzahl bei der pressefreiheit"),
     # Der Traeger ist ein Jahr
     ("2022 war die Inflation in Österreich mit 8,6 % die höchste seit den "
      "1970er-Jahren, 2023 lag sie bei 7,8 %.",
@@ -155,6 +173,40 @@ def test_verneinter_superlativ_ohne_land_bestaetigt_nicht():
         "Die Krone erhält die meisten Inserate",
         "Die Krone erhält nicht die meisten Inserate, sondern liegt auf Rang "
         "drei.") == "false"
+
+
+# Live an evidora.eu nach dem ersten Fix (#373), Wortlaut der Begruendung:
+# Modell ``false``, geliefert ``true``.
+_KRONE_VOR_HEUTE = (
+    "Die Zeitung Krone (Mediaprint) erhielt 2024 mit 22,4 Mio. € die meisten "
+    "Inserate der öffentlichen Hand, gefolgt von Heute mit 17,9 Mio. € (Rang "
+    "#2). Heute ist damit nicht der Spitzenreiter.")
+
+
+def test_live_fall_zeitung_heute():
+    assert _urteil("Die Zeitung Heute bekommt die meisten Inserate der "
+                   "öffentlichen Hand", _KRONE_VOR_HEUTE) == "false"
+
+
+def test_verneinung_fuer_andere_nimmt_dem_traeger_nichts():
+    """"Heute ist nicht der Spitzenreiter" spricht nicht gegen die Krone."""
+    assert _urteil("Die Krone bekommt die meisten Inserate der öffentlichen "
+                   "Hand", _KRONE_VOR_HEUTE) == "true"
+
+
+@pytest.mark.parametrize("claim,summary", [
+    ("Graz ist Spitzenreiter beim Feinstaub",
+     "Graz ist nicht mehr Spitzenreiter beim Feinstaub."),
+    ("Graz ist Spitzenreiter beim Feinstaub",
+     "Graz ist beim Feinstaub nicht der Spitzenreiter."),
+    ("Graz ist Spitzenreiter beim Feinstaub",
+     "Graz ist kein Spitzenreiter beim Feinstaub."),
+    # Nur eine Verneinung fuer jemand anderen: bestaetigt nichts
+    ("Graz ist Spitzenreiter beim Feinstaub",
+     "Klagenfurt ist nicht der Spitzenreiter beim Feinstaub."),
+])
+def test_verneinung_mit_artikel_oder_mehr(claim, summary):
+    assert _urteil(claim, summary) == "false"
 
 
 def test_gleichbedeutende_adjektive_gelten_als_dieselbe_richtung():

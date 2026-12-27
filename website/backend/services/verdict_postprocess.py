@@ -1923,7 +1923,7 @@ def _claim_ist_vergleichsfrage(claim_lc: str, claim_original: str = "") -> bool:
 
 
 def _summary_refutes_superlative(claim_lower, summary_lower,
-                                 summary_original=""):
+                                 summary_original="", claim=""):
     """True, wenn die Summary den Superlativ einem ANDEREN Land als dem
     Claim-Subjekt zuschreibt oder ihn fürs Claim-Subjekt explizit verneint
     ("… nicht Österreich", "hat nicht die niedrigste …"). Verhindert, dass
@@ -1944,8 +1944,8 @@ def _summary_refutes_superlative(claim_lower, summary_lower,
     if _superlative_attributed_elsewhere(claim_lower, summary_norm,
                                          summary_original):
         return True
-    if summary_original and _superlativ_gehoert_anderem(claim_lower,
-                                                        summary_original):
+    if summary_original and _superlativ_gehoert_anderem(
+            claim_lower, summary_original, claim):
         return True
     claim_countries = {c for c in _COMPARISON_COUNTRIES if c in claim_lower}
     if not claim_countries:
@@ -2049,9 +2049,10 @@ _SATZ_GRENZE = re.compile(
     r"(?<!\d)(?<!\bMio)(?<!\bMrd)(?<!\bTsd)(?<!\bca)(?<!\bz)(?<!\bB)"
     r"(?<!\bNr)(?<!\bSt)[.!?]\s+|(?<=\d)[.!?]\s+(?=[A-ZÄÖÜ])")
 
-# "mit 22,4 Mio. Euro", "57 Sitzen": Messwerte, keine Traeger.
+# "mit 22,4 Mio. Euro", "57 Sitzen": Messwerte, keine Traeger. Die Ziffer in
+# "Ö3" oder "Covid-19" gehoert zum Namen.
 _MESSWERT = re.compile(
-    r"(?:\bmit\s+(?:[\w-]+\s+){0,3}?)?[~<>]?\d[\d.,/]*\s*"
+    r"(?:\bmit\s+(?:[\w-]+\s+){0,3}?)?[~<>]?(?<![\w-])\d[\d.,/]*\s*"
     r"(?:(?:Mio|Mrd|Tsd)\.?|Millionen|Milliarden)?\s*"
     r"(?:[%€°]|[A-ZÄÖÜ][\w³²-]*)?")
 _QUELLENANGABE = re.compile(
@@ -2077,6 +2078,11 @@ _TRAEGER_NACH_VERB = re.compile(
     r"(?:(?:die|der|das|den)\s+)?(?:[a-zäöüß]+e[nrs]?\s+)?"
     r"([A-ZÄÖÜ][\w-]+)")
 
+# "nicht die hoechste", "nicht der Spitzenreiter", "nicht mehr an der Spitze"
+_VERNEINT_DAVOR = re.compile(
+    r"\b(?:(?:nicht|keineswegs)(?:\s+(?:mehr|länger))?"
+    r"(?:\s+(?:die|der|das|den))?|kein(?:e[nrs]?)?)\s*$", re.I)
+
 _JAHR = re.compile(r"(?<![\d.,])(?:19|20)\d\d(?![\d.,]\d|\d)")
 
 # Grossgeschrieben, aber nie Traeger: Satzanfaenge, Rangwoerter, Monate.
@@ -2095,7 +2101,10 @@ _KEIN_TRAEGER = frozenset((
 
 
 def _traeger_im_teilsatz(teil, groesse, praedikativ):
-    """Die Woerter, denen der Superlativ hinter ``teil`` gehoeren kann.
+    """Die Namen, denen der Superlativ hinter ``teil`` gehoeren kann.
+
+    Jeder Name ist eine Liste benachbarter Hauptwoerter: "Die Zeitung Krone"
+    ist EIN Name aus zwei Woertern.
 
     "X hat die hoechste Quote" -> der Satzgegenstand X.
     "Die Quote ist bei X die hoechste" (praedikativ) -> das X hinter dem
@@ -2105,7 +2114,7 @@ def _traeger_im_teilsatz(teil, groesse, praedikativ):
     """
     teil = re.sub(r"\([^)]*\)", " ", teil)
     teil = _QUELLENANGABE.sub(" ", _MESSWERT.sub(" ", teil))
-    gegenstand, umstand = [], []
+    gegenstand, umstand, ende = [], [], None
     for m in re.finditer(r"(?<![\w-])[A-ZÄÖÜ][\w-]+", teil):
         wort, davor = m.group().lower(), teil[:m.start()]
         if wort in _KEIN_TRAEGER or (
@@ -2115,15 +2124,19 @@ def _traeger_im_teilsatz(teil, groesse, praedikativ):
             continue
         if _VERHAELTNISWORT_DAVOR.search(davor):
             if wort not in _AT_BUNDESLAENDER + _COMPARISON_COUNTRIES:
-                umstand = [wort]          # der naechste am Superlativ
+                umstand = [[wort]]        # der naechste am Superlativ
+        elif ende is not None and not teil[ende:m.start()].strip():
+            gegenstand[-1].append(wort)
+            ende = m.end()
         else:
-            gegenstand.append(wort)
+            gegenstand.append([wort])
+            ende = m.end()
     if praedikativ:
         return umstand or gegenstand
     return gegenstand or umstand
 
 
-def _superlativ_gehoert_anderem(claim_lower, summary_original):
+def _superlativ_gehoert_anderem(claim_lower, summary_original, claim=""):
     """Bestaetigt die Begruendung den Superlativ des Claims NICHT?
 
     True, wenn kein Superlativ derselben Richtung vorkommt oder wenn einer
@@ -2131,6 +2144,9 @@ def _superlativ_gehoert_anderem(claim_lower, summary_original):
     der Claim nicht nennt. Der Traeger steht meist davor ("X hat die hoechste
     Quote"), sonst direkt hinter dem Verb ("Die hoechste Quote hat X"). Ist
     keiner erkennbar, entscheiden die uebrigen Pruefungen des Aufrufers.
+
+    ``claim`` ist der Claim in Originalschreibung; an ihr sind seine Namen
+    erkennbar ("Zeitung Heute").
     """
     claim_unten = any(w in claim_lower for w in _SUPERLATIV_UNTEN)
     claim_oben = any(w in claim_lower for w in _SUPERLATIV_OBEN)
@@ -2146,6 +2162,23 @@ def _superlativ_gehoert_anderem(claim_lower, summary_original):
                        or teil.rstrip("s") == w.rstrip("s")
                        for w in claim_woerter)
                    for teil in normalisiere(wort).split())
+
+    claim_namen = _traeger_im_teilsatz(claim, "", False) if claim else []
+
+    def name_im_claim(name):
+        # Live am 27.12.2026: Claim "Die Zeitung HEUTE", Begruendung "Die
+        # Zeitung KRONE". Das geteilte Gattungswort macht sie nicht gleich.
+        treffer = [w for w in name if im_claim(w)]
+        if not treffer or len(treffer) == len(name):
+            return bool(treffer)
+        verwandt = [n for n in claim_namen
+                    if any(_attr_stem_match(a, b) for a in n for b in treffer)]
+        if not verwandt:                  # Claim kleingeschrieben
+            return im_claim(name[-1])
+        # "Krone" / "Zeitung Krone" ist derselbe Name; haben beide Seiten
+        # ein eigenes Wort uebrig, sind es zwei.
+        return any(all(any(_attr_stem_match(a, b) for b in name) for a in n)
+                   for n in verwandt)
 
     stellen = []
     for m in re.finditer(_SUPERLATIVE_PHRASE + r"|\brang #1\b",
@@ -2164,11 +2197,17 @@ def _superlativ_gehoert_anderem(claim_lower, summary_original):
         stellen = [x for x in stellen
                    if not x[2] or im_claim(x[2].group(1).lower())]
 
+    bestaetigt = False
     for m, phrase, danach in stellen:
         saetze = _SATZ_GRENZE.split(summary_original[:m.start()])[-2:]
         teile = _TEILSATZ_GRENZE.split(saetze[-1])
-        if re.search(r"\b(?:nicht|keineswegs)\s*$", teile[-1], re.I):
+        groesse = danach.group(1).lower() if danach else ""
+        if _VERNEINT_DAVOR.search(teile[-1]):
+            namen = _traeger_im_teilsatz(teile[-1], groesse, False)
+            if namen and not name_im_claim(namen[0]):
+                continue                  # verneint fuer jemand anderen
             return True
+        bestaetigt = True
         rest = re.sub(r"\s*\([^)]*\)", "", summary_original[
             danach.end() if danach else m.end():])
         jahre = set(_JAHR.findall(
@@ -2203,18 +2242,19 @@ def _superlativ_gehoert_anderem(claim_lower, summary_original):
         # davor; weiter zurueck wird nicht gesucht.
         for teil in reversed(_TEILSATZ_GRENZE.split(saetze[0]) + teile
                              if len(saetze) > 1 else teile):
-            traeger = _traeger_im_teilsatz(
-                teil, danach.group(1).lower() if danach else "", praedikativ)
+            traeger = _traeger_im_teilsatz(teil, groesse, praedikativ)
             if traeger:
                 # "Norwegen fuehrt den Pressefreiheits-Index an und ist ...":
                 # Das Thema teilt der Satz mit dem Claim, das Land nicht.
                 fremdes_land = entitaeten and any(
                     k in _AT_BUNDESLAENDER + _COMPARISON_COUNTRIES
-                    and k not in entitaeten for k in traeger)
-                if fremdes_land or not any(im_claim(k) for k in traeger):
+                    and k not in entitaeten for name in traeger for k in name)
+                # Der erste Name ist der Satzgegenstand; spaetere sind meist
+                # das Thema, das der Satz ohnehin mit dem Claim teilt.
+                if fremdes_land or not name_im_claim(traeger[0]):
                     return True
                 break
-    return False
+    return not bestaetigt
 
 
 def _superlative_attributed_elsewhere(claim_lower, summary_norm,
@@ -2730,7 +2770,8 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                     and not _claim_negates_superlative(claim_lower)
                     and not _summary_refutes_superlative(
                         claim_lower, summary_lower,
-                        result.get("summary", "") or "")):
+                        result.get("summary", "") or "",
+                        original_claim or "")):
                 factual_confirms = True
                 logger.info(
                     f"Factual-content consistency: superlative claim "
