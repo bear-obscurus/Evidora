@@ -999,6 +999,24 @@ _Q_TRENNER = frozenset(",;.!?")
 #: Bedingung daneben (`claim_zitiert_quelle`), die den Eurobarometer-Fall
 #: UNABHAENGIG von der Schwelle ausnimmt.
 _Q_MIN_ABWEICHUNG = 0.10
+#: Genau 10 % gelten als dieselbe Aussage. Ohne diesen Spielraum entschied
+#: dort der Rundungsfehler der Gleitkommazahl: 1 -> 1,1 ergab
+#: 0.10000000000000009 und feuerte, 1 -> 0,9 ergab 0.09999999999999998 und
+#: schwieg. Q wertet richtige Urteile ab, deshalb gewinnt im Zweifel das
+#: Schweigen.
+_Q_RECHENSPIEL = 1e-9
+
+#: "Rund 1 Prozent" ist eine gerundete Zahl. Live am 27.12.2026: Das Modell
+#: gab zu "rund 1 Prozent des BIP fuer Verteidigung" richtig 'true' ("2025
+#: laut SIPRI 1,10 %, 2024 rund 1 %"), Q machte 'mostly_false' daraus. Bei
+#: kleinen Zahlen ist die relative Schwelle strenger als das Wort: 0,5
+#: Punkte sind bei 18 % knapp 3 %, bei 1 % die Haelfte.
+#: Die Gruppe ist die Zahl; ihre Nachkommastellen sagen, worauf gerundet ist.
+#: "knapp", "fast" und "gut" fehlen mit Absicht: Sie nennen eine Richtung.
+_Q_UNGEFAEHR_RE = re.compile(
+    r"(?<![a-zäöüß])(?:rund|etwa|circa|zirka|ca\.?|rd\.?|ungefähr|ungefaehr|"
+    r"schätzungsweise|schaetzungsweise|um\s+die|about|around|roughly|"
+    r"approximately)\s*(\d+(?:,\d+)?)\s*(?:%|prozent)")
 
 #: Formeln, mit denen ein Claim seine Zahl einer Quelle ZUSCHREIBT.
 _Q_ZITAT_FORMELN = (
@@ -1099,6 +1117,22 @@ def claim_nennt_jahr(claim_lc: str) -> bool:
     return bool(_Q_JAHR_RE.search(claim_lc))
 
 
+def gerundet_dieselbe_zahl(claim_lc: str, aktuell: float) -> bool:
+    """Nennt der Claim "rund X" und ergibt ``aktuell`` gerundet X?
+
+    Gerundet wird auf die Stelle, die der Claim angibt: "rund 1 Prozent"
+    deckt 1,1 und 1,4, "rund 1,0 Prozent" nicht. "Rund 18 Prozent" deckt
+    15,6 nicht — der Anlass von Muster Q bliebe auch mit "rund" erkannt.
+    """
+    m = _Q_UNGEFAEHR_RE.search(claim_lc)
+    if not m:
+        return False
+    stellen = len(m.group(1).partition(",")[2])
+    halbe_stelle = 0.5 * 10 ** -stellen
+    return (abs(aktuell - _parse_de_number(m.group(1)))
+            < halbe_stelle - _Q_RECHENSPIEL)
+
+
 def veraltete_jahrgangszahl(claim_lc: str, summary: str):
     """``(claim_wert, claim_jahr, neuestes_jahr, neuester_wert)`` oder None.
 
@@ -1137,7 +1171,10 @@ def veraltete_jahrgangszahl(claim_lc: str, summary: str):
     # fuer das neueste Jahr zwei Quellen (15,6 und 16), ist die kleinere
     # Differenz die vorsichtigere Lesart.
     naechster = min(neue_werte, key=lambda w: abs(w - wert))
-    if abs(naechster - wert) / max(abs(wert), 1e-9) < _Q_MIN_ABWEICHUNG:
+    if (abs(naechster - wert) / max(abs(wert), 1e-9)
+            <= _Q_MIN_ABWEICHUNG + _Q_RECHENSPIEL):
+        return None
+    if gerundet_dieselbe_zahl(claim_lc, naechster):
         return None
     return (wert, max(jahre_der_claim_zahl), neuestes, naechster)
 

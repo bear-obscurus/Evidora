@@ -71,6 +71,22 @@ Differenz 5,6 % und das Muster stumm. Deshalb loggt Muster Q beide Werte,
 und deshalb steht die inhaltliche Zitat-Bedingung daneben, die den
 Eurobarometer-Fall UNABHAENGIG von der Schwelle ausnimmt.
 
+## Gerundete Zahlen und die Grenze selbst (27.12.2026)
+
+Live drehte Q ein richtiges Urteil um: "Österreich gibt rund 1 Prozent des
+BIP für Verteidigung aus" bekam vom Modell 'true' und von Q
+'mostly_false', weil die Begruendung 1 % fuer 2024 und 1,10 % fuer 2025
+nannte. Zwei Ursachen, beide hier geprueft:
+
+* "Rund" wurde nicht gelesen. Jetzt gilt: "rund X" stimmt, wenn der
+  aktuelle Wert auf die angegebene Stelle gerundet X ergibt.
+* Genau 10 % Abweichung entschied der Rundungsfehler der Gleitkommazahl:
+  1 -> 1,1 feuerte, 1 -> 0,9 schwieg. Jetzt schweigen alle.
+
+Replay ueber 1.275 archivierte (Claim, Summary)-Paare: Q feuert vorher wie
+nachher dreimal, bei 13,3, 13,75 und 15 % Abweichung. Kein Paar mit "rund"
+war darunter; im Prod-Log der 30 Tage davor war der Live-Fall der einzige.
+
 Dependency-light: nur Quelltext, kein Netz, kein Modell.
 """
 import os
@@ -395,3 +411,77 @@ def test_die_hilfspruefungen_sind_fuer_sich_richtig():
     assert claim_prozentzahl("der wert ist hoch") is None
     assert claim_nennt_jahr("der wert lag 2023 bei 18 prozent")
     assert not claim_nennt_jahr("der wert liegt bei 18 prozent")
+
+
+# --- Gerundete Zahlen: "rund", "etwa", "ca." --------------------------
+
+#: Die Begruendung der Live-Pruefung vom 27.12.2026, woertlich.
+LIVE_SUMMARY = (
+    "Österreichs Verteidigungsausgaben betrugen 2025 laut SIPRI 1,10 % des "
+    "BIP, 2024 laut BMLV und Sicherheitskonsens rund 1 % des BIP. Die "
+    "Behauptung 'rund 1 Prozent' ist damit korrekt."
+)
+
+
+@pytest.mark.parametrize("claim", [
+    "Österreich gibt rund 1 Prozent des BIP für Verteidigung aus",
+    "Österreich gibt 1 Prozent des BIP für Verteidigung aus",
+])
+def test_die_pipeline_laesst_das_richtige_live_urteil_stehen(claim):
+    r = _lauf("true", LIVE_SUMMARY, claim)
+    assert r["verdict"] == "true"
+    assert r["confidence"] == 0.85
+
+
+def _zwei_jahre(alt, neu):
+    return f"2025 lag der Wert bei {neu} %. 2024 waren es {alt} %."
+
+
+@pytest.mark.parametrize("wort", [
+    "rund", "etwa", "circa", "zirka", "ca.", "ca", "rd.", "ungefähr",
+    "ungefaehr", "schätzungsweise", "um die", "about", "around",
+])
+def test_eine_gerundete_zahl_deckt_was_auf_sie_gerundet_wird(wort):
+    claim = f"der anteil liegt bei {wort} 1 %"
+    assert veraltete_jahrgangszahl(claim, _zwei_jahre("1", "1,4")) is None
+
+
+@pytest.mark.parametrize("claim,alt,neu", [
+    ("der anteil liegt bei rund 1 prozent", "1", "1,6"),
+    ("der anteil liegt bei rund 1 prozent", "1", "0,4"),
+    # Die Nachkommastelle sagt, worauf gerundet wurde.
+    ("der anteil liegt bei rund 1,0 prozent", "1,0", "1,2"),
+    # Der Anlass von Muster Q bleibt auch mit "rund" erkannt.
+    ("der gender pay gap liegt bei rund 18 prozent", "18", "15,6"),
+])
+def test_rund_ist_kein_freibrief(claim, alt, neu):
+    assert veraltete_jahrgangszahl(claim, _zwei_jahre(alt, neu)) is not None
+
+
+@pytest.mark.parametrize("claim", [
+    "der anteil liegt bei 1 prozent",
+    "der anteil liegt bei knapp 1 prozent",
+    "der anteil liegt bei fast 1 prozent",
+    "der anteil liegt bei gut 1 prozent",
+    # "rund" gehoert hier zu einer anderen Zahl.
+    "in rund 20 ländern liegt der anteil bei 1 prozent",
+])
+def test_ohne_ungefaehr_vor_der_prozentzahl_gilt_die_schwelle(claim):
+    assert veraltete_jahrgangszahl(claim, _zwei_jahre("1", "1,4")) is not None
+
+
+# --- Genau auf der Schwelle -------------------------------------------
+
+@pytest.mark.parametrize("alt,neu", [
+    ("1", "1,1"), ("1", "0,9"), ("2", "2,2"), ("2", "1,8"),
+    ("3", "3,3"), ("4", "4,4"), ("10", "11"), ("20", "18"),
+])
+def test_genau_zehn_prozent_haengen_nicht_am_rundungsfehler(alt, neu):
+    claim = f"der anteil liegt bei {alt} prozent"
+    assert veraltete_jahrgangszahl(claim, _zwei_jahre(alt, neu)) is None
+
+
+@pytest.mark.parametrize("alt,neu", [("1", "1,2"), ("10", "11,1"), ("20", "17,9")])
+def test_knapp_ueber_zehn_prozent_feuert_weiter(alt, neu):
+    claim = f"der anteil liegt bei {alt} prozent"
+    assert veraltete_jahrgangszahl(claim, _zwei_jahre(alt, neu)) is not None
