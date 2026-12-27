@@ -17,7 +17,7 @@ Topics (10):
   - lactic_acid_soreness_mythos (FALSE, DOMS via Mikroriss-Theorie)
   - women_bulky_muscles_mythos (FALSE, Testosteron-Niveau)
   - stretching_injury_mythos (FALSE/MIXED, dynamic warm-up besser)
-  - fat_burning_zone_mythos (MIXED, hohe Intensität verbrennt mehr)
+  - fat_burning_zone_mythos (MIXED, im Training mehr Fett, beim Abnehmen kein Vorteil)
   - abs_kitchen_konsens (TRUE-mit-Kontext: Ernährung primär)
   - high_protein_kidneys_mythos (FALSE bei Gesunden)
 
@@ -25,7 +25,7 @@ Quellen-Mix: ACSM (American College of Sports Medicine), Cochrane,
 AHA, Mayo Clinic, ISSN (International Society of Sports Nutrition),
 NSCA, BJSM (British Journal of Sports Medicine), peer-reviewed Studien
 (Schoenfeld 2010 Hypertrophie, Newham 1983 DOMS, Antonio 2017 Protein,
-Wewege 2022 HIIT-Meta-Analyse, Cochrane Review Stretching 2007,
+Wewege 2017 HIIT-Meta-Analyse, Cochrane Review Stretching 2007,
 Donald Unger 60-Jahre-Selbstexperiment, Roberts 2020 Sex-Dimorphism
 in Hypertrophie).
 

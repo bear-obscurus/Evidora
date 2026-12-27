@@ -16,9 +16,14 @@ falsch waren; das Modell gab sie getreu weiter. Quellen je Fakt:
   RDE          Konformitaetsfaktoren 2,1 und 1,43 (DieselNet, VO 2018/1832)
   Cecchini     4,3 bis 6,4 % (Peck 1989, Brookings)
 
+Fuenf Fakten vom 27.12.2026, falsch oder in sich widerspruechlich (Quellen
+unten beim jeweiligen Abschnitt): Winter 2024/25, PESCO, Offshore-Wind,
+MINT-Anteile, Fettverbrennungszone.
+
 Keine Netzabfrage, kein Modell.
 """
 
+import asyncio
 import json
 import re
 from pathlib import Path
@@ -26,7 +31,14 @@ from pathlib import Path
 import pytest
 
 from services.at_factbook import _build_eu_pakt_results
-from services.dach_factbook import _build_eu_beschluesse_results
+from services.dach_factbook import (
+    _build_eu_beschluesse_results,
+    _build_klimaskepsis_counter_results,
+)
+from services.energie_klima_pack import search_energie_klima
+from services.gleichstellung_pack import search_gleichstellung
+from services.sicherheitspolitik_pack import search_sicherheitspolitik
+from services.sport_fitness_pack import search_sport_fitness
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 
@@ -233,3 +245,180 @@ def test_inklusion_pack_eu_vergleich_easie_2022_23():
     # aus 2A.2 (Regelschule) und 2A.5 (ausserhalb), Primarstufe
     assert round(100 * 5.15 / (5.15 + 0.03)) == 99
     assert round(100 * 2.86 / (2.86 + 2.90)) == 50
+
+
+# --------------------------------------------------------------------------
+# Fuenf Fakten vom 27.12.2026
+# --------------------------------------------------------------------------
+
+def _beim_modell(suche, claim, topic):
+    """Headline, Datenfelder und Notizen, so wie der Dienst sie ausgibt."""
+    treffer = [r for r in asyncio.run(suche({"original_claim": claim}))["results"]
+               if r["topic"] == topic]
+    assert len(treffer) == 1, (claim, topic)
+    return treffer[0]
+
+
+def _zahl(text):
+    return float(text.replace(",", "."))
+
+
+# Winter 2024/25: DWD, Pressemitteilung vom 27.2.2025. Der Fakt nannte ihn
+# 0,8 Grad kaelter als 1991-2020 und 1,3 Grad waermer als 1961-1990. Februar
+# 2018: DWD, Pressemitteilung vom 27.2.2018.
+
+FROST = _fakt("dach_factbook.json", "klimaskepsis_frost_argument_counter")
+
+
+def test_winter_2024_25_folgt_dem_dwd():
+    text = FROST["data"]["winter_2024_25_de_befund"]
+    mittel, plus_alt, ref_alt, plus_neu, ref_neu = map(_zahl, re.search(
+        r"(\d,\d) °C im Mittel, das sind (\d,\d) Grad mehr als 1961-1990 \((\d,\d) °C\) "
+        r"und (\d,\d) Grad mehr als 1991-2020 \((\d,\d) °C\)", text).groups())
+    assert (mittel, ref_alt, ref_neu) == (2.1, 0.2, 1.4)
+    assert round(mittel - ref_alt, 1) == plus_alt == 1.9
+    assert round(mittel - ref_neu, 1) == plus_neu == 0.7
+
+
+def test_winter_2024_25_ist_kein_kalter_winter():
+    assert "kalter_winter_2025_de_befund" not in FROST["data"]
+    assert "unter dem Mittel der Periode 1991-2020" not in _roh("dach_factbook.json")
+
+
+def test_kalte_monate_unter_dem_alten_mittel_kommen_vor():
+    """Die Notiz behauptete, selbst kalte Wintermonate laegen ueber dem Mittel
+    1961-1990. Der Februar 2018 lag 2,1 Grad darunter."""
+    eintrag = next(e for e in _build_klimaskepsis_counter_results(FROST, "kalter winter klima")
+                   if "Wetter-vs-Klima" in e["indicator_name"])
+    assert "Selbst kalte Wintermonate" not in eintrag["description"]
+    assert "Februar 2018 in Deutschland (2,1 Grad darunter, DWD)" in eintrag["description"]
+    assert "1,9 Grad wärmer" in eintrag["description"]
+
+
+# PESCO: Beschluss (GASP) 2017/2315 Art. 2 nennt 25 Staaten (ohne Daenemark,
+# Malta, Vereinigtes Koenigreich), Beschluss (GASP) 2023/1015 fuegt Daenemark an.
+
+def test_pesco_hat_26_mitglieder():
+    f = _beim_modell(search_sicherheitspolitik, "PESCO ist seit 2017 in Kraft",
+                     "eu_militaerfonds_pesco_konsens")
+    fakt = _fakt("sicherheitspolitik_pack.json", "eu_militaerfonds_pesco_2026")
+    for text in (f["indicator_name"], fakt["data"]["kernsatz_fuer_synthesizer"],
+                 fakt["data"]["pesco_2017_beschluss"]):
+        assert re.search(r"26 (EU-|PESCO-)?Mitglied", text) and "alle außer Malta" in text
+    for alt in ("25 Mitgliedstaaten beigetreten", "alle außer Dänemark + Malta",
+                "25 mit DK"):
+        assert alt not in f["display_value"]
+    assert "Beim Start 2017 waren es 25" in f["display_value"]
+    assert "2023/1015" in f["display_value"]
+
+
+# Offshore-Wind: AG Energiebilanzen, Bruttostromerzeugung nach Energietraegern,
+# Stand Februar 2026 (2024: onshore 113,7, offshore 26,1, Braunkohle 78,8,
+# Steinkohle 26,9). Der Fakt rechnete die BDEW-Schaetzung vom 10.12.2024
+# (115,0 + 26,7, brutto) auf die Netzeinspeisung nach Destatis (136,0) zusammen.
+
+WIND = _fakt("energie_klima_pack.json", "offshore_wind_vs_kohle_de_2026")
+
+
+def test_offshore_summen_gehen_auf():
+    d = WIND["data"]
+    assert (d["onshore_wind_twh_2024"], d["offshore_wind_twh_2024"]) == (113.7, 26.1)
+    assert (d["braunkohle_twh_2024"], d["steinkohle_twh_2024"]) == (78.8, 26.9)
+    assert round(d["onshore_wind_twh_2024"] + d["offshore_wind_twh_2024"], 1) \
+        == d["wind_gesamt_twh_2024"]
+    assert round(d["braunkohle_twh_2024"] + d["steinkohle_twh_2024"], 1) \
+        == d["kohle_gesamt_twh_2024"]
+
+
+def test_offshore_text_rechnet_richtig():
+    """Prueft die Summe im Satz selbst, nicht nur die Zahlenfelder."""
+    kern = WIND["data"]["kernsatz_fuer_synthesizer"]
+    on, off, summe = map(_zahl, re.search(
+        r"onshore ([\d,]+) TWh \+ offshore ([\d,]+) TWh = ([\d,]+) TWh", kern).groups())
+    assert round(on + off, 1) == summe
+    braun, stein = map(_zahl, re.search(
+        r"Braunkohle ([\d,]+) TWh .*?Steinkohle ([\d,]+) TWh", kern).groups())
+    assert round(braun + stein) == 106 and "rund 106 TWh" in kern
+    assert round((braun + stein) / off) == 4 and round(braun / off) == 3
+
+
+def test_offshore_trennt_die_beiden_statistiken():
+    f = _beim_modell(search_energie_klima, "Nordsee Windparks mehr Strom als Kohlekraftwerke",
+                     "offshore_wind_vs_kohle_de_konsens")
+    text = f["display_value"]
+    assert "Bruttostromerzeugung, AG Energiebilanzen" in text
+    assert "136,0 TWh Windkraft (31,5 %, wichtigster Energieträger) gegenüber 97,2 TWh Kohle" in text
+    for alt in ("115,0", "26,7", "79,0", "26,4 TWh", "rund 105 TWh"):
+        assert alt not in text + f["description"]
+
+
+# MINT: Eurostat educ_uoe_grad02 (Stand 21.12.2026), F05-F07, ISCED 5-8, 2024.
+# Algerien und Tunesien: Weltbank SE.TER.GRAD.FE.SI.ZS aus UNESCO-Daten.
+# (Frauen, alle)
+MINT_ABSCHLUESSE = {
+    "EU-27": (380375, 1132988), "AT": (8096, 27734), "DE": (65262, 227228),
+    "FR": (74249, 218476), "NL": (13804, 40345), "BG": (3562, 9372),
+    "Rumänien": (15491, 37133), "Griechenland": (9557, 22928),
+    "Spanien": (35652, 129651), "Schweiz": (6894, 26464)}
+MINT = _fakt("gleichstellung_pack.json", "mint_frauen_anteil_2026")
+
+
+def test_mint_anteile_folgen_eurostat():
+    text = MINT["data"]["eurostat_2024"]
+    for land, (frauen, alle) in MINT_ABSCHLUESSE.items():
+        anteil = f"{100 * frauen / alle:.1f} %".replace(".", ",")
+        muster = rf"{land}(?: und Griechenland)?(?: je)? {re.escape(anteil)}"
+        assert re.search(muster, text), (land, anteil)
+    for wert in ("EU-27 33,6 %", "AT 29,2 %", "DE 28,7 %"):
+        assert wert in MINT["headline"]
+        assert wert in MINT["data"]["kernsatz_fuer_synthesizer"]
+
+
+def test_algerien_und_tunesien_stehen_ausserhalb_der_eu():
+    f = _beim_modell(search_gleichstellung, "Wenig Frauen in MINT ist freie Wahl",
+                     "mint_frauen_anteil_konsens")
+    text = f["display_value"]
+    assert "EU-Spitzen" not in text
+    for land in ("Algerien", "Tunesien"):
+        stellen = [m.start() for m in re.finditer(land, text)]
+        assert stellen
+        for s in stellen:
+            # der letzte Bezugsrahmen vor dem Land ist nicht die EU-Rangliste
+            davor = text[:s]
+            assert davor.rfind("Außerhalb der EU") > max(
+                davor.rfind("In der EU"), davor.rfind("EU-Spitze"))
+    for alt in ("56 %", "BG 47 %", "Bulgarien 47 %", "NL 26 %", "33,1 %"):
+        assert alt not in text
+
+
+# Fettverbrennungszone: Achten 2002 (PubMed 11782653), van Loon 2001 (11579177),
+# LaForgia 2006 (17101527), Wewege 2017 (28401638), jeweils Abstract.
+
+FETT = _fakt("sport_fitness_pack.json", "fat_burning_zone_2026")
+
+
+@pytest.mark.parametrize("claim", FETT["claim_phrasings_handled"])
+def test_hohe_intensitaet_verbrennt_nicht_mehr_fett(claim):
+    f = _beim_modell(search_sport_fitness, claim, "fat_burning_zone_mythos")
+    text = f["display_value"] + " " + f["description"]
+    for alt in ("mehr Fett insgesamt", "MEHR Fett-Gramm", "MEHR oder gleich viel Fett",
+                "Update 2022", "überholt seit Coyle", "NICHT für maximalen Fett-Verlust",
+                "NICHT für Fett-Verlust"):
+        assert alt not in text
+    assert "bei mittlerer Intensität am meisten Fett" in f["indicator_name"]
+    assert "ohne signifikanten Unterschied" in f["indicator_name"]
+
+
+def test_fett_pro_minute_passt_zur_ueberschrift():
+    text = FETT["data"]["fettverbrennung_pro_minute"]
+    mittel, hoch = re.search(
+        r"(\d+) kJ Fett pro Minute .* nur noch (\d+) kJ", text).groups()
+    assert (int(mittel), int(hoch)) == (32, 19)
+    for kj, kcal in ((32, "7,6"), (19, "4,5")):
+        assert f"{kj / 4.184:.1f}".replace(".", ",") == kcal and f"rund {kcal} kcal" in text
+
+
+def test_fettverbrennungszone_bleibt_ohne_harten_override():
+    """Im Training stimmt der Kern der Aussage; ein STRUKTURELL FALSCH waere falsch."""
+    from services._struct_marker import has_false_verdict_override
+    assert not has_false_verdict_override(FETT["data"]["kernsatz_fuer_synthesizer"])
