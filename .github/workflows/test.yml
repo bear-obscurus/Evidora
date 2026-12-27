@@ -518,6 +518,11 @@ jobs:
     #                                  26.12.2026)
     #   - test_muster_n_prozentspannen (Muster N las die 35 aus "35–40 %" als
     #                                  Anzahl, 26.12.2026)
+    #   - test_zahlen_anderer_art     (Pattern G2 las die Schwelle aus
+    #                                  "überlastet (>40 % des Einkommens)" als
+    #                                  Wert, Pattern E verglich "über 50"
+    #                                  (Alter) mit "365 Tagen"; beides drehte
+    #                                  live Urteile um, 27.12.2026)
     #   - test_feldzugriffe_services  (QA50I: wcag22.py las total_criteria,
     #                                  das #267 entfernt hatte — der Service
     #                                  lieferte '? Success Criteria' und das
@@ -974,6 +979,7 @@ jobs:
             tests/test_pattern_e_h_prozentwerte.py \
             tests/test_pattern_e_millionen.py \
             tests/test_muster_n_prozentspannen.py \
+            tests/test_zahlen_anderer_art.py \
             tests/test_tippfehler_toleranz.py \
             tests/test_frontend_cache_header.py \
             tests/test_englisch_trigger.py \
