@@ -678,6 +678,7 @@ jobs:
     #   - test_geringfuegig_realloehne_pack (drei neue Arbeitsmarkt-Fakten:
     #                                  Geringfuegigkeitsgrenze, Zuverdienst
     #                                  bei Arbeitslosigkeit, Realloehne;
+    #                                  dazu die Ausnahme ab 50 als eigener Beleg;
     #                                  Phrasing -> eigener Fakt, keine
     #                                  Fremdtreffer gegen alle Phrasings)
     #   - test_analyse_jahresfilter   (Jahres-Nachfilter der Analyse-Stufe:
