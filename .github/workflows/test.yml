@@ -1021,6 +1021,7 @@ jobs:
             tests/test_fakten_primaerquellen_2026_12.py \
             tests/test_easie_amtliche_werte.py \
             tests/test_schuelerzahlen_at.py \
+            tests/test_bundesheer_personal.py \
             tests/test_claim_speicher.py
 
   check-new-urls:
