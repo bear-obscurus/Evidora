@@ -15,8 +15,9 @@ Komplementaer zu:
 - verschwoerungen_pack (Verschwörungs-Narrative)
 
 Topics:
-  - eb_eu_vertrauen (Standard EB 102 / Herbst 2024: 51 % EU-Vertrauen,
-    höchster Wert seit 2007)
+  - eb_eu_vertrauen (EU-27, Welle 106 / Herbst 2026: 49 %)
+  - eb_eu_vertrauen_at (nur Österreich, Welle 106: 55 %). Zwei Fakten,
+    weil das Modell beide Werte in EINER Zeile verwechselt hat
   - eb_top_themen (EU-Bürger-Sorgen + Prioritäten 2024)
   - eb_klimawandel_einstellung (77 % halten Klimawandel für sehr ernst)
   - eb_demokratie_zufriedenheit (Mehrheit zufrieden, Differenzierung
@@ -116,7 +117,7 @@ async def search_eurobarometer(analysis: dict) -> dict:
         results.append({
             "indicator_name": fact.get("headline", "?"),
             "indicator": "eurobarometer_fact",
-            "country": "EU",
+            "country": fact.get("country", "EU"),
             "year": year,
             "topic": topic,
             "display_value": display,

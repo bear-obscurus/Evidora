@@ -29,6 +29,7 @@ GUARDRAILS:
 import json
 import logging
 import os
+import re
 
 logger = logging.getLogger("evidora")
 
@@ -90,6 +91,31 @@ def _claim_mentions_bamf(claim_lc: str) -> bool:
     if has_asyl and _has_de_context(claim_lc):
         return True
     return False
+
+
+_ASYL_ANTRAG_TERMS = norm_terme(
+    "asylantr", "asylbewerb", "asylgesuch", "asylsuchend",
+    "asylverfahren", "asylentscheid", "asyl ", "asylum", "bamf",
+)
+_ABLEHNUNG_TERMS = norm_terme(
+    "abgelehnt", "ablehnung", "ablehnen", "abgewiesen",
+    "asylentscheid", "schutzquote", "anerkennungsquote",
+    "rejected", "rejection",
+)
+# "Das BAMF lehnt fast jeden zweiten Asylantrag ab": Das Verb ist geteilt,
+# als Token findet es niemand.
+_LEHNT_AB = re.compile(r"\blehn(?:t|en|te|ten)\b.*\bab\b")
+
+
+def _claim_mentions_bamf_entscheidungen(claim_lc: str) -> bool:
+    """Fragen nach ABGELEHNTEN Antraegen in Deutschland — eine andere Groesse
+    als die gestellten Antraege aus ``_claim_mentions_bamf``."""
+    if not _has_de_context(claim_lc):
+        return False
+    if not any(_flexion_trifft(claim_lc, t) for t in _ASYL_ANTRAG_TERMS):
+        return False
+    return (any(_flexion_trifft(claim_lc, t) for t in _ABLEHNUNG_TERMS)
+            or bool(_LEHNT_AB.search(claim_lc)))
 
 
 _BUERGERGELD_TERMS = norm_terme(
@@ -422,6 +448,8 @@ def _claim_matches_any_topic(claim: str) -> list[str]:
         return []
     cl = normalisiere(claim)
     matched: list[str] = []
+    if _claim_mentions_bamf_entscheidungen(cl):
+        matched.append("bamf_asylentscheidungen_de")
     if _claim_mentions_bamf(cl):
         matched.append("bamf_asyl_de")
     if _claim_mentions_buergergeld(cl):
@@ -510,7 +538,7 @@ def _build_bamf_results(fact: dict, claim_lc: str) -> list[dict]:
     top3_str = ", ".join(f"{e['land']} ({_de_int(e['antraege'])})" for e in top3)
 
     headline = (
-        f"BAMF Asylstatistik DE: 2025 = {_de_int(data.get('asylantraege_gesamt_2025'))} Anträge "
+        f"BAMF Asylstatistik DE, gestellte Asylanträge: 2025 = {_de_int(data.get('asylantraege_gesamt_2025'))} Anträge "
         f"(2024: {_de_int(data.get('asylantraege_gesamt_2024'))}, 2023: "
         f"{_de_int(data.get('asylantraege_gesamt_2023'))}). Q1 2026: "
         f"{_de_int(data.get('asylantraege_q1_2026_erstantraege'))} Erstanträge "
@@ -533,6 +561,48 @@ def _build_bamf_results(fact: dict, claim_lc: str) -> list[dict]:
         "display_value": headline,
         "description": " ".join(description_parts),
         "url": src, "source": label,
+    }]
+
+
+def _build_bamf_entscheidungen_results(fact: dict, claim_lc: str) -> list[dict]:
+    """Abgelehnte Antraege je Jahr, ohne eine einzige Zahl gestellter Antraege.
+
+    Ohne diesen Beleg hat das Modell gestellte Antraege als abgelehnte
+    ausgegeben (Messung Zahlen-Treue, 22.12.2026, in drei von drei Laeufen).
+    """
+    data = fact.get("data") or {}
+    jahre = data.get("entscheidungen_je_jahr") or []
+    if not jahre:
+        return []
+    je_jahr = {e["jahr"]: e for e in jahre}
+
+    def _liste(von: int, bis: int) -> str:
+        return ", ".join(f"{_de_int(je_jahr[j]['abgelehnt'])} ({j})"
+                         for j in range(bis, von - 1, -1) if j in je_jahr)
+
+    anteile = ", ".join(
+        f"{_de_pct(e['abgelehnt_pct'])} % von {_de_int(e['entscheidungen'])} ({e['jahr']})"
+        for e in jahre[:3])
+    display = (
+        f"BAMF, in Deutschland abgelehnte Asylanträge je Jahr: {_liste(2020, 2025)}. "
+        f"Abgelehnte Asylanträge in Deutschland zusammen: "
+        f"{_de_int(data.get('abgelehnt_summe_2020_2025'))} von 2020 bis 2025 und "
+        f"{_de_int(data.get('abgelehnt_summe_2015_2025'))} von 2015 bis 2025. "
+        f"Von Januar bis September 2026 wurden {_de_int(data.get('abgelehnt_jan_sep_2026'))} abgelehnt. "
+        f"Anteil der Ablehnungen an allen Entscheidungen des BAMF: {anteile}. "
+        f"Schutz bekamen 2025 {_de_pct(data.get('gesamtschutzquote_2025_pct'))} %, "
+        f"formell erledigt wurden {_de_pct(data.get('formelle_entscheidungen_2025_pct'))} %. "
+        f"Frühere Jahre, abgelehnt: {_liste(2015, 2019)}."
+    )
+    return [{
+        "indicator_name": "BAMF: abgelehnte Asylanträge in Deutschland je Jahr",
+        "indicator": "dach_bamf_entscheidungen",
+        "country": "DEU", "country_name": "Deutschland",
+        "year": str(fact.get("year") or ""),
+        "display_value": display,
+        "description": " ".join(fact.get("context_notes") or []),
+        "url": fact.get("source_url") or "",
+        "source": fact.get("source_label") or "BAMF",
     }]
 
 
@@ -1111,6 +1181,8 @@ async def search_dach_factbook(analysis: dict) -> dict:
                 continue
             if topic == "bamf_asyl_de":
                 results.extend(_build_bamf_results(fact, matchable))
+            elif topic == "bamf_asylentscheidungen_de":
+                results.extend(_build_bamf_entscheidungen_results(fact, matchable))
             elif topic == "buergergeld_de":
                 results.extend(_build_buergergeld_results(fact, matchable))
             elif topic == "heizungsgesetz_de":

@@ -117,6 +117,7 @@ _AUTHORITATIVE_INDICATORS = (
     "Methodologie-Vergleich AMS-vs-ILO",  # Statistik Austria caveat
     # DACH-Factbook
     "dach_bamf_asyl",
+    "dach_bamf_entscheidungen",
     "dach_buergergeld",
     "dach_buergergeld_counter",
     "dach_heizungsgesetz",

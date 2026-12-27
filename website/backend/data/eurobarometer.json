@@ -3,33 +3,65 @@
   "fetched_at_iso": "2026-09-06",
   "refresh_kadenz": "jaehrlich",
   "kadenz_begruendung": "Das Standard-Eurobarometer erscheint halbjaehrlich (Fruehjahr und Herbst); ein jaehrlicher Refresh-Takt ist die konservative Untergrenze.",
-  "letzte_pruefung": "2026-09-06: NICHT aktualisiert. Die Eurobarometer-Website ist eine JavaScript-Anwendung ohne server-gerenderte Inhalte; die dahinterliegende API (europa.eu/eurobarometer/api/survey/search) antwortet auf alle geprueften Parameter-Varianten mit HTTP 500, weitere Endpunkte mit 404. Statt Zahlen zu schaetzen tragen alle sechs Fakten ihren Erhebungszeitpunkt jetzt ausdruecklich in der Headline.",
-  "source_label": "Eurobarometer (Europäische Kommission, EP) — Standard Eurobarometer 102, Erhebung Herbst 2024. Neuere Wellen sind hier NICHT eingearbeitet.",
+  "letzte_pruefung": "2026-12-27: Nur das Vertrauen in die EU auf Standard-Eurobarometer 106 (Herbst 2026) nachgezogen, EU-27 und Österreich als getrennte Fakten. Die übrigen Fakten sind NICHT geprüft und stehen auf ihrer alten Welle. — 2026-09-06: NICHT aktualisiert. Die Eurobarometer-Website ist eine JavaScript-Anwendung ohne server-gerenderte Inhalte; die dahinterliegende API (europa.eu/eurobarometer/api/survey/search) antwortet auf alle geprueften Parameter-Varianten mit HTTP 500, weitere Endpunkte mit 404. Statt Zahlen zu schaetzen tragen alle sechs Fakten ihren Erhebungszeitpunkt jetzt ausdruecklich in der Headline.",
+  "source_label": "Eurobarometer (Europäische Kommission, EP). Vertrauen in die EU: Welle 106 (Herbst 2026); Zufriedenheit mit der Demokratie: Welle 105 (Frühjahr 2026); alle übrigen Fakten: Welle 102 (Herbst 2024), neuere Wellen sind dort NICHT eingearbeitet.",
   "facts": [
+    {
+      "id": "eb_eu_vertrauen_at_2026",
+      "topic": "eb_eu_vertrauen_at",
+      "scope": "Vertrauen in die Europäische Union, nur Österreich",
+      "year": 2026,
+      "country": "AT",
+      "headline": "STAND HERBST 2026 (Standard-Eurobarometer 106): 55 % der Befragten in Österreich vertrauen der Europäischen Union, 6 Prozentpunkte mehr als im Frühjahr 2026 (49 %). Österreich liegt damit auf Platz 10 der 27 EU-Länder",
+      "data": {
+        "datenstand": "DATENSTAND: Standard-Eurobarometer 106, Herbst 2026, Länderbericht Österreich vom 22.12.2026. Die Wellen erscheinen halbjährlich; spätere Wellen sind in diesem Fakt NICHT enthalten.",
+        "kernsatz_fuer_synthesizer": "Im Herbst 2026 vertraut eine Mehrheit der Befragten in Österreich der EU (55 %). Im Frühjahr 2026 war es mit 49 % keine Mehrheit.",
+        "verlauf_oesterreich": "Vertrauen in die EU, nur Österreich: Herbst 2024 51 %, Frühjahr 2025 55 %, Frühjahr 2026 49 %, Herbst 2026 55 %.",
+        "context": "Deskriptiv: gemessene Anteile, keine Bewertung der EU oder einer Regierung."
+      },
+      "context_notes": [
+        "Rund 1.000 Befragte in Österreich. Unterschiede von zwei bis drei Punkten zwischen zwei Wellen sind nicht zwingend eine Trendwende."
+      ],
+      "claim_phrasings_handled": [
+        "Die Mehrheit der Österreicher vertraut der EU",
+        "Das Vertrauen in die EU steigt in Österreich",
+        "Die Österreicher haben kein Vertrauen mehr in die EU",
+        "Stimmt es, dass in Österreich kaum wer der EU vertraut?"
+      ],
+      "trigger_keywords": [],
+      "trigger_composite": [
+        ["österreich", "bei uns"],
+        [" der eu ", " die eu ", "europäische union", "europäischen union", "eu-vertrauen"],
+        ["vertrauen", "vertraut", "misstrauen", "misstraut"]
+      ],
+      "source_label": "Standard-Eurobarometer 106 (Herbst 2026), Länderbericht Österreich — Vertretung der Europäischen Kommission in Österreich",
+      "source_url": "https://austria.representation.ec.europa.eu/news/eu-umfrage-gestiegenes-vertrauen-der-osterreichischen-bevolkerung-die-eu-2026-12-22_de",
+      "secondary_url": "https://europa.eu/eurobarometer/surveys/detail/3683",
+      "fetched_at_iso": "2026-12-27"
+    },
     {
       "id": "eb_eu_vertrauen_2024",
       "topic": "eb_eu_vertrauen",
-      "scope": "Vertrauen der Bürger:innen in die EU vs nationale Regierungen",
-      "year": 2024,
-      "headline": "STAND HERBST 2024 (Standard Eurobarometer 102), nicht aktuell: Standard Eurobarometer 102 (Herbst 2024): 51 % EU-Vertrauen — höchster Wert seit 2007",
+      "scope": "Vertrauen in die Europäische Union, EU-27",
+      "year": 2026,
+      "headline": "STAND HERBST 2026 (Standard-Eurobarometer 106, Feldzeit 29.10.–22.11.2026): 49 % der Menschen in der EU-27 vertrauen der Europäischen Union, 2 Prozentpunkte weniger als im Frühjahr 2026 (51 %)",
       "data": {
-        "datenstand": "DATENSTAND: Standard Eurobarometer 102, Erhebung Herbst 2024. Neuere Wellen erscheinen halbjaehrlich und sind in diesem Fakt NICHT enthalten — eine Aussage ueber die heutige Stimmungslage laesst sich damit nicht belegen.",
-        "kernsatz_fuer_synthesizer": "WICHTIG: Aussagen 'Vertrauen in die EU sinkt' sind 2024 FALSE. Standard Eurobarometer 102 (Herbst 2024, publiziert Dezember 2024): 51 % der Europäer:innen vertrauen der EU 'eher' (Tend to trust) — höchster Wert seit 2007. Vertrauen in die Europäische Kommission ebenfalls 51 % (+2 PP gegenüber Frühling 2024). Aussage 'EU-Vertrauen kollabiert' nicht zutreffend.",
-        "eu_vertrauen_2024": "EU-Vertrauen Herbst 2024: 51 % 'tend to trust', 43 % 'tend not to trust'. Höchster Vertrauenswert seit 2007. Frühling 2024: 49 %, Herbst 2023: 47 %, langfristiger Trend leicht aufwärts.",
-        "national_vs_eu": "EU-Vertrauen LIEGT typischerweise ÜBER nationalem Vertrauen in DE-Regierung. Herbst 2024: Vertrauen in Bundesregierung DE deutlich unter EU-Vertrauen, Vertrauen in deutschen Bundestag -8 PP gegenüber Vorperiode (besonders starker Rückgang).",
-        "kommissions_vertrauen": "Europäische Kommission Herbst 2024: 51 % 'tend to trust' — höchster Wert seit 2007. Schwesterindikator zum EU-Vertrauen.",
-        "ec_einbettung": "Eurobarometer wird seit 1973 vom Statistischen Amt der EU + Europäischer Kommission durchgeführt. Standard-Eurobarometer 2x/Jahr (Frühling + Herbst). Stichprobe ~26.500 EU-Bürger:innen face-to-face-Interviews. Methodisch konsistent über 50 Jahre.",
-        "context": "EU-Vertrauen schwankt mit Krisen-Wahrnehmung: Eurokrise 2010-13 niedrig (35-40 %), Corona-Krise 2020-21 deutlich erholt, Ukraine-Krieg + Inflation 2022-23 kurzfristig schwach, 2024 historischer Aufwärts-Trend."
+        "datenstand": "DATENSTAND: Standard-Eurobarometer 106, Herbst 2026, 26.336 Befragte in der EU-27, veröffentlicht am 17.12.2026. Die Wellen erscheinen halbjährlich; spätere Wellen sind in diesem Fakt NICHT enthalten.",
+        "kernsatz_fuer_synthesizer": "Das Vertrauen in die EU ist EU-weit zuletzt leicht gesunken, von 51 % im Frühjahr 2026 auf 49 % im Herbst 2026. Ein Tiefstand ist das nicht, im Herbst 2025 waren es 48 %. Ein Zusammenbruch des Vertrauens ist nicht belegt: Seit Herbst 2023 schwankt der Wert zwischen 47 % und 52 %.",
+        "verlauf_eu_27": "Vertrauen in die EU, EU-27 ('neige dazu zu vertrauen'): Herbst 2023 47 %, Frühjahr 2024 49 %, Herbst 2024 51 %, Frühjahr 2025 52 % (höchster Wert seit 2007), Herbst 2025 48 %, Frühjahr 2026 51 %, Herbst 2026 49 %.",
+        "national_vs_eu": "Vergleich mit nationalen Institutionen im Frühjahr 2026 (Eurobarometer 105, EU-27): Der EU vertrauen 51 %, der eigenen Regierung und dem eigenen Parlament je 37 %.",
+        "context": "Deskriptiv: gemessene Anteile, keine Bewertung der EU oder einer Regierung."
       },
       "context_notes": [
-        "Eurobarometer-Methodik: face-to-face, ~1.000 Befragte pro Land. 'Tend to trust'-Skala (binär), keine Granularität.",
-        "Differenzierung Vertrauen in 'die EU' (abstrakt) vs Vertrauen in EU-Kommission (Institution) vs in EU-Parlament — alle drei werden separat erhoben.",
-        "Standard-Eurobarometer-Ergebnisse sind frei verfügbar; Special-Eurobarometer (zu Spezial-Themen) ebenso. PDF-Reports + Datentabellen auf europa.eu/eurobarometer."
+        "Eurobarometer-Methodik: rund 1.000 Befragte je Land. Unterschiede von zwei bis drei Punkten zwischen zwei Wellen sind nicht zwingend eine Trendwende.",
+        "Das Vertrauen in die EU, in die Europäische Kommission und in das Europäische Parlament wird getrennt erhoben."
       ],
       "claim_phrasings_handled": [
         "Vertrauen der Bürger in die EU sinkt",
         "EU-Vertrauen ist auf Tiefstand",
-        "Die EU verliert das Vertrauen ihrer Bürger"
+        "Die EU verliert das Vertrauen ihrer Bürger",
+        "Laut Eurobarometer vertrauen 49 Prozent der EU",
+        "Traut der EU überhaupt noch wer? Das Vertrauen in die EU ist doch im Keller"
       ],
       "trigger_keywords": [
         "eu vertrauen", "vertrauen eu",
@@ -39,11 +71,12 @@
       ],
       "trigger_composite": [
         [" eu ", "europäische union", "europaeische union", "eu-buerger", "eu-bürger", "europäer", "europaeer"],
-        ["vertrauen", "misstrauen", "skepsis", "kritisch", "zuspruch", "akzeptanz", "kollabiert", "sinkt", "tiefstand"]
+        ["vertrauen", "vertraut", "misstrauen", "misstraut", "skepsis", "kritisch", "zuspruch", "akzeptanz", "kollabiert", "sinkt", "tiefstand"]
       ],
-      "source_label": "Standard Eurobarometer 102 (Herbst 2024) — Europäische Kommission",
-      "source_url": "https://europa.eu/eurobarometer/surveys/detail/3215",
-      "secondary_url": "https://www.eureporter.co/politics/eurobarometer/2024/12/04/new-eurobarometer-survey-shows-record-high-trust-in-the-eu-in-recent-years/"
+      "source_label": "Standard-Eurobarometer 106 (Herbst 2026) — Europäische Kommission",
+      "source_url": "https://europa.eu/eurobarometer/surveys/detail/3683",
+      "secondary_url": "https://germany.representation.ec.europa.eu/nachrichten-und-veranstaltungen/pressemitteilungen/nationales-eurobarometer-das-gefuhl-europaer-zu-sein-ist-nach-wie-vor-stark-2026-12-21_de",
+      "fetched_at_iso": "2026-12-27"
     },
     {
       "id": "eb_top_themen_2024",
@@ -138,7 +171,7 @@
         "kernsatz_fuer_synthesizer": "Aussagen wie 'Die Demokratie in Europa kollabiert' oder 'Die Bürger sind unzufrieden mit der Demokratie' brauchen Differenzierung. Amtliche Eurobarometer-Tabellen: (1) EU-27 insgesamt sind 60 % mit dem Funktionieren der Demokratie im eigenen Land zufrieden (Frühjahr 2026), gegenüber 55 % im Herbst 2024 und 56 % im Winter 2021/22 — also mehrheitlich zufrieden, mit Schwankung statt Absturz. (2) Die nationale Spanne ist groß: Dänemark 91 %, Luxemburg 88 %, Schweden 85 %, Finnland 81 %, Irland 78 % oben; Griechenland 28 %, Zypern 36 %, Rumänien 45 % unten. Deutschland 61 %, Österreich 65 %, Frankreich 56 %. (3) Demokratie-Zufriedenheit ist NICHT Regierungs-Zufriedenheit: Dem nationalen Parlament vertrauen EU-weit 37 %, der nationalen Regierung 37 %, politischen Parteien 25 % — deutlich weniger als die 60 % Demokratie-Zufriedenheit. Wer beide Größen gleichsetzt, vergleicht zwei verschiedene Fragen.",
         "eu_verlauf": "EU-27, Anteil zufrieden mit dem Funktionieren der Demokratie im eigenen Land (SD18a, Total 'Satisfied'): Winter 2021/22 56 %, Herbst 2023 55 %, Frühjahr 2024 58 %, Herbst 2024 55 %, Frühjahr 2026 60 %.",
         "laender_spanne_2026": "Frühjahr 2026: DK 91 %, LU 88 %, SE 85 %, FI 81 %, IE 78 %; AT 65 %, DE 61 %, FR 56 %; RO 45 %, CY 36 %, EL 28 %.",
-        "vertrauen_vs_zufriedenheit": "Eurobarometer 105, QA6 'neige dazu zu vertrauen', EU-27: Gesundheitspersonal 83 %, Lehrkräfte 80 %, Wissenschaft 79 %, Armee 77 %, Polizei 74 %, regionale und lokale Behörden 63 %, Justiz 58 %, NATO 52 %, EU 51 %, UNO 49 %, Medien 43 %, nationales Parlament 37 %, nationale Regierung 37 %, politische Parteien 25 %.",
+        "vertrauen_vs_zufriedenheit": "Eurobarometer 105, QA6 'neige dazu zu vertrauen', EU-27: Gesundheitspersonal 83 %, Lehrkräfte 80 %, Wissenschaft 79 %, Armee 77 %, Polizei 74 %, regionale und lokale Behörden 63 %, Justiz 58 %, NATO 52 %, UNO 49 %, Medien 43 %, nationales Parlament 37 %, nationale Regierung 37 %, politische Parteien 25 %.",
         "context": "Die Demokratie als System hat eine solide Mehrheit hinter sich; konkrete Regierungen, Parlamente und Parteien werden deutlich kritischer bewertet und schwanken stärker. Eine pauschale 'Demokratie-Krise' lässt sich aus diesen Zahlen nicht ableiten, ein Gleichsetzen von Regierungs- und Demokratie-Zufriedenheit ebenso wenig."
       },
       "context_notes": [

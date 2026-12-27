@@ -456,14 +456,86 @@
       ]
     },
     {
+      "id": "atomwaffen_einsatzbereit_2026",
+      "topic": "atomwaffen_einsatzbereit_konsens",
+      "scope": "SIPRI 2026: stationierte (einsatzbereite) Sprengköpfe je Staat",
+      "year": 2026,
+      "source_url": "https://www.sipri.org/yearbook/2026/08",
+      "secondary_url": "https://fas.org/initiative/status-world-nuclear-forces/",
+      "source_label": "SIPRI Yearbook 2026, Tabelle 8A.1 (Stand Januar 2026) + Federation of American Scientists, Status of World Nuclear Forces 2026",
+      "headline": "SIPRI Yearbook 2026 (Stand Januar 2026), einsatzbereite, also stationierte Atomsprengköpfe: Russland 1.796, USA 1.770, weltweit 4.012. Russland hat auch hier mehr als die USA, der Abstand beträgt 26 Sprengköpfe",
+      "data": {
+        "bedeutung": "Stationiert heißt bei SIPRI: auf Raketen montiert oder auf Stützpunkten mit einsatzfähigen Trägersystemen gelagert.",
+        "hohe_alarmbereitschaft": "Von den stationierten Sprengköpfen sind nach SIPRI-Schätzung 2.100 bis 2.200 in hoher Alarmbereitschaft auf ballistischen Raketen, nahezu alle bei Russland und den USA.",
+        "context": "Deskriptiv, keine Wertung."
+      },
+      "context_notes": [
+        "Zählt man gelagerte, aber einsetzbare Sprengköpfe dazu (militärischer Bestand), kommt Russland auf 4.400 und die USA auf 3.700. Die Reihenfolge bleibt gleich.",
+        "SIPRI weist darauf hin, dass die Daten für Januar 2026 alle früher veröffentlichten SIPRI-Zahlen ersetzen."
+      ],
+      "claim_phrasings_handled": [
+        "Die USA haben mehr einsatzbereite Atomwaffen als Russland",
+        "Wie viele Atomwaffen sind weltweit einsatzbereit?",
+        "Russland hat mehr stationierte Atomsprengköpfe als die USA",
+        "Wie viele Atombomben könnten die Russen sofort abschießen?",
+        "Stimmt es, dass 2000 Atomraketen in Alarmbereitschaft sind?"
+      ],
+      "trigger_keywords": [],
+      "trigger_composite": [
+        [
+          "atomwaffe",
+          "atomsprengk",
+          "atombombe",
+          "atomrakete",
+          "kernwaffe",
+          "nuklearwaffe",
+          "nuklearsprengk",
+          "nukleare sprengk"
+        ],
+        [
+          "einsatzbereit",
+          "einsatzfähig",
+          "gefechtsbereit",
+          "alarmbereit",
+          "abschussbereit",
+          "sofort abschießen",
+          "sofort abfeuern",
+          "sofort einsetzen"
+        ]
+      ],
+      "trigger_all": [
+        [
+          [
+            "atomwaffe",
+            "atomsprengk",
+            "atombombe",
+            "atomrakete",
+            "kernwaffe",
+            "nuklearwaffe",
+            "nuklearsprengk",
+            "nukleare sprengk"
+          ],
+          [
+            "stationiert"
+          ],
+          [
+            " mehr ",
+            "weltweit",
+            "wie viele",
+            "sprengk"
+          ]
+        ]
+      ]
+    },
+    {
       "id": "atomwaffen_faktoide_2026",
       "topic": "atomwaffen_faktoide_konsens",
-      "scope": "SIPRI 2024 Atomwaffen-Bestand-Daten + 9 Atomwaffen-Staaten + AT-TPNW-Beitritt 2018",
+      "scope": "SIPRI 2026 Atomwaffen-Gesamtbestand + 9 Atomwaffen-Staaten + AT-TPNW-Beitritt 2018",
       "year": 2026,
-      "source_url": "https://www.sipri.org/yearbook/2024/07",
+      "source_url": "https://www.sipri.org/yearbook/2026/08",
       "secondary_url": "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XXVI-9&chapter=26",
-      "source_label": "SIPRI Stockholm International Peace Research Institute Yearbook 2024 World Nuclear Forces + UN Treaty on the Prohibition of Nuclear Weapons TPNW + AT-Außenministerium Atomwaffen-Politik + ICRC Internationales Komitee vom Roten Kreuz Humanitäre Konsequenzen Atomwaffen 2013-2014 Konferenzen Wien + Federation of American Scientists FAS",
-      "headline": "SIPRI Yearbook 2026 (Stand Januar 2026): 12.187 Atomwaffen weltweit, davon 9.745 in militärischen Beständen; USA (5.042) und Russland (5.420) halten knapp 86 % des Gesamtbestands; 9 Atomwaffen-Staaten (USA, RU, CN, FR, UK, IND, PAK, ISR, NK); AT-Beitritt zum UN Treaty on the Prohibition of Nuclear Weapons (TPNW) am 8.5.2018 + Wien-Aktionsplan Juni 2022",
+      "source_label": "SIPRI Stockholm International Peace Research Institute Yearbook 2026 World Nuclear Forces + UN Treaty on the Prohibition of Nuclear Weapons TPNW + AT-Außenministerium Atomwaffen-Politik + ICRC Internationales Komitee vom Roten Kreuz Humanitäre Konsequenzen Atomwaffen 2013-2014 Konferenzen Wien + Federation of American Scientists FAS",
+      "headline": "SIPRI Yearbook 2026 (Stand Januar 2026), Gesamtbestand samt ausgemusterter Sprengköpfe: 12.187 Atomwaffen weltweit, davon 9.745 in militärischen Beständen; Russland 5.420, USA 5.042, zusammen knapp 86 % des Gesamtbestands; 9 Atomwaffen-Staaten (USA, RU, CN, FR, UK, IND, PAK, ISR, NK); AT-Beitritt zum UN Treaty on the Prohibition of Nuclear Weapons (TPNW) am 8.5.2018 + Wien-Aktionsplan Juni 2022",
       "data": {
         "kernsatz_fuer_synthesizer": "WICHTIG: Globaler Atomwaffen-Bestand ist dokumentiert + AT verfolgt aktive Atomwaffen-Verbots-Politik. Empirische + rechtliche Lage: (1) SIPRI YEARBOOK 2026 ATOMWAFFEN-BESTAND (Tabelle 8A.1, Stand Januar 2026): 12.187 Atomwaffen weltweit als Gesamtbestand. Aufteilung des Gesamtbestands: Russland 5.420, USA 5.042, China 620 (im Aufbau, Ziel 1.500 bis 2030 nach US-Verteidigungsministerium — keine SIPRI-Zahl), Frankreich 370, UK 225, Indien 190, Pakistan 170, Israel 90 (geschätzt, kein offizielles Statement), Nordkorea 60 (geschätzt). ZWEI BEZUGSGRÖSSEN, die oft vermischt werden: Am Gesamtbestand halten USA und Russland zusammen knapp 86 %, an den militärischen Beständen (9.745) rund 83 %. Beim Zitieren immer dazusagen, welche gemeint ist. (2) NEUN ATOMWAFFEN-STAATEN: anerkannte 5 NWS unter NPT (USA, RU, UK, FR, CN — UN-Sicherheitsrats-Vetomächte) + 4 Nicht-NPT-Staaten mit Waffen (IND, PAK, ISR — letzteres nie offiziell bestätigt, NK — 2003 NPT-Austritt). (3) STATIONIERUNGS-ZUSTAND (Januar 2026): 9.745 Sprengköpfe in militärischen Beständen (einsetzbar oder reserviert), 4.012 davon stationiert auf Raketen und Flugzeugen, und nach SIPRI-Schätzung 2.100 bis 2.200 der stationierten Sprengköpfe in hoher Alarmbereitschaft auf ballistischen Raketen — nahezu alle davon bei Russland und den USA, kleinere Zahlen bei Frankreich und dem UK. GEGENLÄUFIGE RICHTUNGEN: Der Gesamtbestand sinkt (2025: 12.241, 2026: 12.187), weil Russland und die USA ausgemusterte Sprengköpfe zerlegen; die militärischen Bestände steigen dagegen (2025: 9.614, 2026: 9.745). 'Die Zahl der Atomwaffen sinkt' und 'sie steigt' sind beide belegbar, je nach Bezugsgröße. (4) AT-POSITION: AT-Beitritt zum UN Treaty on the Prohibition of Nuclear Weapons (TPNW) am 8.5.2018 (Ratifizierung). TPNW in Kraft 22.1.2021 nach 50. Ratifizierung. AT-Federführung beim 'Humanitarian Initiative on Nuclear Weapons' seit 2013-2014 (3 Konferenzen Oslo, Nayarit, Wien). 1. TPNW-Vertragsstaaten-Konferenz Wien 21.-23.6.2022 mit AT-Vorsitz + Wien-Aktionsplan-Verabschiedung. AT-Aussenministerium aktive Förderung universeller TPNW-Beitritt. (5) NPT-VS-TPNW: NPT (Nichtverbreitungsvertrag 1968, in Kraft 1970): legitimiert Atomwaffen-Status der 5 NWS. TPNW (2017): verbietet Atomwaffen kategorisch. KEIN NWS oder NATO-Mitgliedstaat ist TPNW-Vertragsstaat (NATO-Klausel zur nuklearen Abschreckung). DE + viele EU-NATO-Mitglieder NICHT TPNW, nur AT + IRL als EU-Mitgliedstaaten. (6) Faktencheck-relevant: Aussagen wie 'es gibt nur 5 Atomwaffen-Staaten' verkennen Indien/Pakistan/Israel/Nordkorea (9 total). Aussagen wie 'USA hat doppelt so viele wie Russland' sind falsch; Russland hat mehr, 5.420 gegen 5.042 im Gesamtbestand. Pack zitiert SIPRI-Datenbasis + Vertrags-Status-Faktenlage, distanziert sich von Pro/Contra-Atomwaffen-Wertung.",
         "sipri_2026_bestand": "SIPRI Yearbook 2026, Tabelle 8A.1 (Stand Januar 2026). Russland 5.420 Gesamtbestand (1.796 stationiert + 2.604 gelagert = 4.400 militärischer Bestand, dazu 1.020 ausgemustert). USA 5.042 Gesamtbestand (1.770 stationiert + 1.930 gelagert = 3.700 militärischer Bestand, dazu 1.342 ausgemustert). China 620, Frankreich 370, UK 225, Indien 190, Pakistan 170, Israel 90 (geschätzt), Nordkorea 60 (geschätzt). Welt-Gesamtbestand 12.187, militärische Bestände 9.745, davon 4.012 stationiert. SIPRI weist ausdrücklich darauf hin, dass die Januar-2026-Daten alle früher veröffentlichten SIPRI-Zahlen ersetzen.",
@@ -473,7 +545,7 @@
         "context": "Pack ist empirisch-deskriptiv + rechtlich-deskriptiv. Pack distanziert sich von Pro/Contra-Atomwaffen-Wertung."
       },
       "context_notes": [
-        "Russland hat mehr Atomwaffen als die USA (5.420 vs. 5.042 im Gesamtbestand, SIPRI Januar 2026) — der populaere Irrtum 'USA hat doppelt so viele' ist falsch.",
+        "Russland hat mehr Atomwaffen als die USA: 5.420 gegen 5.042 im Gesamtbestand samt ausgemusterter Sprengköpfe (SIPRI Januar 2026) — der populaere Irrtum 'USA hat doppelt so viele' ist falsch.",
         "9 Atomwaffen-Staaten: 5 NPT-anerkannte + 4 außerhalb NPT (IND, PAK, ISR, NK) — KEIN Land mehr.",
         "AT ist einer der wenigen EU-Staaten + AT war Federführer bei TPNW-Initiative — Wien-Konferenzen 2014 + 2022 wichtig."
       ],
