@@ -839,6 +839,7 @@ jobs:
             tests/test_verneinte_schwelle.py \
             tests/test_schlussformel_gegen_schwelle.py \
             tests/test_pattern_a_generische_attribution.py \
+            tests/test_superlativ_traeger.py \
             tests/test_pattern_k_dismissals.py \
             tests/test_llm_auth_probe.py \
             tests/test_verdict_cache_polarity.py \
