@@ -31,7 +31,8 @@ Topics (13):
     Ratifizierung 8.5.2018 + Wien-Konferenz 2022)
   - bundesheer_personal_krise_konsens (55.000 = Mobilmachungsstärke samt
     Miliz; Personalstände je Gruppe mit Stichtag;
-    Verteidigungsbudget 1,0 % BIP; Aufbauplan 2032 für 1,5 % BIP)
+    Verteidigungsbudget 2024 rund 1 % des BIP mit Heerespensionen;
+    2 % bis 2032 sind Ziel des Regierungsprogramms, nicht Gesetz)
   - sky_shield_beitritts_diskurs_konsens (AT-ESSI-Beitritt 7.7.2023;
     neutralitäts-rechtlich umstritten; KEINE VfGH-Vorlage 2024)
   - russland_bedrohungs_empirie_konsens (DSN 2024 + RAND 2024:
