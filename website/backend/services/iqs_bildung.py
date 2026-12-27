@@ -13,7 +13,8 @@ Pack-Snapshot 2026-05-23, seither ergänzt, enthält 11 Kern-Facts:
   - lehrkraefte_pensionierung_at_konsens (132.000 VAE + 32.000 Pension
     bis 2030, -34 % Studienanfänger Lehramt 2014-2024)
   - bildungsausgaben_at_konsens (4,7 % BIP Primar bis Tertiär = OECD-Schnitt)
-  - ganztagsschule_at_konsens (33 % Pflichtschüler, Wien-Spread)
+  - ganztagsschule_at_konsens (österreichweite Quote, 30,9 % 2023/24)
+  - ganztagsschule_bundeslaender (Quote je Bundesland)
   - klassengroesse_dach_konsens (AT 19/22 Schüler:innen, OECD 21/23)
   - migrant_leistungs_spread_at_konsens (PISA-Spread 50-75 Punkte,
     DESKRIPTIV ohne Ursachen-Aussage — strikter Politik-Tabu-Guard)

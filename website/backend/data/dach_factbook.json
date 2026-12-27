@@ -279,7 +279,10 @@
       "data": {
         "klima_definition": "Wissenschaftliche Definition Klima: Statistik der Wetterereignisse über mindestens 30 Jahre (WMO-Standard).",
         "wmo_referenzperiode": "1991-2020 (aktuell)",
-        "kalter_winter_2025_de_befund": "Winter 2024/2025 Deutschland war ~ -0,8 °C unter dem Mittel der Periode 1991-2020 — aber +1,3 °C über dem Mittel 1961-1990 (Klimanormalperiode).",
+        "winter_2024_25_de_befund": "Der Winter 2024/25 war in Deutschland trotz markanter Frostphasen mild: 2,1 °C im Mittel, das sind 1,9 Grad mehr als 1961-1990 (0,2 °C) und 0,7 Grad mehr als 1991-2020 (1,4 °C). Am 18.2.2025 wurden in Deutschneudorf-Brüderwiese -19,7 °C gemessen (DWD, erste Auswertung vom 27.2.2025).",
+        "winter_2024_25_de_quelle": "https://www.dwd.de/DE/presse/pressemitteilungen/DE/2025/20250227_pm_winter_news.html",
+        "kalter_monat_2018_de_befund": "Februar 2018 in Deutschland: -1,7 °C, 2,1 Grad unter dem Mittel 1961-1990 (DWD).",
+        "kalter_monat_2018_de_quelle": "https://www.dwd.de/DE/presse/pressemitteilungen/DE/2018/20180227_deutschlandwetter_februar_news.html",
         "globale_temperatur_anomalie_2024_celsius": 1.55,
         "globale_temperatur_anomalie_2024_quelle": "Copernicus / NASA GISS / Berkeley Earth (alle übereinstimmend)",
         "letzte_10_waermste_jahre": "Alle 10 wärmsten Jahre seit Messbeginn 1880 liegen NACH 2014 (Berkeley Earth).",
@@ -357,7 +360,7 @@
       },
       "context_notes": [
         "STRUKTURELL FALSCH (Klima-Skeptiker-Klassiker): 'Klimawandel ist nicht real, weil es kalten Winter gab.' Das verwechselt Wetter mit Klima — Klima ist die Statistik des Wetters über mindestens 30 Jahre (WMO-Definition).",
-        "Selbst kalte Wintermonate liegen über dem Mittel der Klimanormalperiode 1961-1990 — der Trend ist trotz Variabilität klar warming.",
+        "Einzelne Monate fallen weiterhin kälter aus als das Mittel 1961-1990, etwa der Februar 2018 in Deutschland (2,1 Grad darunter, DWD). Das ändert nichts am Trend: Der Winter 2024/25 war trotz markanter Frostphasen 1,9 Grad wärmer als dieses Mittel (DWD).",
         "2024 war global +1,55 °C über dem vorindustriellen Mittel (Copernicus). Die letzten 10 wärmsten Jahre seit 1880 liegen ALLE nach 2014.",
         "STRUKTURELL FALSCH (Hiatus-Mythos): 'Globale Temperatur steigt seit 1998 nicht mehr.' Cherry-Picking — 1998 war extremes El-Niño-Jahr. Trend seit 1998 = +0,20 °C/Dekade laut NASA GISS, IPCC AR6 widerlegt 'Hiatus'-These dezidiert. 12 der 13 wärmsten Jahre liegen nach 1998.",
         "Eine Behauptung wie 'Klimawandel nicht real wegen kaltem Winter' ist FALSCH — verdict 'false' mit Confidence 0.95.",

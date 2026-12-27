@@ -7,7 +7,7 @@ import os
 
 from services._topic_match import find_matching_items, load_items
 from services._notizen import prompt_notizen
-from services._fmt import de_int
+from services._fmt import de_int, de_num
 
 logger = logging.getLogger("evidora")
 
@@ -85,19 +85,16 @@ async def search_transport(analysis: dict) -> dict:
             description = d.get("context", "") + " " + notes_joined
         elif topic == "verkehr_co2":
             display = (
-                f"Verkehrs-CO2 Österreich 2024: "
-                f"{d.get('co2_verkehr_at_2024_mio_t')} Mio. t "
-                f"(1990: {d.get('co2_verkehr_at_1990_mio_t')} Mio. t; "
-                f"2005-Peak: {d.get('co2_verkehr_at_2005_peak_mio_t')} Mio. t). "
-                f"Verkehr = {d.get('anteil_verkehr_an_thg_at_pct_2024')} % der "
-                f"AT-Treibhausgase. Pkw verursachen "
-                f"{d.get('anteil_pkw_an_verkehrs_co2_pct_2024')} % der "
-                f"Verkehrs-CO2, Lkw {d.get('anteil_lkw_an_verkehrs_co2_pct_2024')} %, "
-                f"Flugverkehr {d.get('anteil_flugverkehr_at_emissionen_pct_2024')} %. "
+                f"{fact.get('headline', '?')}. "
+                f"Inlandsflüge rund {de_num(d.get('inlandsfluege_mio_t'))} Mio. t; "
+                f"internationale Flüge zählen nicht zur österreichischen Bilanz. "
                 f"Modal-Split AT: {d.get('modal_split_pkw_at_pct')} % Pkw, "
                 f"{d.get('modal_split_oeffi_at_pct')} % ÖV, "
                 f"{d.get('modal_split_rad_fuss_at_pct')} % Rad/Fuß."
             )
+            description = d.get("context", "") + " " + notes_joined
+        elif topic == "verkehr_co2_entwicklung":
+            display = f"{fact.get('headline', '?')}. {d.get('entwicklung', '')}"
             description = d.get("context", "") + " " + notes_joined
         elif topic == "klimaticket":
             # Bis zum 20.10.2026 las dieser Zweig SECHS Felder, die es in

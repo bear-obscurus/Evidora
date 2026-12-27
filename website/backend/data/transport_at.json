@@ -89,28 +89,127 @@
       ]
     },
     {
+      "id": "verkehr_co2_entwicklung_at",
+      "topic": "verkehr_co2_entwicklung",
+      "scope": "Treibhausgas-Emissionen des Verkehrs in Österreich im Zeitverlauf 1990 bis 2024",
+      "year": 2024,
+      "headline": "Treibhausgas-Emissionen des Verkehrs in Österreich: seit 2005 um 21 % gesunken (von 24,6 auf 19,5 Mio. t im Jahr 2024), gegenüber 1990 (13,8 Mio. t) um 42 % gestiegen",
+      "data": {
+        "entwicklung": "Verkehr in Österreich, Mio. t CO2-Äquivalent: 1990 13,8; 2005 24,6; 2019 24,3; 2023 20,1; 2024 19,5. Veränderung bis 2024: seit 2005 -21 %, seit 1990 +42 %, seit 2023 -2,7 %.",
+        "context": "Der höchste Wert der Jahre 2005 bis 2024 war 2005. Die Verkehrsemissionen bestehen fast ganz aus CO2 (2024: 19,1 Mio. t). Internationale Flüge sind nicht enthalten."
+      },
+      "context_notes": [
+        "Korrigiert 2026-12-27: Die Entwicklung stand mit falschen Mengen für 2005 und 2024 im Fakt zu den Anteilen und ist jetzt ein eigener Beleg."
+      ],
+      "claim_phrasings_handled": [
+        "Die CO2-Emissionen des Verkehrs in Österreich sind seit 2005 gesunken",
+        "Der Verkehr in Österreich stößt heute mehr CO2 aus als 1990",
+        "Der Verkehr verursacht mehr CO2 als 1990",
+        "Verkehrs-Emissionen gestiegen",
+        "Die Abgase vom Verkehr in Österreich werden immer mehr",
+        "Die Verkehrsemissionen sinken nicht",
+        "Verkehr CO2 Österreich Entwicklung seit 1990"
+      ],
+      "trigger_keywords": [],
+      "trigger_all": [
+        [
+          [
+            "verkehr"
+          ],
+          [
+            "co2",
+            "emission",
+            "treibhausgas",
+            "thg",
+            "abgas"
+          ],
+          [
+            "österreich",
+            " at "
+          ],
+          [
+            "seit",
+            "1990",
+            "2005",
+            "steig",
+            "stieg",
+            "sink",
+            "sank",
+            "gesunken",
+            "rückgang",
+            "anstieg",
+            "zugenommen",
+            "abgenommen",
+            "immer mehr",
+            "immer weniger",
+            "mehr co2",
+            "weniger co2",
+            "entwicklung"
+          ]
+        ],
+        [
+          [
+            "verkehr"
+          ],
+          [
+            "co2",
+            "emission",
+            "treibhausgas",
+            "thg"
+          ],
+          [
+            "1990",
+            "2005"
+          ]
+        ],
+        [
+          [
+            "verkehrs-co2",
+            "co2 verkehr",
+            "verkehrs-emission",
+            "verkehrsemission",
+            "emissionen des verkehrs"
+          ],
+          [
+            "steig",
+            "stieg",
+            "sink",
+            "sank",
+            "gesunken",
+            "rückgang",
+            "anstieg",
+            "zugenommen",
+            "abgenommen"
+          ]
+        ]
+      ],
+      "source_label": "Umweltbundesamt, Bundesländer-Luftschadstoff-Inventur 1990–2024 (REP-1038), Summe der neun Bundesländer",
+      "source_url": "https://www.umweltbundesamt.at/fileadmin/site/publikationen/rep1038.pdf",
+      "secondary_url": "https://www.umweltbundesamt.at/klima/treibhausgase"
+    },
+    {
       "id": "verkehr_co2_at_2024",
       "topic": "verkehr_co2",
-      "scope": "CO2-Emissionen Verkehr Österreich + EU-Vergleich",
+      "scope": "Treibhausgas-Emissionen des Verkehrs in Österreich 2024 und Anteile der Verkehrsmittel",
       "year": 2024,
-      "headline": "Verkehrs-CO2-Emissionen Österreich 2024",
+      "headline": "Pkw verursachen in Österreich mehr als die Hälfte der Verkehrsemissionen (64 %), schwere Nutzfahrzeuge (Lkw) 25 % und leichte Nutzfahrzeuge (Lieferwagen) 9 %; der gesamte Verkehr verursachte 2024 19,5 Mio. t, 29 % aller Treibhausgase",
       "data": {
-        "co2_verkehr_at_2024_mio_t": 22.9,
-        "co2_verkehr_at_1990_mio_t": 13.7,
-        "co2_verkehr_at_2005_peak_mio_t": 27.8,
-        "anteil_verkehr_an_thg_at_pct_2024": 28,
-        "anteil_pkw_an_verkehrs_co2_pct_2024": 42,
-        "anteil_lkw_an_verkehrs_co2_pct_2024": 33,
-        "anteil_flugverkehr_at_emissionen_pct_2024": 3,
+        "co2_verkehr_at_2024_mio_t": 19.5,
+        "anteil_verkehr_an_thg_at_pct_2024": 29,
+        "anteil_pkw_an_verkehrs_co2_pct_2024": 64,
+        "anteil_schwere_nutzfahrzeuge_an_verkehrs_co2_pct_2024": 25,
+        "anteil_leichte_nutzfahrzeuge_an_verkehrs_co2_pct_2024": 9,
+        "inlandsfluege_mio_t": 0.03,
+        "internationale_fluege_2023_mio_t": 2.65,
         "modal_split_pkw_at_pct": 67,
         "modal_split_oeffi_at_pct": 18,
         "modal_split_rad_fuss_at_pct": 12,
-        "context": "Verkehrs-CO2 in AT 2024: 22,9 Mio. t — 67 % über dem 1990-Niveau (13,7 Mio. t), aber 18 % unter dem 2005-Peak (27,8 Mio. t). Verkehr ist mit 28 % am Gesamt-THG-Aufkommen größter Sektor. Pkw-Verkehr verursacht 42 % der Verkehrs-CO2; Lkw 33 %; Flugverkehr nur 3 %."
+        "context": "Der Verkehr verursachte 2024 in Österreich 19,5 Mio. t CO2-Äquivalent, 29 % der gesamten 66,6 Mio. t. Mehr kam nur aus Energie und Industrie (29,0 Mio. t). Pkw verursachen 64 % der Verkehrsemissionen, also mehr als die Hälfte, schwere Nutzfahrzeuge 25 %, leichte Nutzfahrzeuge 9 %. Inlandsflüge machen rund 0,03 Mio. t aus. Internationale Flüge (2023: 2,65 Mio. t) zählen nicht zur österreichischen Bilanz."
       },
       "context_notes": [
-        "Boulevard-Behauptungen wie 'Klimakleber sollen Lkw blockieren, nicht Autos' verkennen die Strukturanteile: Pkw verursachen 42 % der Verkehrs-CO2, Lkw 33 %.",
+        "Boulevard-Behauptungen wie 'Klimakleber sollen Lkw blockieren, nicht Autos' verkennen die Strukturanteile: Pkw verursachen 64 % der Verkehrsemissionen, schwere Nutzfahrzeuge 25 %.",
         "Modal-Split AT: 67 % Pkw, 18 % öffentlicher Verkehr, 12 % aktive Mobilität (Rad+Fuß) — bei Zielwerten der Klimastrategie 2030 müsste Pkw auf 50 %, ÖV auf 25 % verschoben werden.",
-        "Inland-Flugverkehr: nur 3 % der Verkehrs-CO2 — Symbol-Wert hoch, faktischer Reduktions-Hebel klein."
+        "Korrigiert 2026-12-27: Menge, Anteil am Gesamtausstoß und Aufteilung auf Pkw, Nutzfahrzeuge und Flüge waren falsch und folgen jetzt dem Umweltbundesamt. Der Modal Split ist unverändert und nicht nachgeprüft."
       ],
       "claim_phrasings_handled": [
         "CO2 Verkehr Österreich",
@@ -149,9 +248,9 @@
           " at "
         ]
       ],
-      "source_label": "Umweltbundesamt Klimaschutzbericht 2025 + Eurostat env_air_gge",
-      "source_url": "https://www.umweltbundesamt.at/",
-      "secondary_url": "https://ec.europa.eu/eurostat/databrowser/view/env_air_gge",
+      "source_label": "Umweltbundesamt, Treibhausgas-Inventur 2024 (Menge, Anteil) und NowCast Verkehr 2024 (REP-0987, Tabelle 15: Aufteilung)",
+      "source_url": "https://www.umweltbundesamt.at/klima/treibhausgase",
+      "secondary_url": "https://www.umweltbundesamt.at/fileadmin/site/publikationen/rep0987.pdf",
       "trigger_all": [
         [
           [

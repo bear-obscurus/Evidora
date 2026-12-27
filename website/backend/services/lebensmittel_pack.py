@@ -20,6 +20,8 @@ Topics (10):
     Monaten, AAP/RKI/WHO konsistent)
   - kuehlschrank_eier_lagerung_konsens (NUANCED — EU-Eier mit
     Cuticula vs. USA-Eier gewaschen; regionaler Unterschied)
+  - verbrauchsdatum_abgelaufen (nach Ablauf nicht mehr essen,
+    EU-Verordnung 1169/2011, Artikel 24)
   - mhd_verbrauchsdatum_konsens (TRUE — MHD ≠ Verbrauchsdatum;
     EU-Verordnung 1169/2011)
   - wuerstchen_kinder_erstickungsrisiko_konsens (TRUE — AAP-Daten:
