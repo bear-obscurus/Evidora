@@ -518,6 +518,11 @@ jobs:
     #                                  26.12.2026)
     #   - test_muster_n_prozentspannen (Muster N las die 35 aus "35–40 %" als
     #                                  Anzahl, 26.12.2026)
+    #   - test_zahlen_anderer_art     (Pattern G2 las die Schwelle aus
+    #                                  "überlastet (>40 % des Einkommens)" als
+    #                                  Wert, Pattern E verglich "über 50"
+    #                                  (Alter) mit "365 Tagen"; beides drehte
+    #                                  live Urteile um, 27.12.2026)
     #   - test_feldzugriffe_services  (QA50I: wcag22.py las total_criteria,
     #                                  das #267 entfernt hatte — der Service
     #                                  lieferte '? Success Criteria' und das
@@ -673,6 +678,7 @@ jobs:
     #   - test_geringfuegig_realloehne_pack (drei neue Arbeitsmarkt-Fakten:
     #                                  Geringfuegigkeitsgrenze, Zuverdienst
     #                                  bei Arbeitslosigkeit, Realloehne;
+    #                                  dazu die Ausnahme ab 50 als eigener Beleg;
     #                                  Phrasing -> eigener Fakt, keine
     #                                  Fremdtreffer gegen alle Phrasings)
     #   - test_analyse_jahresfilter   (Jahres-Nachfilter der Analyse-Stufe:
@@ -839,6 +845,7 @@ jobs:
             tests/test_verneinte_schwelle.py \
             tests/test_schlussformel_gegen_schwelle.py \
             tests/test_pattern_a_generische_attribution.py \
+            tests/test_superlativ_traeger.py \
             tests/test_pattern_k_dismissals.py \
             tests/test_llm_auth_probe.py \
             tests/test_verdict_cache_polarity.py \
@@ -973,6 +980,7 @@ jobs:
             tests/test_pattern_e_h_prozentwerte.py \
             tests/test_pattern_e_millionen.py \
             tests/test_muster_n_prozentspannen.py \
+            tests/test_zahlen_anderer_art.py \
             tests/test_tippfehler_toleranz.py \
             tests/test_frontend_cache_header.py \
             tests/test_englisch_trigger.py \
@@ -1022,6 +1030,7 @@ jobs:
             tests/test_easie_amtliche_werte.py \
             tests/test_wehrdienstreform.py \
             tests/test_volksbefragung_2013.py \
+            tests/test_belege_fuer_ausnahmen.py \
             tests/test_schuelerzahlen_at.py \
             tests/test_bundesheer_personal.py \
             tests/test_belege_je_bezugsgroesse.py \

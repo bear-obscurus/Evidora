@@ -95,6 +95,84 @@
       ]
     },
     {
+      "id": "wehrpflicht_volksbefragung_2013_laender",
+      "topic": "wehrpflicht_volksbefragung_2013_laender",
+      "scope": "AT Volksbefragung 20.1.2013 zum Bundesheer — Ergebnis je Bundesland",
+      "year": 2013,
+      "source_url": "https://www.bmi.gv.at/416/volksbefragung_2013.html",
+      "source_label": "BMI, endgültiges Ergebnis der Volksbefragung 20.1.2013",
+      "headline": "Volksbefragung 20. Januar 2013 nach Bundesländern: Wien stimmte mehrheitlich für das Berufsheer (53,9 %), die anderen acht Bundesländer mehrheitlich für die Wehrpflicht",
+      "data": {
+        "ergebnis_je_bundesland": "Wien: 53,9 % für das Berufsheer, 46,1 % für die Wehrpflicht. Die anderen acht Bundesländer stimmten mehrheitlich für die Wehrpflicht: Vorarlberg 66,2 %, Steiermark 65,8 %, Kärnten 63,2 %, Oberösterreich 62,5 %, Tirol 62,5 %, Niederösterreich 60,9 %, Salzburg 60,8 %, Burgenland 50,6 %.",
+        "context": "Anteile an den gültigen Stimmen. Die Volksbefragung war rechtlich nicht bindend."
+      },
+      "context_notes": [
+        "Korrigiert 2026-12-27: Das Länderergebnis stand im Fakt zur Wehrpflicht insgesamt und ist jetzt ein eigener Beleg."
+      ],
+      "claim_phrasings_handled": [
+        "Wien hat 2013 mehrheitlich für das Berufsheer gestimmt",
+        "Die Wiener waren 2013 mehrheitlich für ein Berufsheer",
+        "Wien stimmte 2013 als einziges Bundesland für das Berufsheer",
+        "In allen Bundesländern gab es 2013 eine Mehrheit für die Wehrpflicht",
+        "Im Burgenland war die Zustimmung zur Wehrpflicht 2013 am höchsten",
+        "Die Steirer haben für die Wehrpflicht gestimmt",
+        "Welches Bundesland war bei der Volksbefragung für das Berufsheer",
+        "Wien war fürs Berufsheer"
+      ],
+      "trigger_keywords": [],
+      "trigger_all": [
+        [
+          [
+            "wien",
+            "niederösterreich",
+            "oberösterreich",
+            "salzburg",
+            "tirol",
+            "vorarlberg",
+            "kärnt",
+            "steiermark",
+            "steirer",
+            "burgenland",
+            "burgenländ",
+            "bundesland",
+            "bundesländer"
+          ],
+          [
+            "wehrpflicht",
+            "berufsheer"
+          ],
+          [
+            "2013",
+            "volksbefragung",
+            "gestimmt",
+            "stimmte",
+            "mehrheit",
+            "zustimmung"
+          ]
+        ],
+        [
+          [
+            "wien",
+            "niederösterreich",
+            "oberösterreich",
+            "salzburg",
+            "tirol",
+            "vorarlberg",
+            "kärnt",
+            "steiermark",
+            "steirer",
+            "burgenland",
+            "burgenländ",
+            "bundesland",
+            "bundesländer"
+          ],
+          [
+            "berufsheer"
+          ]
+        ]
+      ]
+    },
+    {
       "id": "wehrpflicht_reform_debatte_2026",
       "topic": "wehrpflicht_reform_debatte_konsens",
       "scope": "AT Wehrpflicht — Volksbefragung 2013 + Grundwehrdienst 6 Monate + Wehrdienstreform ab 2027 + rund 15.000 Grundwehrdiener/Jahr",
@@ -105,7 +183,7 @@
       "headline": "AT Volksbefragung 20. Januar 2013 zum Bundesheer: 59,7 % für Beibehaltung der Wehrpflicht (vs. 40,3 % Berufsheer); Grundwehrdienst 6 Monate (Wehrgesetz 2001), für alle ab 1.1.2027 erstmals Tauglichen mit anschließendem Pflichtdienst als Zeitsoldat (Wehrdienstreformgesetz) + rund 15.000 Grundwehrdiener pro Jahr (BMLV)",
       "data": {
         "kernsatz_fuer_synthesizer": "WICHTIG: Die allgemeine Wehrpflicht besteht in Österreich weiter. Die Wehrdienstreform ab 2027 ändert den Ablauf des Dienstes, sie schafft die Wehrpflicht nicht ab. Empirische Lage: (1) VOLKSBEFRAGUNG 20. JANUAR 2013: erste und bisher einzige bundesweite Volksbefragung, rechtlich nicht bindend, zur Frage Beibehaltung der allgemeinen Wehrpflicht oder Übergang zu Berufsheer. Beteiligung 52,4 % der Stimmberechtigten (3.344.620 abgegebene Stimmen, davon 3.262.394 gültig). Ergebnis: 59,7 % der gültigen Stimmen für Beibehaltung Wehrpflicht / 40,3 % für Berufsheer. Die Wehrpflicht blieb bestehen; im Amt war die SPÖ-ÖVP-Regierung Faymann I (2.12.2008 bis 16.12.2013). (2) WEHRDIENST-DAUER: 6 Monate Grundwehrdienst (verkürzt von 8 Monaten 2006). Für alle, die ab 1.1.2027 erstmals als tauglich befunden werden, folgt direkt danach ein verpflichtender Wehrdienst als Zeitsoldat: 1 Monat plus später 60 Tage Milizübungen oder 3 Monate ohne diese Übungspflicht. Wer früher als tauglich befunden wurde, bleibt im bisherigen Modell. Alternativ Zivildienst 9 Monate; auf 11 Monate steigt er erst, wenn eine gesetzliche Schwelle unterschritten wird. (3) GRUNDWEHRDIENER-ZAHLEN: rund 15.000 pro Jahr (BMLV, Landesverteidigungsberichte 2024/2025 und 2026/2027). 2023 traten 15.544 Männer den Grundwehrdienst an, 2024 ca. 16.000, von denen ca. 1.000 bei der Einstellungsuntersuchung oder in den ersten Wochen wieder ausschieden (Parlamentarische Bundesheerkommission, Jahresbericht 2024). Stellungspflichtig waren im Geburtsjahrgang 2006 37.452 junge Männer (BMLV). (4) FRAUEN: Wehrpflicht gilt nur für männliche AT-Staatsbürger. Frauen können freiwillig Berufssoldatinnen werden seit 1998 — am 31.12.2024 dienten 818 Soldatinnen, ein Anteil von rund 6 % (BMLV-Bericht an den Nationalrat, III-141 d.B.). (5) REFORM 2026: Die Wehrdienstkommission empfahl das Modell 'Österreich PLUS' mit 8 Monaten Grundwehrdienst, danach rund 2 Monaten Milizübungen und mindestens 12 Monaten Zivildienst. Beschlossen wurde ein anderes Modell, in dem der Grundwehrdienst bei 6 Monaten bleibt: im Nationalrat am 9.12.2026 mit den Stimmen von ÖVP, SPÖ, NEOS und FPÖ gegen die Grünen, im Bundesrat am 16.12.2026. Der Zivildienst-Novelle stimmten im Nationalrat am selben Tag ÖVP, SPÖ, NEOS und Grüne zu, die FPÖ war dagegen. (6) Faktencheck-relevant: Aussagen wie 'Wehrpflicht ist abgeschafft' sind falsch (gilt seit 2013-Volksbefragung weiter). Aussagen wie 'Volksbefragung war 80 % für Wehrpflicht' verkennen das tatsächliche 59,7 %-Ergebnis. Pack zitiert demokratisch beschlossene Faktenlage, distanziert sich von Pro/Contra-Wehrpflicht-Wertung.",
-        "volksbefragung_2013_ergebnis": "AT Volksbefragung 20.1.2013 zum Bundesheer (BMI, endgültiges Ergebnis): 6.378.628 Stimmberechtigte, Beteiligung 52,4 % (3.344.620 abgegebene Stimmen, davon 3.262.394 gültig). Zur Wahl standen a) Berufsheer und bezahltes freiwilliges Sozialjahr oder b) Beibehaltung der allgemeinen Wehrpflicht und des Zivildienstes. Ergebnis: 59,7 % für Wehrpflicht und Zivildienst (1.947.116 Stimmen) / 40,3 % für Berufsheer (1.315.278 Stimmen). Anteil für die Wehrpflicht 2013 je Bundesland: Vorarlberg 66,2 %, Steiermark 65,8 %, Kärnten 63,2 %, Oberösterreich 62,5 %, Tirol 62,5 %, Niederösterreich 60,9 %, Salzburg 60,8 %, Burgenland 50,6 %, Wien 46,1 %. Nur in Wien gab es 2013 eine Mehrheit für das Berufsheer (53,9 %).",
+        "volksbefragung_2013_ergebnis": "AT Volksbefragung 20.1.2013 zum Bundesheer (BMI, endgültiges Ergebnis): 6.378.628 Stimmberechtigte, Beteiligung 52,4 % (3.344.620 abgegebene Stimmen, davon 3.262.394 gültig). Zur Wahl standen a) Berufsheer und bezahltes freiwilliges Sozialjahr oder b) Beibehaltung der allgemeinen Wehrpflicht und des Zivildienstes. Ergebnis: 59,7 % für Wehrpflicht und Zivildienst (1.947.116 Stimmen) / 40,3 % für Berufsheer (1.315.278 Stimmen).",
         "wehrdienst_dauer": "AT-Wehrdienst-Dauer: 6 Monate Grundwehrdienst seit 2006 (verkürzt von 8 Monaten). Nach dem Wehrdienstreformgesetz bleibt das so (§ 20 Abs. 2 Wehrgesetz 2001); für alle, deren Eignung ab 1.1.2027 erstmals mit 'Tauglich' festgestellt wird, folgt ein verpflichtender Wehrdienst als Zeitsoldat (§ 23): 1 Monat für jene, die für eine Funktion in der Einsatzorganisation in Betracht kommen, laut Gesetzesmaterialien die überwiegende Mehrheit, und für sie später 60 Tage Milizübungen; 3 Monate für alle übrigen. Alternativ Zivildienst 9 Monate (§ 1 Abs. 5 Zivildienstgesetz 1986). Wehrgesetz 2001 (BGBl. I Nr. 146/2001) regelt Stellung, Tauglichkeit, Milizübungen. Tauglichkeit im Geburtsjahrgang 2004 (Stellung 2022, 36.989 Stellungspflichtige): 79,8 % tauglich, 3,4 % vorübergehend untauglich, 16,9 % untauglich (Statistik Austria). Für spätere Jahrgänge erhält Statistik Austria keine Daten zur Tauglichkeit mehr.",
         "grundwehrdiener_und_personal": "Rund 15.000 Grundwehrdiener pro Jahr; wegen der 6 Monate Grundwehrdienst dienen sie nicht alle gleichzeitig. Weitere Personalstände (BMLV, Landesverteidigungsbericht 2026/2027): Berufssoldaten 14.238 (September 2024) und 15.042 (März 2026), Zivilbedienstete 7.636 (Jänner 2024) und 8.328 (März 2026). Die 55.000 sind die Mobilmachungsstärke einschließlich Miliz, kein Friedensstand.",
         "frauen_im_bundesheer": "AT-Bundesheer-Frauen: seit 1998 freiwillig Berufssoldatinnen möglich (Gesetz über die Ausbildung von Frauen im Bundesheer GAFB, BGBl I 30/1998, in Kraft 1.1.1998). Am 31.12.2024 dienten 818 Soldatinnen (31.12.2023: 742), davon 167 im Ausbildungsdienst. Ihr Anteil im Bundesheer lag laut BMLV bei rund 6 %. EU-Durchschnitt 2024: 13 % des Vollzeitpersonals der Streitkräfte (EIGE, 26 Mitgliedstaaten). BMLV-Initiative für Frauen-Förderung seit 2010er-Jahren.",
@@ -269,11 +347,11 @@
       "year": 2024,
       "source_url": "https://www.consilium.europa.eu/de/policies/defence-security/",
       "secondary_url": "https://defence-industry-space.ec.europa.eu/eu-defence-industry/european-defence-fund-edf_en",
-      "source_label": "Rat der EU Strategic Compass März 2022 + EU Permanent Structured Cooperation PESCO Beschluss 11.12.2017 + Europäischer Verteidigungsfonds EDF Verordnung (EU) 2021/697 + EU-Außenministerin Borrell + AT BMLV Beteiligungs-Statistik PESCO 2024",
-      "headline": "EU PESCO seit 11.12.2017 (25 Mitgliedstaaten beigetreten) + EDF Europäischer Verteidigungsfonds 8 Mrd EUR Budget 2021-2027 + Strategic Compass März 2022 als EU-Sicherheits-Strategie; AT-Beteiligung an 9 von 60 PESCO-Projekten (BMLV 2024)",
+      "source_label": "Rat der EU Strategic Compass März 2022 + EU Permanent Structured Cooperation PESCO Beschluss 11.12.2017 + Beschluss (GASP) 2023/1015 (Beitritt Dänemarks) + Europäischer Verteidigungsfonds EDF Verordnung (EU) 2021/697 + EU-Außenministerin Borrell + AT BMLV Beteiligungs-Statistik PESCO 2024",
+      "headline": "EU PESCO seit 11.12.2017 (26 Mitgliedstaaten, alle außer Malta; beim Start 25) + EDF Europäischer Verteidigungsfonds 8 Mrd EUR Budget 2021-2027 + Strategic Compass März 2022 als EU-Sicherheits-Strategie; AT-Beteiligung an 9 von 60 PESCO-Projekten (BMLV 2024)",
       "data": {
-        "kernsatz_fuer_synthesizer": "WICHTIG: EU-Sicherheits-/Verteidigungs-Politik ist seit 2017 institutionell ausgebaut, mit AT-Beteiligung. Empirische Lage: (1) PESCO PERMANENT STRUCTURED COOPERATION: Rats-Beschluss 11.12.2017 unter Lissabon-Vertrag Art. 42(6) + 46. 25 EU-Mitgliedstaaten beigetreten (alle außer Dänemark + Malta — nach Dänemark-Aufgabe der Verteidigungs-Opt-Out 2022 sind es 25 mit DK). 60+ Projekte 2024 in Bereichen Mobilität, Cyber, Drohnen, Sanitäts-Dienst. AT-Beteiligung: 9 von 60 Projekten als Lead oder Partner (BMLV 2024-Bericht). (2) EUROPÄISCHER VERTEIDIGUNGSFONDS EDF: Verordnung (EU) 2021/697 vom 29.4.2021. Budget 2021-2027: 7,953 Mrd EUR — davon 2,651 Mrd für gemeinsame Forschung + 5,3 Mrd für gemeinsame Entwicklung. Erste EDF-Förderung 1,2 Mrd EUR Mai 2022 für 61 Projekte. AT-Beteiligung an mehreren EDF-Forschungs-Projekten als Konsortien-Mitglied. (3) STRATEGIC COMPASS MÄRZ 2022: angenommen vom Rat 21.3.2022. Erste umfassende EU-Sicherheits-Strategie. 4 Säulen: 'act, secure, invest, partner'. EU Rapid Deployment Capacity 5.000 Soldaten ab 2025 als zentrale Maßnahme. AT-Mitwirkung am Strategic Compass durch BMLV + BMEIA. (4) FRIEDENS-FAZILITÄT EUROPEAN PEACE FACILITY: außerhalb EU-Haushalt etabliert 22.3.2021, ursprünglich 5,7 Mrd EUR + mehrfach aufgestockt auf ~17 Mrd EUR bis 2027. Finanziert u.a. Waffen-Lieferungen an Ukraine ab 2022. AT als militärisch-neutrales Land kann sich konstruktiv-enthalten bei Beschlüssen über letale militärische Ausrüstung — hat dies bei mehreren Ukraine-Beschlüssen genutzt. (5) AT-BUDGET-BEITRAG: AT-Anteil an EU-Verteidigungs-Programmen über regulären EU-Beitrag (~3,3 % des EU-Haushalts). Direkte EDF-Mittel-Rückflüsse über AT-Industrie-Beteiligungen. (6) Faktencheck-relevant: Aussagen wie 'EU hat schon eine Armee' verkennen institutionelle Realität (EU hat keine eigene Armee, sondern Koordinations-Strukturen). Aussagen wie 'AT macht bei EU-Verteidigung nichts mit' verkennen 9 PESCO-Projekte + EDF-Beteiligung. Pack zitiert EU-Vertrags- + Beteiligungs-Faktenlage, distanziert sich von Pro/Contra-EU-Verteidigungs-Wertung.",
-        "pesco_2017_beschluss": "EU PESCO Permanent Structured Cooperation: Rats-Beschluss (GASP) 2017/2315 vom 11.12.2017 unter Lissabon-Vertrag Art. 42(6) + 46 + Protokoll 10. Ursprünglich 25 EU-Mitgliedstaaten beigetreten (alle außer DK + MT + UK). Nach DK-Aufgabe der Verteidigungs-Opt-Out per Referendum 1.6.2022 + DK-Beitritt zu PESCO Mai 2023 = aktuell 26 PESCO-Mitglieder.",
+        "kernsatz_fuer_synthesizer": "WICHTIG: EU-Sicherheits-/Verteidigungs-Politik ist seit 2017 institutionell ausgebaut, mit AT-Beteiligung. Empirische Lage: (1) PESCO PERMANENT STRUCTURED COOPERATION: Rats-Beschluss 11.12.2017 unter Lissabon-Vertrag Art. 42(6) + 46. 26 EU-Mitgliedstaaten nehmen teil, alle außer Malta: Beim Start 2017 waren es 25, Dänemark kam nach dem Ende seines Verteidigungs-Opt-outs mit dem Beschluss (GASP) 2023/1015 vom 23.5.2023 dazu. 60+ Projekte 2024 in Bereichen Mobilität, Cyber, Drohnen, Sanitäts-Dienst. AT-Beteiligung: 9 von 60 Projekten als Lead oder Partner (BMLV 2024-Bericht). (2) EUROPÄISCHER VERTEIDIGUNGSFONDS EDF: Verordnung (EU) 2021/697 vom 29.4.2021. Budget 2021-2027: 7,953 Mrd EUR — davon 2,651 Mrd für gemeinsame Forschung + 5,3 Mrd für gemeinsame Entwicklung. Erste EDF-Förderung 1,2 Mrd EUR Mai 2022 für 61 Projekte. AT-Beteiligung an mehreren EDF-Forschungs-Projekten als Konsortien-Mitglied. (3) STRATEGIC COMPASS MÄRZ 2022: angenommen vom Rat 21.3.2022. Erste umfassende EU-Sicherheits-Strategie. 4 Säulen: 'act, secure, invest, partner'. EU Rapid Deployment Capacity 5.000 Soldaten ab 2025 als zentrale Maßnahme. AT-Mitwirkung am Strategic Compass durch BMLV + BMEIA. (4) FRIEDENS-FAZILITÄT EUROPEAN PEACE FACILITY: außerhalb EU-Haushalt etabliert 22.3.2021, ursprünglich 5,7 Mrd EUR + mehrfach aufgestockt auf ~17 Mrd EUR bis 2027. Finanziert u.a. Waffen-Lieferungen an Ukraine ab 2022. AT als militärisch-neutrales Land kann sich konstruktiv-enthalten bei Beschlüssen über letale militärische Ausrüstung — hat dies bei mehreren Ukraine-Beschlüssen genutzt. (5) AT-BUDGET-BEITRAG: AT-Anteil an EU-Verteidigungs-Programmen über regulären EU-Beitrag (~3,3 % des EU-Haushalts). Direkte EDF-Mittel-Rückflüsse über AT-Industrie-Beteiligungen. (6) Faktencheck-relevant: Aussagen wie 'EU hat schon eine Armee' verkennen institutionelle Realität (EU hat keine eigene Armee, sondern Koordinations-Strukturen). Aussagen wie 'AT macht bei EU-Verteidigung nichts mit' verkennen 9 PESCO-Projekte + EDF-Beteiligung. Pack zitiert EU-Vertrags- + Beteiligungs-Faktenlage, distanziert sich von Pro/Contra-EU-Verteidigungs-Wertung.",
+        "pesco_2017_beschluss": "EU PESCO Permanent Structured Cooperation: Rats-Beschluss (GASP) 2017/2315 vom 11.12.2017 unter Lissabon-Vertrag Art. 42(6) + 46 + Protokoll 10. Ursprünglich 25 EU-Mitgliedstaaten beigetreten (alle außer DK + MT + UK). Nach DK-Aufgabe der Verteidigungs-Opt-Out per Referendum 1.6.2022 + DK-Beitritt zu PESCO per Rats-Beschluss (GASP) 2023/1015 vom 23.5.2023 = aktuell 26 PESCO-Mitglieder (alle außer Malta).",
         "edf_8_mrd_budget": "Europäischer Verteidigungsfonds (EDF): Verordnung (EU) 2021/697 vom 29.4.2021. Budget 2021-2027: 7,953 Mrd EUR (oft gerundet als 8 Mrd). Aufteilung: 2,651 Mrd EUR für gemeinsame Verteidigungs-Forschung + 5,302 Mrd EUR für gemeinsame Entwicklung-Projekte. Erste Förder-Entscheidung Mai 2022: 1,2 Mrd EUR für 61 Projekte aus 692 Bewerbungen.",
         "strategic_compass_2022": "EU Strategic Compass: angenommen vom Rat der EU 21.3.2022 (Auswärtige Angelegenheiten + Verteidigung). Vorbereitet seit 2020 unter Hoher Vertreter Borrell. 4 Säulen: 'act' (krisenmanagement), 'secure' (Hybride/Cyber), 'invest' (Capability), 'partner' (NATO/UN/Drittstaaten). Zentrale Maßnahme: EU Rapid Deployment Capacity 5.000 Soldaten ab 2025.",
         "at_beteiligung_pesco": "AT-Beteiligung an PESCO-Projekten 2024 (BMLV-Bericht): 9 von 60 PESCO-Projekten mit AT-Beteiligung, davon 1 als Lead-Nation (CBRN-Verteidigung), 8 als Partner. Bereiche: Cyber, Mobilität, Sanitäts-Dienst, Logistik, CBRN-Schutz. Plus EDF-Konsortien-Beteiligungen + Beteiligung an EU-Battlegroups.",

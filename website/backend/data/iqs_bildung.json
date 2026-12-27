@@ -187,26 +187,79 @@
       ]
     },
     {
-      "id": "nbb_2024_ganztagsschule_quote",
-      "topic": "ganztagsschule_at_konsens",
-      "scope": "Ganztagsschul-Quote Österreich (NBB 2024 Band Indikatoren + BMBWF Ganztagsschul-Statistik)",
+      "id": "ganztagsschule_bundeslaender_2023",
+      "topic": "ganztagsschule_bundeslaender",
+      "scope": "Anteil der Schülerinnen und Schüler in ganztägigen Schulformen je Bundesland, Schuljahr 2023/24",
       "year": 2023,
-      "source_url": "https://www.iqs.gv.at/nbb2024",
+      "source_url": "https://www.parlament.gv.at/dokument/XXVII/AB/18340/imfname_1652606.pdf",
       "secondary_url": "https://www.bmb.gv.at/Themen/schule/schulsystem/gts/fakten.html",
-      "source_label": "IQS Nationaler Bildungsbericht 2024 + BMBWF Ganztagsschul-Statistik 2023/24 + Statistik Austria",
-      "headline": "AT-Ganztagsschul-Quote 2023/24 ~33 % der Pflichtschüler:innen (NMS/MS + Volksschule); Wien-Spitze ~70 %, Vorarlberg/Tirol Schluss ~10-15 %",
+      "source_label": "Bildungsministerium (BMBWF), Anfragebeantwortung 18340/AB XXVII. GP vom 21.8.2024",
+      "headline": "Ganztagsschule nach Bundesländern 2023/24: In Wien besucht mehr als die Hälfte der Schülerinnen und Schüler eine ganztägige Schulform (51,3 %), das ist eine knappe Mehrheit; in Vorarlberg sind es 41,5 %, in Tirol 16,3 % (niedrigster Anteil), in Österreich insgesamt 30,9 %",
       "data": {
-        "kernsatz_fuer_synthesizer": "Deskriptive Ganztagsschul-Quote AT 2023/24 (BMBWF + NBB-Band-Indikatoren): ca. 33 % der Pflichtschüler:innen (Volksschule + Sek-I) nutzen ganztägige Schulform. Wien-Spitze ~70 %, Vorarlberg/Tirol Schluss ~10-15 %. Bundesländer-Spread ist groß (~60 Punkte). Pack vermeidet Wertung 'Ganztagsschule gut/schlecht' — referenziert nur die Quoten-Lage und das Bundesländer-Variabilität-Faktum.",
-        "ganztagsschul_quote_at_pflicht": "AT-Ganztagsschul-Quote Pflichtschule 2023/24 (BMBWF): ~33 %. Trend 2010-2024: deutlich ansteigend (2010 ~17 %, 2020 ~28 %, 2024 ~33 %).",
-        "bundeslaender_spread": "Bundesländer-Spread Ganztagsschul-Quote 2023/24: Wien ~70 %, Burgenland ~45 %, Niederösterreich ~32 %, Oberösterreich ~28 %, Steiermark ~28 %, Kärnten ~25 %, Salzburg ~22 %, Tirol ~15 %, Vorarlberg ~12 % (Quellen: BMBWF + Bildungsdirektionen).",
-        "verschraenkt_vs_offen": "Form-Unterscheidung: 'verschränkte' Ganztagsschule (Unterricht + Freizeit verschränkt über den Tag verteilt) vs. 'offene' Ganztagsschule (Unterricht vormittags + Nachmittags-Betreuung getrennt). AT 2024: ~25 % verschränkt, ~75 % offen. Verschränkte Form pädagogisch wirksamer (OECD-Studien), in AT politisch kontroversiell.",
-        "ozeanik_eu_vergleich": "EU-Vergleich Ganztagsschul-Quote (Eurydice 2023): NL/SE/FI/EE ~100 % strukturell Ganztagsschule, DE ~50 %, AT ~33 % (Mittelfeld), Südeuropa ITA/PRT ~20-30 %.",
-        "context": "Pack distanziert sich von Pro/Contra-Ganztagsschul-Wertung. Ganztagsschul-Debatte ist politisch sensitiv (Familien-Modell, Konservatismus vs. moderne Vereinbarkeit Beruf/Familie). IQS/NBB stellt nur Quoten, keine Wertung."
+        "anteil_je_bundesland": "Anteil der Kinder in schulischer Tagesbetreuung 2023/24 an allgemein bildenden Pflichtschulen und AHS-Unterstufen: Wien 51,3 %, Vorarlberg 41,5 %, Burgenland 35,9 %, Salzburg 28,8 %, Kärnten 26,6 %, Steiermark 25,9 %, Niederösterreich 25,6 %, Oberösterreich 20,1 %, Tirol 16,3 %.",
+        "wien": "Wien 2023/24: 82.308 von 160.455 Kindern (51,3 %). Nur an den Pflichtschulen, ohne AHS-Unterstufe: 61.158 von 122.195 (50,05 %), ebenfalls knapp mehr als die Hälfte.",
+        "context": "Gezählt sind beide ganztägigen Schulformen, die verschränkte und die getrennte. Horte zählen nicht mit."
       },
       "context_notes": [
-        "BMBWF unterscheidet 'GTS' (Ganztagsschule) von 'Nachmittagsbetreuung in der Volksschule' — Statistik kann je nach Definition leicht abweichen.",
-        "EU-Vergleich: NL/SE/FI/EE haben strukturell ~100 % Ganztagsschule (alle Schüler:innen ganztägig). AT 33 % ist im EU-Mittelfeld.",
-        "Verschränkte vs. offene Form ist pädagogisch + politisch ein eigenes Thema — Pack stellt nur die deskriptive Quote, keine Wertung."
+        "Korrigiert 2026-12-27: Die Länderwerte standen im Fakt zur österreichweiten Quote und waren falsch, vor allem für Wien und Vorarlberg. Sie folgen jetzt der Anfragebeantwortung des Ministeriums."
+      ],
+      "claim_phrasings_handled": [
+        "In Wien geht die Mehrheit der Pflichtschüler in eine Ganztagsschule",
+        "In Wien ist jedes zweite Kind in einer Ganztagsschule",
+        "Ganztagsschule Anteil Wien",
+        "In Tirol gehen wenige Kinder in die Ganztagsschule",
+        "Welches Bundesland hat die meisten Ganztagsschüler",
+        "Wie viele Kinder sind in der Steiermark in der Nachmittagsbetreuung",
+        "Im Burgenland gibt es kaum Ganztagsschulen"
+      ],
+      "trigger_keywords": [],
+      "trigger_all": [
+        [
+          [
+            "ganztag",
+            "nachmittagsbetreuung",
+            "schulische tagesbetreuung",
+            "ganztägige schul"
+          ],
+          [
+            "wien",
+            "niederösterreich",
+            "oberösterreich",
+            "salzburg",
+            "tirol",
+            "vorarlberg",
+            "kärnt",
+            "steiermark",
+            "steirer",
+            "steirisch",
+            "burgenland",
+            "burgenländ",
+            "bundesland",
+            "bundesländer"
+          ]
+        ]
+      ],
+      "nur_exakt": true
+    },
+    {
+      "id": "nbb_2024_ganztagsschule_quote",
+      "topic": "ganztagsschule_at_konsens",
+      "scope": "Anteil der Schülerinnen und Schüler in ganztägigen Schulformen in Österreich (Anfragebeantwortung des Bildungsministeriums)",
+      "year": 2023,
+      "source_url": "https://www.parlament.gv.at/dokument/XXVII/AB/18340/imfname_1652606.pdf",
+      "secondary_url": "https://www.bmb.gv.at/Themen/schule/schulsystem/gts/fakten.html",
+      "source_label": "Bildungsministerium (BMBWF), Anfragebeantwortung 18340/AB XXVII. GP vom 21.8.2024",
+      "headline": "Ganztagsschule in Österreich 2023/24: 30,9 % der Schülerinnen und Schüler an Pflichtschulen und AHS-Unterstufen besuchen eine ganztägige Schulform, 2022/23 waren es 29,3 %",
+      "data": {
+        "kernsatz_fuer_synthesizer": "Ganztägige Schulformen in Österreich 2023/24 (Bildungsministerium): 30,9 % der Schülerinnen und Schüler an allgemein bildenden Pflichtschulen und AHS-Unterstufen, nur an den Pflichtschulen 28,4 %. Im Jahr davor waren es 29,3 % und 26,8 %. Zwischen den Bundesländern ist der Unterschied groß, von 16,3 % in Tirol bis 51,3 % in Wien. Reine Quoten, keine Wertung der Schulform.",
+        "ganztagsschul_quote_at_pflicht": "Österreich 2023/24: 227.399 Schülerinnen und Schüler in schulischer Tagesbetreuung (30,9 %), davon 173.955 an allgemein bildenden Pflichtschulen (28,4 %) und 53.444 an AHS-Unterstufen. 2022/23 waren es 211.791 (29,3 %).",
+        "verschraenkt_vs_offen": "2023/24 besuchten 54.503 Kinder (24 %) eine verschränkte und 172.896 (76 %) eine getrennte Form. Verschränkt heißt: Unterricht und Freizeit wechseln über den Tag. Getrennt (offen) heißt: Unterricht am Vormittag, Betreuung am Nachmittag.",
+        "context": "Pack distanziert sich von Pro/Contra-Ganztagsschul-Wertung. Ganztagsschul-Debatte ist politisch sensitiv (Familien-Modell, Konservatismus vs. moderne Vereinbarkeit Beruf/Familie). Hier stehen nur Quoten, keine Wertung."
+      },
+      "context_notes": [
+        "Horte und andere außerschulische Betreuung sind nicht mitgezählt. Mit ihnen lag die Betreuungsquote 2022/23 bei 44,8 %.",
+        "Verschränkte vs. offene Form ist pädagogisch + politisch ein eigenes Thema — Pack stellt nur die deskriptive Quote, keine Wertung.",
+        "Korrigiert 2026-12-27: Quote und Länderwerte widersprachen der Anfragebeantwortung und sind ersetzt. Zeitreihe und EU-Vergleich waren nicht belegt und sind entfernt."
       ],
       "claim_phrasings_handled": [
         "Ganztagsschul-Quote Österreich",

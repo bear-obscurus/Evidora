@@ -130,6 +130,9 @@ SPAETER_ERSETZT = {
     "whatsapp-chats-als-beweismittel-rechtslage-und-tipps-69466",
     "https://www.ages.at/themen/lebensmittel/lebensmittelsicherheit/"
     "tierwohl-und-tierschutz",
+    # 27.12.2026, mit der Berichtigung des Fakts fat_burning_zone_2026.
+    "https://www.acsm.org/blog-detail/acsm-blog/2014/06/24/"
+    "exercise-fuels-low-intensity-vs-high-intensity",
 }
 
 #: Ersatz-Links dieser Runde, die selbst gestorben und spaeter durch die
@@ -203,8 +206,8 @@ def test_die_offenen_sind_benannt_und_nicht_heimlich_verschwunden():
     assert not fehlend, (
         "diese Links stehen nicht mehr in data/ — Liste veraltet: " + str(fehlend))
     # 11 am 12.10.2026, davon sechs am 2.11.2026 ersetzt (SPAETER_ERSETZT).
-    # Die sechs verbliebenen stehen alle begruendet in url_bekannt_tot.json.
-    assert len(NOCH_OFFEN) == 5
+    # Die vier verbliebenen stehen alle begruendet in url_bekannt_tot.json.
+    assert len(NOCH_OFFEN) == 4
 
 
 def test_die_ersetzten_sind_erreichbare_quellen_derselben_herkunft():

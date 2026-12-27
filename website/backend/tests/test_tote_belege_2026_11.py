@@ -138,6 +138,13 @@ ERSETZT = [
     ("tech_ki_pack.json",
      "https://www.eff.org/issues/vpn",
      "https://ssd.eff.org/module/choosing-vpn-thats-right-you"),
+    # Nachgezogen am 27.12.2026: Der Fakt behauptete, hohe Intensitaet verbrenne
+    # mehr Fett. Achten 2002 misst das Gegenteil, die berichtigte Aussage steht
+    # im Abstract.
+    ("sport_fitness_pack.json",
+     "https://www.acsm.org/blog-detail/acsm-blog/2014/06/24/"
+     "exercise-fuels-low-intensity-vs-high-intensity",
+     "https://pubmed.ncbi.nlm.nih.gov/11782653/"),
 ]
 
 #: Tot, aber nicht ersetzbar — die Begruendung steht in url_bekannt_tot.json.
@@ -146,8 +153,6 @@ GEPARKT = [
     "https://www.amnesty.org/en/documents/asa01/4030/2021/en/",
     "https://www.acsm.org/all-blog-posts/certification-blog/"
     "acsm-certified-blog/2018/03/27/listening-to-the-pain",
-    "https://www.acsm.org/blog-detail/acsm-blog/2014/06/24/"
-    "exercise-fuels-low-intensity-vs-high-intensity",
     "https://www.acsm.org/blog-detail/acsm-blog/2018/03/14/lean-body-mass",
     # Vom Host dreimal 404 mit der BMF-eigenen Fehlerseite; kein Nachfolger
     # nennt "kalte Progression" (Pressemitteilung zur Einkommensteuerreform,

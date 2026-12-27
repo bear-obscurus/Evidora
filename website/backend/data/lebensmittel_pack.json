@@ -320,6 +320,47 @@
       ]
     },
     {
+      "topic": "verbrauchsdatum_abgelaufen",
+      "headline": "Nach Ablauf des Verbrauchsdatums („zu verbrauchen bis“) soll man ein Lebensmittel nicht mehr essen: Es gilt in der EU dann als nicht sicher",
+      "year": 2026,
+      "source_url": "https://eur-lex.europa.eu/legal-content/DE/TXT/HTML/?uri=CELEX:02011R1169-20180101",
+      "secondary_url": "https://www.bmleh.de/DE/themen/ernaehrung/lebensmittelverschwendung/mindesthaltbarkeit-kein-verfallsdatum.html",
+      "source_label": "Verordnung (EU) Nr. 1169/2011, Artikel 24 + deutsches Ernährungsministerium (BMLEH)",
+      "data": {
+        "regel": "Verordnung (EU) Nr. 1169/2011, Artikel 24 Absatz 1: Sehr leicht verderbliche Lebensmittel, zum Beispiel Hackfleisch (Faschiertes), tragen ein Verbrauchsdatum. Nach Ablauf des Verbrauchsdatums gilt ein Lebensmittel als nicht sicher.",
+        "empfehlung": "Das deutsche Ernährungsministerium rät: Nach Ablauf des Verbrauchsdatums das Lebensmittel nicht mehr verwenden. Verkauft werden darf es dann auch nicht mehr.",
+        "context": "Etwas anderes ist das Mindesthaltbarkeitsdatum („mindestens haltbar bis“): Kurz danach sind richtig gelagerte Lebensmittel noch zum Verzehr geeignet, wenn Aussehen, Geruch und Geschmack passen."
+      },
+      "context_notes": [
+        "Korrigiert 2026-12-27: Die Aussage zum Verbrauchsdatum stand nur im Fakt zum Mindesthaltbarkeitsdatum und ist jetzt ein eigener Beleg."
+      ],
+      "claim_phrasings_handled": [
+        "Nach Ablauf des Verbrauchsdatums soll man Lebensmittel nicht mehr essen",
+        "Verbrauchsdatum abgelaufen, kann ich das noch essen",
+        "Ist Faschiertes nach dem Ablaufdatum noch gut",
+        "Das Hackfleisch ist abgelaufen, darf man es noch essen",
+        "Das Verbrauchsdatum ist nur eine Empfehlung",
+        "Verbrauchsdatum und Mindesthaltbarkeitsdatum sind dasselbe",
+        "Auf dem Huhn steht zu verbrauchen bis gestern, ist das noch sicher"
+      ],
+      "trigger_keywords": [
+        "verbrauchsdatum",
+        "zu verbrauchen bis"
+      ],
+      "trigger_all": [
+        [
+          [
+            "abgelaufen",
+            "ablaufdatum"
+          ],
+          [
+            "hackfleisch",
+            "faschiert"
+          ]
+        ]
+      ]
+    },
+    {
       "topic": "mhd_verbrauchsdatum_konsens",
       "headline": "Mindesthaltbarkeitsdatum (MHD) ist Qualitäts-Garantie des Herstellers — Lebensmittel sind nach MHD häufig noch sicher verzehrbar bei Sinne-Prüfung; Verbrauchsdatum (zu verbrauchen bis) auf leicht verderblichen Produkten ist hingegen strikte Sicherheits-Frist und MUSS eingehalten werden (EU-Verordnung 1169/2011, BfR, Verbraucherzentrale)",
       "year": 2024,

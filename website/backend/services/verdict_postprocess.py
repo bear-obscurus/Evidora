@@ -372,8 +372,10 @@ def _entity_percent_from_summary(entity, summary_norm, exclude=None,
     Relation); (4) Werte über Vorkommen hinweg dürfen nur Rundungs-
     Varianten sein ('13,94' vs. '13,9', ±0,1 pp) — sonst None;
     (5) optional ``exclude``: Schwellen-Echo ('… also unter 10 %')
-    zählt nicht als Entitäts-Wert. Kein Fix ist besser als ein
-    falscher.
+    zählt nicht als Entitäts-Wert; (6) die Schwelle einer Definition
+    ('überlastet (>40 % des Einkommens)') ist kein Wert, und was danach
+    kommt, gehört oft schon zum Nächsten — dann None (27.12.2026).
+    Kein Fix ist besser als ein falscher.
 
     QA100 2026-07-26 (Pattern G2): ``word_boundary`` erzwingt Wort-
     grenzen für generische Entitäten — ohne \\b würde 'strom' in
@@ -422,6 +424,8 @@ def _entity_percent_from_summary(entity, summary_norm, exclude=None,
             if (exclude is not None and exclude > 0
                     and abs(cand - exclude) / exclude <= 0.005):
                 continue
+            if _ist_definitionsschwelle(window, pm.start(), pm.end(1)):
+                return None
             v = cand
             break
         if v is None:
@@ -612,6 +616,121 @@ def _is_bound_or_age(summary_lower, start, end):
     if _BOUND_PREFIX_RE.search(before):
         return True
     return bool(_AGE_SUFFIX_RE.match(summary_lower[end:]))
+
+
+# --- Zahlen, die nicht zur Frage gehoeren (27.12.2026) ----------------------
+# Zwei Live-Faelle, in denen die Nachbearbeitung zwei Zahlen verglich, die
+# nichts miteinander zu tun haben:
+#
+#   "9,1 % der Haushalte mit Wohnkosten ueberlastet (>40 % des Einkommens),
+#   waehrend der EU-Schnitt bei 9,5 % lag": G2 las die 40 als Wert der
+#   Wohnkosten und machte aus einem richtigen true ein false. Die 40 sagt nur,
+#   ab wann jemand als ueberlastet zaehlt.
+#
+#   "Langzeitarbeitslose ueber 50 duerfen weiter dazuverdienen": E verglich
+#   die 50 (Lebensjahre) mit "365 Tagen AMS-Bezug" und machte true daraus.
+#   E allein zu reparieren genuegt nicht, H liest danach dieselbe 365.
+#   Ebenso rechnet Muster P mit der 40 weiter, wenn G schweigt.
+#
+# Im Zweifel gilt eine Zahl als fremd: Dann bleibt das Urteil des Modells.
+
+# Schwelle einer Definition, am Zeichen oder Wort davor erkannt. "->" ist ein
+# Pfeil, und in "9,1 % < 9,5 %" stehen zwei Messwerte, keine Definition.
+_DEFINITION_DAVOR_RE = re.compile(
+    r"(?:(?:^|[^\s\d%=–-])\s*[<>≤≥]=?"
+    r"|\b(?:ab|wenigstens|zumindest|(?:ober|unter)halb\s+von|"
+    r"(?:schwelle|grenze)\s*(?::|von|bei)|"
+    r"(?:höher|hoeher|größer|groesser|niedriger|kleiner|geringer)\s+als))"
+    r"\s*(?:(?:rund|etwa|circa|ca\.?)\s*)?$")
+# ... oder an dem, was folgt: "40 % oder mehr", "die 40-%-Schwelle", "wenn
+# die Wohnkosten 40 % des Einkommens uebersteigen". Das Verb zaehlt nur am
+# Satzende: In "24 % ueberschreitet den Grenzwert" ist die 24 der Messwert.
+_DEFINITION_DAHINTER_RE = re.compile(
+    r"[\s-]*(?:%|prozent)?(?:"
+    r"\s*(?:oder|und)\s+(?:mehr|darüber|darueber|weniger|darunter)\b"
+    r"|[\s-]*(?:schwelle|hürde|huerde|marke)\b"
+    r"|[^.,;()\d]{0,40}?\b(?:ü|ue)ber(?:steig|schreit)\w*\s*(?:[.,;)]|$))")
+
+
+def _ist_definitionsschwelle(text_lower, start, end):
+    """True, wenn die Zahl an [start:end] eine Grenze festlegt (">40 %",
+    "ab 50 %"), statt einen Messwert zu nennen."""
+    return bool(
+        _DEFINITION_DAVOR_RE.search(text_lower[max(0, start - 28):start])
+        or _DEFINITION_DAHINTER_RE.match(text_lower[end:end + 70]))
+
+
+# Auch zusammengesetzt ("Krankenstandstage", "35-Stunden-Woche"), als Adjektiv
+# ("365-taegig") und am unteren Ende einer Spanne ("40 bis 74 Jahre").
+# "taeglich" und "jaehrlich" sind keine Einheit, sondern "pro Tag".
+_ZEITEINHEIT_RE = re.compile(
+    r"(?:\s*(?:–|-|bis|und)\s*\d[\d.]*(?:,\d+)?)?[\s-]*[a-zäöüß-]*?(?:"
+    r"(tag|woche|monat|jahr|stunde|minute|sekunde)(?:e[ns]?|[ns])?"
+    r"|(täg|wöch|monat|jähr|stünd|minüt)ig\w*)\b")
+_ZEIT_STAMM = {"täg": "tag", "wöch": "woche", "jähr": "jahr",
+               "stünd": "stunde", "minüt": "minute"}
+
+# Misst der Claim selbst eine Zeit ("Lebenserwartung ueber 80",
+# "Krankenstandstage ... ueber 15"), fehlt der Schwelle nur das Wort dafuer.
+_CLAIM_MISST_ZEIT_RE = re.compile(
+    r"dauer|lebenserwartung|alter\b|frist(?:en)?\b"
+    r"|(?:warte|arbeits|fahr|lauf|liefer|reise|bildschirm)zeit"
+    r"|\w{3}(?:tage|wochen|monate|jahre|stunden|minuten)n?\b")
+
+
+def _zeiteinheit(text_lower, end):
+    """Die Zeiteinheit direkt hinter der Zahl, die an ``end`` endet
+    ("tag", "jahr" ...), sonst ``None``."""
+    m = _ZEITEINHEIT_RE.match(text_lower, end)
+    if not m:
+        return None
+    return m.group(1) or _ZEIT_STAMM.get(m.group(2), m.group(2))
+
+
+def _andere_zeiteinheit(claim_lower, claim_ende, summary_lower, ende):
+    """True, wenn die Summary-Zahl eine Zeitspanne ist ("365 Tage") und die
+    Schwelle des Claims, die an ``claim_ende`` endet, etwas anderes misst.
+
+    Umgerechnet wird nicht: "ueber 50 Tage" gegen "12 Wochen" schweigt."""
+    einheit = _zeiteinheit(summary_lower, ende)
+    if einheit is None:
+        return False
+    gefragt = _zeiteinheit(claim_lower, claim_ende)
+    if gefragt:
+        return gefragt != einheit
+    return bool(_SCHWELLE_ZAEHLT_RE.match(claim_lower, claim_ende)
+                or not _CLAIM_MISST_ZEIT_RE.search(claim_lower))
+
+
+# "Frauen ueber 50" nennt eine Altersgruppe, keinen Messwert. Keine Zahl der
+# Summary kann das bestaetigen, auch nicht "551,10 Euro". Die Liste muss nicht
+# vollstaendig sein: Fehlt ein Wort, bleiben die Pruefungen der Einheit.
+_PERSONEN_DAVOR_RE = re.compile(
+    r"(?:\b(?:alle|jede[rn]?|wer|leuten?|alter(?:\s+von)?|"
+    r"mann|männern?|maennern?|vätern?|müttern?|eltern|senior(?:en)?)"
+    r"|(?:frau(?:en)?|mensch(?:en)?|person(?:en)?|kind(?:er)?n?|"
+    r"mädchen|buben|burschen|jugendliche[nr]?|erwachsene[nr]?|"
+    r"arbeitslose[nr]?|beschäftigte[nr]?|angestellte[nr]?|versicherte[nr]?|"
+    r"arbeitnehmern?|mitarbeitern?|pensionist(?:en)?|rentnern?|"
+    r"patient(?:en)?|bürgern?|österreichern?|ausländern?|migrant(?:en)?|"
+    r"wählern?|lenkern?|autofahrern?|schülern?|lehrern?|[:*_\w]innen))\s+$")
+
+
+def schwelle_ist_alter(claim_lower, start, end):
+    """Ist "ueber 50" an [start:end] eine Altersangabe ("Arbeitslose ueber
+    50", "ueber 50-Jaehrige") statt einer Schwelle?"""
+    dahinter = claim_lower[end:]
+    if re.match(r"\s*-?\s*j(?:ä|ae)hrig", dahinter):
+        return True
+    zahl = re.search(r"(?<![\d.,])\d{1,3}$", claim_lower[start:end])
+    if not zahl or int(zahl.group()) > 110:
+        return False
+    if (re.match(r"\s*(?:%|prozent|€|\$|euro|mio|mrd|million|milliard)",
+                 dahinter)
+            or _zeiteinheit(claim_lower, end) not in (None, "jahr")):
+        return False
+    return bool(_PERSONEN_DAVOR_RE.search(
+        claim_lower[max(0, start - 60):start]))
 
 
 def _claim_entities(claim_lower):
@@ -899,6 +1018,8 @@ def zahl_zum_claim_gegenstand(claim_lower, summary_lower, schwelle_roh):
     if len(woerter) < 2:
         return None
     zeitangaben = _zeitangaben(summary_lower)
+    schwelle = _N_SCHWELLE_RE.search(claim_lower)
+    schwelle_ende = schwelle.end() if schwelle else len(claim_lower)
     kandidaten = []
     for m in _N_ZAHL_RE.finditer(summary_lower):
         roh = m.group(1)
@@ -917,9 +1038,13 @@ def zahl_zum_claim_gegenstand(claim_lower, summary_lower, schwelle_roh):
         # Die 35 aus "35–40 %" traegt ihr Prozentzeichen nicht selbst und kam
         # deshalb an der Einheiten-Pruefung oben vorbei: In 15 von 101 alten
         # Texten las N genau so eine Zahl. Wie die Zeitangaben bleibt sie ohne
-        # Wert stehen, damit N nur seltener feuert.
+        # Wert stehen, damit N nur seltener feuert. Ebenso die Schwelle einer
+        # Definition und eine Zeitspanne, nach der der Claim nicht fragt.
         if (_in_zeitangabe(zeitangaben, m.start(), m.end())
-                or _PROZENTWERT_RE.match(summary_lower, m.end())):
+                or _PROZENTWERT_RE.match(summary_lower, m.end())
+                or _ist_definitionsschwelle(summary_lower, m.start(), m.end())
+                or _andere_zeiteinheit(claim_lower, schwelle_ende,
+                                       summary_lower, m.end())):
             wert = None                                # kein Wert, aber s. u.
         fenster = normalisiere(summary_lower[max(0, m.start() - 70):m.end() + 70])
         treffer = {w for w in woerter if w in fenster}
@@ -1704,7 +1829,8 @@ def zahlen_beider_seiten(a_woerter, b_woerter, summary_lc: str):
         z = m.group(1)
         if re.fullmatch(r"(19|20)\d\d", z.replace(".", "")):
             continue
-        if _is_bound_or_age(summary_n, m.start(), m.end()):
+        if (_is_bound_or_age(summary_n, m.start(), m.end())
+                or _ist_definitionsschwelle(summary_n, m.start(), m.end(1))):
             continue
         wert = _parse_de_number(z, summary_n[m.end():m.end() + 14])
         if wert is None:
@@ -1923,7 +2049,7 @@ def _claim_ist_vergleichsfrage(claim_lc: str, claim_original: str = "") -> bool:
 
 
 def _summary_refutes_superlative(claim_lower, summary_lower,
-                                 summary_original=""):
+                                 summary_original="", claim=""):
     """True, wenn die Summary den Superlativ einem ANDEREN Land als dem
     Claim-Subjekt zuschreibt oder ihn fürs Claim-Subjekt explizit verneint
     ("… nicht Österreich", "hat nicht die niedrigste …"). Verhindert, dass
@@ -1943,6 +2069,9 @@ def _summary_refutes_superlative(claim_lower, summary_lower,
     # taugt (Medien, Straßenarten, Produkte, Kategorien).
     if _superlative_attributed_elsewhere(claim_lower, summary_norm,
                                          summary_original):
+        return True
+    if summary_original and _superlativ_gehoert_anderem(
+            claim_lower, summary_original, claim):
         return True
     claim_countries = {c for c in _COMPARISON_COUNTRIES if c in claim_lower}
     if not claim_countries:
@@ -2016,6 +2145,244 @@ def _attr_stem_match(a, b):
     return n >= 5 and (a[:n] == b[:n])
 
 
+# --- Wem gehoert der Superlativ? (27.12.2026) -----------------------------
+# Live an evidora.eu: "Im Burgenland war die Zustimmung zur Wehrpflicht 2013
+# am hoechsten". Das Modell gab richtig ``false``, die Begruendung sagte
+# "... waehrend Vorarlberg mit 66,2 % die hoechste Zustimmung ... hatte", und
+# Pattern A machte ``true`` daraus. Zwei Luecken:
+#
+#   1. ``_superlative_attributed_elsewhere`` sucht den Traeger nur HINTER dem
+#      Superlativ ("die hoechste Quote hat X"). Die haeufigste Stellung ist
+#      die andere: "X hat die hoechste Quote". Davor sah nur der
+#      Laender-Zweig nach, und der kennt keine Bundeslaender.
+#   2. Der GEGENTEILIGE Superlativ galt als Bestaetigung: "Graz hat die
+#      niedrigste Belastung" bestaetigte "Graz hat die hoechste Belastung".
+#
+# Im Zweifel gilt der Superlativ als fremd: Dann bleibt das Label des Modells
+# stehen. Ein falsches ``true`` ist der teurere Fehler (siehe Pattern B2).
+_SUPERLATIV_UNTEN = ("niedrigste", "geringste", "schlusslicht")
+_SUPERLATIV_OBEN = ("höchste", "größte", "meiste", "stärkste", "spitzenreiter",
+                    "an erster stelle", "an der spitze", "rang #1")
+
+# Ein Teilsatz endet an Satzzeichen (nicht in "66,2") und vor einem
+# Gegensatz. "und" trennt nicht: "X lag bei 66 % und hatte die hoechste ...".
+_TEILSATZ_GRENZE = re.compile(
+    r"[;:,](?!\d)|\s[–—]\s|\b(?:während|wohingegen|wogegen|aber|jedoch|"
+    r"hingegen|sondern)\b", re.I)
+# Abkuerzungen beenden keinen Satz. Ohne die Wortgrenze davor galt
+# auch "Bilanz." als "z.".
+_SATZ_GRENZE = re.compile(
+    r"(?<!\d)(?<!\bMio)(?<!\bMrd)(?<!\bTsd)(?<!\bca)(?<!\bz)(?<!\bB)"
+    r"(?<!\bNr)(?<!\bSt)[.!?]\s+|(?<=\d)[.!?]\s+(?=[A-ZÄÖÜ])")
+
+# "mit 22,4 Mio. Euro", "57 Sitzen": Messwerte, keine Traeger. Die Ziffer in
+# "Ö3" oder "Covid-19" gehoert zum Namen.
+_MESSWERT = re.compile(
+    r"(?:\bmit\s+(?:[\w-]+\s+){0,3}?)?[~<>]?(?<![\w-])\d[\d.,/]*\s*"
+    r"(?:(?:Mio|Mrd|Tsd)\.?|Millionen|Milliarden)?\s*"
+    r"(?:[%€°]|[A-ZÄÖÜ][\w³²-]*)?")
+_QUELLENANGABE = re.compile(
+    r"\b(?:laut|gemäß|lt\.)\s+(?:de[rmsn]\s+)?[\w-]+", re.I)
+_VERHAELTNISWORT_DAVOR = re.compile(
+    r"\b(?:in|im|an|am|auf|bei|beim|von|vom|für|unter|zu|zur|zum|aus|nach|"
+    r"seit|mit|neben|vor|innerhalb)\s+(?:(?:de[rmsn]|die|das|allen)\s+)?"
+    r"(?:[a-zäöüß]+e[nrms]?\s+)?$", re.I)
+# "die Inserate DER OEFFENTLICHEN HAND": Beifuegung, nicht Satzgegenstand.
+_BEIFUEGUNG_DAVOR = re.compile(
+    r"(?:[A-ZÄÖÜ][\w-]+|%)\s+(?:der|des|aller)\s+(?:[a-zäöüß]+e[nrs]\s+)?$")
+# Das Hauptwort direkt hinter dem Superlativ: "die hoechste (oeffentliche)
+# ZUSTIMMUNG" — die gemessene Groesse. "die hoechste aller Laender" hat keins.
+_GROESSE_DANACH = re.compile(
+    r"(?:\s+(?!aller\b|der\b|unter\b|über\b)[a-zäöüß]+e[nrs]?)*"
+    r"\s+([A-ZÄÖÜ][\w-]+)")
+
+# Der Teilsatz beginnt mit dem Superlativ, der Traeger folgt dem Verb:
+# "An erster Stelle liegt die INDUSTRIE", "Die meisten Antraege stellten 2024
+# SYRER". Bewusst ohne Verbliste; das Hauptwort muss direkt anschliessen.
+_TRAEGER_NACH_VERB = re.compile(
+    r"\s+[a-zäöüß]+\s+(?:(?:im\s+Jahr\s+)?\d{4}\s+)?"
+    r"(?:(?:die|der|das|den)\s+)?(?:[a-zäöüß]+e[nrs]?\s+)?"
+    r"([A-ZÄÖÜ][\w-]+)")
+
+# "nicht die hoechste", "nicht der Spitzenreiter", "nicht mehr an der Spitze"
+_VERNEINT_DAVOR = re.compile(
+    r"\b(?:(?:nicht|keineswegs)(?:\s+(?:mehr|länger))?"
+    r"(?:\s+(?:die|der|das|den))?|kein(?:e[nrs]?)?)\s*$", re.I)
+
+_JAHR = re.compile(r"(?<![\d.,])(?:19|20)\d\d(?![\d.,]\d|\d)")
+
+# Grossgeschrieben, aber nie Traeger: Satzanfaenge, Rangwoerter, Monate.
+_KEIN_TRAEGER = frozenset((
+    "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem",
+    "in", "im", "an", "am", "auf", "bei", "beim", "von", "vom", "für", "unter",
+    "zu", "zur", "zum", "aus", "nach", "seit", "mit", "laut", "gemäß", "auch",
+    "es", "er", "sie", "dies", "damit", "dabei", "davon", "dort", "hier",
+    "nicht", "nur", "somit", "daher", "tatsächlich", "insgesamt", "allerdings",
+    "bundesweit", "österreichweit", "europaweit", "weltweit", "aktuell",
+    "zwar", "doch", "denn", "da", "weil", "wobei", "obwohl", "innerhalb",
+    "rang", "platz", "abstand", "spitze",
+    "januar", "jänner", "februar", "märz", "april", "mai", "juni", "juli",
+    "august", "september", "oktober", "november", "dezember",
+)) | _ATTR_STOPWORDS | _G2_NON_ENTITIES
+
+
+def _traeger_im_teilsatz(teil, groesse, praedikativ):
+    """Die Namen, denen der Superlativ hinter ``teil`` gehoeren kann.
+
+    Jeder Name ist eine Liste benachbarter Hauptwoerter: "Die Zeitung Krone"
+    ist EIN Name aus zwei Woertern.
+
+    "X hat die hoechste Quote" -> der Satzgegenstand X.
+    "Die Quote ist bei X die hoechste" (praedikativ) -> das X hinter dem
+    Verhaeltniswort; der Satzgegenstand ist dort die gemessene Groesse.
+    Fehlt die bevorzugte Form, gilt die andere. "in Oesterreich" ist ein
+    Rahmen, kein Traeger; Laender-Claims prueft der Aufrufer vorher.
+    """
+    teil = re.sub(r"\([^)]*\)", " ", teil)
+    teil = _QUELLENANGABE.sub(" ", _MESSWERT.sub(" ", teil))
+    gegenstand, umstand, ende = [], [], None
+    for m in re.finditer(r"(?<![\w-])[A-ZÄÖÜ][\w-]+", teil):
+        wort, davor = m.group().lower(), teil[:m.start()]
+        if wort in _KEIN_TRAEGER or (
+                groesse and _attr_stem_match(wort, groesse)):
+            continue
+        if _BEIFUEGUNG_DAVOR.search(davor):
+            continue
+        if _VERHAELTNISWORT_DAVOR.search(davor):
+            if wort not in _AT_BUNDESLAENDER + _COMPARISON_COUNTRIES:
+                umstand = [[wort]]        # der naechste am Superlativ
+        elif ende is not None and not teil[ende:m.start()].strip():
+            gegenstand[-1].append(wort)
+            ende = m.end()
+        else:
+            gegenstand.append([wort])
+            ende = m.end()
+    if praedikativ:
+        return umstand or gegenstand
+    return gegenstand or umstand
+
+
+def _superlativ_gehoert_anderem(claim_lower, summary_original, claim=""):
+    """Bestaetigt die Begruendung den Superlativ des Claims NICHT?
+
+    True, wenn kein Superlativ derselben Richtung vorkommt oder wenn einer
+    davon verneint ist, fuer ein anderes Jahr gilt oder einen Traeger hat, den
+    der Claim nicht nennt. Der Traeger steht meist davor ("X hat die hoechste
+    Quote"), sonst direkt hinter dem Verb ("Die hoechste Quote hat X"). Ist
+    keiner erkennbar, entscheiden die uebrigen Pruefungen des Aufrufers.
+
+    ``claim`` ist der Claim in Originalschreibung; an ihr sind seine Namen
+    erkennbar ("Zeitung Heute").
+    """
+    claim_unten = any(w in claim_lower for w in _SUPERLATIV_UNTEN)
+    claim_oben = any(w in claim_lower for w in _SUPERLATIV_OBEN)
+    claim_woerter = normalisiere(claim_lower).split()
+    entitaeten = _claim_entities(claim_lower)
+    klein = summary_original.lower()
+    claim_jahre = set(_JAHR.findall(claim_lower))
+
+    def im_claim(wort):
+        # "Herz-Kreislauf-Erkrankungen": jeder Teil muss im Claim stehen.
+        # "SUV"/"SUVs", "Wien"/"Wiens": das s ist Beugung.
+        return all(any(_attr_stem_match(teil, w)
+                       or teil.rstrip("s") == w.rstrip("s")
+                       for w in claim_woerter)
+                   for teil in normalisiere(wort).split())
+
+    claim_namen = _traeger_im_teilsatz(claim, "", False) if claim else []
+
+    def name_im_claim(name):
+        # Live am 27.12.2026: Claim "Die Zeitung HEUTE", Begruendung "Die
+        # Zeitung KRONE". Das geteilte Gattungswort macht sie nicht gleich.
+        treffer = [w for w in name if im_claim(w)]
+        if not treffer or len(treffer) == len(name):
+            return bool(treffer)
+        verwandt = [n for n in claim_namen
+                    if any(_attr_stem_match(a, b) for a in n for b in treffer)]
+        if not verwandt:                  # Claim kleingeschrieben
+            return im_claim(name[-1])
+        # "Krone" / "Zeitung Krone" ist derselbe Name; haben beide Seiten
+        # ein eigenes Wort uebrig, sind es zwei.
+        return any(all(any(_attr_stem_match(a, b) for b in name) for a in n)
+                   for n in verwandt)
+
+    stellen = []
+    for m in re.finditer(_SUPERLATIVE_PHRASE + r"|\brang #1\b",
+                         summary_original, re.I):
+        phrase = m.group().lower()
+        unten = any(w in phrase for w in _SUPERLATIV_UNTEN)
+        if claim_unten if unten else claim_oben:
+            danach = _GROESSE_DANACH.match(summary_original, m.end())
+            stellen.append((m, phrase, danach))
+    if not stellen:
+        return True
+    # "X hat den groessten Anstieg, Y die meisten Emissionen": Nennt eine
+    # Stelle die Groesse des Claims, zaehlen Superlative anderer Groessen
+    # nicht mit.
+    if any(d and im_claim(d.group(1).lower()) for _, _, d in stellen):
+        stellen = [x for x in stellen
+                   if not x[2] or im_claim(x[2].group(1).lower())]
+
+    bestaetigt = False
+    for m, phrase, danach in stellen:
+        saetze = _SATZ_GRENZE.split(summary_original[:m.start()])[-2:]
+        teile = _TEILSATZ_GRENZE.split(saetze[-1])
+        groesse = danach.group(1).lower() if danach else ""
+        if _VERNEINT_DAVOR.search(teile[-1]):
+            namen = _traeger_im_teilsatz(teile[-1], groesse, False)
+            if namen and not name_im_claim(namen[0]):
+                continue                  # verneint fuer jemand anderen
+            return True
+        bestaetigt = True
+        rest = re.sub(r"\s*\([^)]*\)", "", summary_original[
+            danach.end() if danach else m.end():])
+        jahre = set(_JAHR.findall(
+            teile[-1] + _TEILSATZ_GRENZE.split(_SATZ_GRENZE.split(rest)[0])[0]))
+        if claim_jahre and jahre and not claim_jahre & jahre:
+            return True                   # "2022 am hoechsten", nicht 2023
+        if re.fullmatch(r"\s*(?:(?:die|der|das|den)\s+)?", teile[-1], re.I):
+            # Teilsatz beginnt mit dem Superlativ, der Traeger folgt.
+            folgt = _TRAEGER_NACH_VERB.match(rest)
+            if folgt and folgt.group(1).lower() in _G2_NON_ENTITIES:
+                # "... hatten Personen mit PFLICHTSCHULABSCHLUSS"
+                folgt = re.match(
+                    r"\s+(?:mit|ohne|aus|in|im|über|unter)\s+"
+                    r"(?:[a-zäöüß]+\s+)?([A-ZÄÖÜ][\w-]+)",
+                    rest[folgt.end():])
+            if folgt:
+                wort = folgt.group(1).lower()
+                if wort not in _KEIN_TRAEGER and not im_claim(wort):
+                    return True
+            continue
+
+        naechste = entitaeten and _nearest_entity_before(klein, m.start())
+        if naechste and _value_attributed_elsewhere(
+                klein, m.start(), entitaeten):
+            return True
+        if naechste and naechste != "österreich":
+            continue                      # Land des Claims, nichts zu klaeren
+
+        praedikativ = not danach and phrase.startswith(
+            ("die ", "der ", "das ", "den "))
+        # "Klagenfurt kam auf 24. Das ist die hoechste ..." meint den Satz
+        # davor; weiter zurueck wird nicht gesucht.
+        for teil in reversed(_TEILSATZ_GRENZE.split(saetze[0]) + teile
+                             if len(saetze) > 1 else teile):
+            traeger = _traeger_im_teilsatz(teil, groesse, praedikativ)
+            if traeger:
+                # "Norwegen fuehrt den Pressefreiheits-Index an und ist ...":
+                # Das Thema teilt der Satz mit dem Claim, das Land nicht.
+                fremdes_land = entitaeten and any(
+                    k in _AT_BUNDESLAENDER + _COMPARISON_COUNTRIES
+                    and k not in entitaeten for name in traeger for k in name)
+                # Der erste Name ist der Satzgegenstand; spaetere sind meist
+                # das Thema, das der Satz ohnehin mit dem Claim teilt.
+                if fremdes_land or not name_im_claim(traeger[0]):
+                    return True
+                break
+    return not bestaetigt
+
+
 def _superlative_attributed_elsewhere(claim_lower, summary_norm,
                                       summary_original=""):
     """True, wenn die Summary den Superlativ per Attributions-Präposition
@@ -2069,8 +2436,10 @@ def _superlative_attributed_elsewhere(claim_lower, summary_norm,
                 #     eine enge Verb-Whitelist statt „irgendein Wort nach
                 #     dem Superlativ", damit der Guard nicht bei jedem
                 #     Nebensatz anschlägt.
-                r"|\b(?:hat|hatte|hält|haelt|erhält|erhaelt|erhielt|bekommt|"
-                r"bekam|betreibt|verzeichnet|stellt|liefert|meldet|führt|"
+                r"|\b(?:hat|hatte|haben|hatten|hält|haelt|erhält|erhaelt|"
+                r"erhielt|erhielten|bekommt|bekommen|bekam|bekamen|betreibt|"
+                r"verzeichnet|verzeichnete|verzeichnen|erreichte|erzielte|"
+                r"stellt|stellte|stellen|liefert|meldet|meldete|führt|"
                 r"fuehrt|entfallen|entfielen|gehen|ging|gingen)\s+"
                 r"(?:die|der|den|das|dem|des)?\s*([a-zäöüß-]{4,})", window):
             cand = am.group(1) or am.group(2)
@@ -2527,7 +2896,8 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                     and not _claim_negates_superlative(claim_lower)
                     and not _summary_refutes_superlative(
                         claim_lower, summary_lower,
-                        result.get("summary", "") or "")):
+                        result.get("summary", "") or "",
+                        original_claim or "")):
                 factual_confirms = True
                 logger.info(
                     f"Factual-content consistency: superlative claim "
@@ -2602,6 +2972,7 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                 "zehntausend": 10_000, "hunderttausend": 100_000,
             }
             threshold_val = None
+            threshold_end = 0
             threshold_is_pct = False
             threshold_counts = False
 
@@ -2615,6 +2986,7 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                 if word_m and not schwelle_verneint(claim_lower,
                                                     word_m.start()):
                     threshold_val = val
+                    threshold_end = word_m.end()
                     threshold_counts = bool(_SCHWELLE_ZAEHLT_RE.match(
                         claim_lower, word_m.end()))
                     break
@@ -2639,7 +3011,10 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                         and not re.match(r"\s*(?:mio|mrd|million|milliard)",
                                          claim_lower[thr_match.end():])
                         and not schwelle_verneint(claim_lower,
-                                                  thr_match.start())):
+                                                  thr_match.start())
+                        and not schwelle_ist_alter(claim_lower,
+                                                   *thr_match.span())):
+                    threshold_end = thr_match.end()
                     raw = thr_match.group(1)
                     # German: dots as thousand separator, comma as decimal
                     cleaned = raw.replace(" ", "").replace(".", "")
@@ -2742,6 +3117,14 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                     # Alters-Qualifikator und invertierte ein korrektes
                     # 'false' auf 'true' @0.95 (live 2× reproduziert).
                     if _is_bound_or_age(summary_lower, nm.start(), nm.end()):
+                        continue
+
+                    # Ebenso wenig die ">40 %" einer Definition oder "365
+                    # Tage", wenn der Claim keine Tage meint (27.12.2026).
+                    if (_ist_definitionsschwelle(summary_lower,
+                                                 nm.start(), nm.end())
+                            or _andere_zeiteinheit(claim_lower, threshold_end,
+                                                   summary_lower, nm.end())):
                         continue
 
                     # Attributions-Prüfung (QA100 2026-07-27): Ein Wert,
@@ -3133,8 +3516,9 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                 r"(\d{1,3}(?:[. ]\d{3})+(?:,\d+)?|\d+(?:,\d+)?)\s*"
                 r"(prozent|%|mio\.?|millionen?|mrd\.?|milliarden?)?",
                 claim_lower):
-            if re.match(r"\s*-?\s*jährig|\s*jahre\b",
-                        claim_lower[tm.end():]):
+            if (re.match(r"\s*jahre\b", claim_lower[tm.end():])
+                    or schwelle_ist_alter(claim_lower, tm.start(),
+                                          tm.end(2))):
                 continue  # Alters-Qualifikator, keine Schwelle
             _thr_cands.append(tm)
         # Einheiten-tragende Treffer zuerst (der echte Schwellenwert)
@@ -3188,7 +3572,9 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                                               _sum_norm):
                             v = _parse_de_number(pm.group(1))
                             if v is not None:
-                                _cands.append(v)
+                                (_h_fremde if _ist_definitionsschwelle(
+                                    _sum_norm, pm.start(), pm.end(1))
+                                 else _cands).append(v)
                     # >=2 Entitäten: ambig — Pattern-G-Territorium
                 else:
                     _h_zeitangaben = _zeitangaben(summary_lower)
@@ -3212,7 +3598,12 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                         if (_in_zeitangabe(_h_zeitangaben,
                                            nm.start(), nm.end())
                                 or (_thr_counts and _PROZENTWERT_RE.match(
-                                    summary_lower, nm.end()))):
+                                    summary_lower, nm.end()))
+                                or _ist_definitionsschwelle(
+                                    summary_lower, nm.start(), nm.end())
+                                or _andere_zeiteinheit(
+                                    claim_lower, thr_m.end(2),
+                                    summary_lower, nm.end())):
                             _h_fremde.append(v)
                             continue
                         _cands.append(v)
@@ -3223,9 +3614,11 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                      if abs(v - _thr) / _thr > 0.005
                      and _thr / 10 <= v <= _thr * 10]
                     for werte in (_cands, _h_fremde))
-                # Datumsteile sind nie der Wert, Prozentwerte sind es nicht
-                # bei Anzahlen (26.12.2026): "unter 5 Atomkraftwerke" +
-                # "(Stand 2026-10) keine mehr" machte aus true ein false.
+                # Datumsteile und die Schwellen von Definitionen sind nie der
+                # Wert, Prozentwerte sind es nicht bei Anzahlen, Zeitspannen
+                # nicht bei anderer Einheit (26. und 27.12.2026):
+                # "unter 5 Atomkraftwerke" + "(Stand 2026-10) keine mehr"
+                # machte aus true ein false.
                 # Liegen sie auf der anderen Seite der Schwelle als die
                 # echten Werte, schweigt H wie bisher — sonst urteilte es
                 # neu, wo es nur Altersangaben sieht.
@@ -3468,6 +3861,7 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
     _n_m = _N_SCHWELLE_RE.search(_claim_lc)
     if (_n_m and _n_summary
             and not _PROZENT_RE.match(_claim_lc, _n_m.end())
+            and not schwelle_ist_alter(_claim_lc, *_n_m.span())
             and result.get("verdict") in ("true", "mostly_true",
                                           "false", "mostly_false")):
         _n_roh = _n_m.group(2)
