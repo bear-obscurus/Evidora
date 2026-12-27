@@ -255,6 +255,78 @@
       ]
     },
     {
+      "id": "ams_at_stellenmeldungen_bundeslaender_2024",
+      "topic": "ams_at_stellenmeldungen_bundeslaender",
+      "scope": "Dem AMS neu gemeldete offene Stellen 2024 je Bundesland, Veränderung gegenüber 2023",
+      "year": 2024,
+      "source_url": "https://www.ams.at/content/dam/download/arbeitsmarktdaten/österreich/berichte-auswertungen/001_JB-2024.pdf",
+      "secondary_url": "https://www.ams.at/arbeitsmarktdaten-und-medien/arbeitsmarkt-daten-und-arbeitsmarkt-forschung/berichte-und-auswertungen",
+      "source_label": "AMS Arbeitsmarktservice Österreich Jahresbericht 'Die Arbeitsmarktlage 2024' (Februar 2025, Tabelle 'Stellenmarkt')",
+      "headline": "Neu gemeldete offene Stellen 2024 nach Bundesländern: mehr als 2023 in Wien (+2,0 %), Vorarlberg (+1,5 %), Tirol (+1,1 %) und im Burgenland (+0,5 %), weniger in Kärnten (-11,8 %), Oberösterreich (-9,7 %), Niederösterreich (-6,0 %) und der Steiermark (-4,2 %)",
+      "data": {
+        "stellenmeldungen_je_bundesland": "Dem AMS neu gemeldete Stellen 2024 gegenüber 2023: Wien +2,0 %, Vorarlberg +1,5 %, Tirol +1,1 %, Burgenland +0,5 %, Salzburg ±0,0 %, Steiermark -4,2 %, Niederösterreich -6,0 %, Oberösterreich -9,7 %, Kärnten -11,8 %. Österreich insgesamt: 533.396 Stellen, -3,9 %.",
+        "context": "Gezählt sind die im Lauf des Jahres neu gemeldeten Stellen. Etwas anderes ist der Bestand sofort verfügbarer Stellen im Jahresdurchschnitt: österreichweit 90.677, -16,4 %."
+      },
+      "context_notes": [
+        "Korrigiert 2026-12-27: Die Länderwerte standen im Fakt zum Stellenmarkt insgesamt und sind jetzt ein eigener Beleg."
+      ],
+      "claim_phrasings_handled": [
+        "In Wien wurden 2024 mehr offene Stellen gemeldet als im Jahr davor",
+        "In Kärnten gibt es weniger offene Stellen",
+        "Offene Stellen nach Bundesland 2024",
+        "In Oberösterreich sind die Stellenangebote zurückgegangen",
+        "Gibt es in Vorarlberg mehr freie Stellen als 2023",
+        "In Wien ist die Zahl der Jobangebote gestiegen",
+        "Stellenmeldungen beim AMS in der Steiermark 2024"
+      ],
+      "trigger_keywords": [],
+      "trigger_all": [
+        [
+          [
+            "offene stelle",
+            "offene-stelle",
+            "freie stelle",
+            "stellenmeldung",
+            "stellenangebot",
+            "jobangebot",
+            "gemeldete stelle",
+            "stellenmarkt"
+          ],
+          [
+            "wien",
+            "niederösterreich",
+            "oberösterreich",
+            "salzburg",
+            "tirol",
+            "vorarlberg",
+            "kärnt",
+            "steiermark",
+            "steirer",
+            "steirisch",
+            "burgenland",
+            "burgenländ",
+            "bundesland",
+            "bundesländer"
+          ],
+          [
+            "2024",
+            "2023",
+            " ams ",
+            "gemeldet",
+            "mehr",
+            "weniger",
+            "steig",
+            "stieg",
+            "gesunken",
+            "zurückgegangen",
+            "rückgang",
+            "anstieg"
+          ]
+        ]
+      ],
+      "nur_exakt": true
+    },
+    {
       "id": "ams_at_offene_stellen_2024",
       "topic": "ams_at_stellenmarkt_konsens",
       "scope": "AT-Stellenmarkt 2024 (offene Stellen + Lehrstellen) — AMS-Statistik",
@@ -264,9 +336,8 @@
       "source_label": "AMS Arbeitsmarktservice Österreich Jahresbericht 'Die Arbeitsmarktlage 2024' (Februar 2025, Tabelle 'Stellenmarkt')",
       "headline": "AT-offene Stellen JD 2024: 90.677 (-16,4 % vs. 2023). Offene Lehrstellen: 8.076 (-10,2 %). Lehrstellensuchende: 7.881 (+18,9 %) → 1,0 offene Lehrstelle pro Suchender im AT-Schnitt",
       "data": {
-        "kernsatz_fuer_synthesizer": "Deskriptive AT-Stellenmarkt-Eckwerte 2024 (Quelle: AMS via Jahresbericht Arbeitsmarktlage 2024 vom Februar 2025): (1) JD-Bestand sofort verfügbarer offener Stellen 2024: 90.677 (-16,4 % vs. 2023). Insgesamt 533.396 Stellen wurden dem AMS im Jahresverlauf neu gemeldet (-3,9 %). (2) Stellenmeldungen sind besonders in Kärnten (-11,8 %) und Oberösterreich (-9,7 %) zurückgegangen. Steigerungen gab es in Wien (+2,0 %) und Vorarlberg (+1,5 %). (3) Lehrstellenmarkt 2024: JD 8.076 offene Lehrstellen (-10,2 %). Im Jahresverlauf 41.499 Lehrstellen neu gemeldet (-1,9 %). 70.663 neu registrierte Lehrstellensuchende (+6,6 %). JD 7.881 sofort verfügbare Lehrstellensuchende ohne Einstellzusage beim AMS im Bestand (+18,9 %). Im AT-Schnitt steht jeder lehrstellensuchenden Person genau 1,0 offene Lehrstelle gegenüber. Regional Spread: Wien 4,4 Suchende pro Stelle (höchste Lehrstellenandrang AT) vs. Tirol 0,3 + Salzburg 0,4 (Lehrstellen-Überhang). (4) Pack vermeidet die Wertung 'Lehrlingsmangel ist eine Krise' oder 'Lehrlinge wollen nicht arbeiten' — präsentiert nur die deskriptive Stellen-/Suchenden-Lage und die regionale Variabilität. Politische Konnotationen sind politisch sensitiv (Migration, Bildung, Lehrlings-Politik).",
+        "kernsatz_fuer_synthesizer": "Deskriptive AT-Stellenmarkt-Eckwerte 2024 (Quelle: AMS via Jahresbericht Arbeitsmarktlage 2024 vom Februar 2025): (1) JD-Bestand sofort verfügbarer offener Stellen 2024: 90.677 (-16,4 % vs. 2023). Insgesamt 533.396 Stellen wurden dem AMS im Jahresverlauf neu gemeldet (-3,9 %). (2) Lehrstellenmarkt 2024: JD 8.076 offene Lehrstellen (-10,2 %). Im Jahresverlauf 41.499 Lehrstellen neu gemeldet (-1,9 %). 70.663 neu registrierte Lehrstellensuchende (+6,6 %). JD 7.881 sofort verfügbare Lehrstellensuchende ohne Einstellzusage beim AMS im Bestand (+18,9 %). Im AT-Schnitt steht jeder lehrstellensuchenden Person genau 1,0 offene Lehrstelle gegenüber. Regional Spread: Wien 4,4 Suchende pro Stelle (höchste Lehrstellenandrang AT) vs. Tirol 0,3 + Salzburg 0,4 (Lehrstellen-Überhang). (3) Pack vermeidet die Wertung 'Lehrlingsmangel ist eine Krise' oder 'Lehrlinge wollen nicht arbeiten' — präsentiert nur die deskriptive Stellen-/Suchenden-Lage und die regionale Variabilität. Politische Konnotationen sind politisch sensitiv (Migration, Bildung, Lehrlings-Politik).",
         "offene_stellen_jd_2024": "AT-offene Stellen Jahresdurchschnitt 2024: 90.677 Bestand (-16,4 % vs. 2023). Neu gemeldete Stellen 2024: 533.396 (-3,9 %).",
-        "stellen_bundeslaender_2024": "AT-Stellenmeldungen 2024 nach Bundesland: Wien +2,0 %, Vorarlberg +1,5 %, Tirol +1,1 %, Burgenland +0,5 %, Salzburg ±0,0 %, AT-Schnitt -3,9 %, Steiermark -4,2 %, NÖ -6,0 %, OÖ -9,7 %, Kärnten -11,8 %.",
         "offene_lehrstellen_2024": "AT-offene Lehrstellen JD 2024: 8.076 Bestand (-10,2 % vs. 2023). Im Jahresverlauf 41.499 neu gemeldete Lehrstellen (-1,9 %).",
         "lehrstellensuchende_2024": "AT-Lehrstellensuchende JD 2024: 7.881 sofort verfügbar im Bestand (+18,9 %). Neu registriert im Jahresverlauf: 70.663 (+6,6 %).",
         "lehrstellen_regional_2024": "Regional Lehrstellen-Andrang 2024 (Lehrstellensuchende pro offene Lehrstelle): Wien 4,4, AT-Schnitt 1,0. Lehrstellen-Überhang in Tirol 0,3 Suchende pro Stelle, Salzburg 0,4. Engpässe besonders in Tourismus-Berufen: Restaurantfachmann/-frau 6,6 offene Lehrstellen pro Suchender, Gastronomiefachleute 5,9, Koch/Köchin 4,2.",

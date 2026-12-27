@@ -1023,6 +1023,7 @@ jobs:
             tests/test_easie_amtliche_werte.py \
             tests/test_wehrdienstreform.py \
             tests/test_volksbefragung_2013.py \
+            tests/test_belege_fuer_ausnahmen.py \
             tests/test_schuelerzahlen_at.py \
             tests/test_bundesheer_personal.py \
             tests/test_belege_je_bezugsgroesse.py \
