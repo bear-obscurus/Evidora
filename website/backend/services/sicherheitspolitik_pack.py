@@ -13,7 +13,7 @@ Topics (12):
   - at_neutralitaet_recht_konsens (BVG 1955 BGBl 211/1955 + EU-
     Beitritt 1995 + VfGH G170/97)
   - wehrpflicht_reform_debatte_konsens (Volksbefragung 20.1.2013
-    59,7 % für Wehrpflicht; Wehrdienst 6 Monate; ~17.000
+    59,7 % für Wehrpflicht; Wehrdienst 6 Monate; rund 15.000
     Grundwehrdiener/Jahr)
   - nato_mitgliedstaaten_at_diskurs_konsens (NATO 32 Mitglieder seit
     7.3.2024; AT-Beitritt erfordert BVG-Aufhebung + Volks-
@@ -27,9 +27,9 @@ Topics (12):
   - atomwaffen_faktoide_konsens (SIPRI 2024: ~12.121 Atomwaffen, RU
     5.580 + USA 5.044 = 90 %; 9 Atomwaffen-Staaten; AT TPNW-
     Ratifizierung 8.5.2018 + Wien-Konferenz 2022)
-  - bundesheer_personal_krise_konsens (Soll 55.000 vs. Ist 46.000
-    2024 -16 %; Verteidigungsbudget 1,0 % BIP; Aufbauplan 2032
-    für 1,5 % BIP)
+  - bundesheer_personal_krise_konsens (55.000 = Mobilmachungsstärke samt
+    Miliz; Personalstände je Gruppe mit Stichtag;
+    Verteidigungsbudget 1,0 % BIP; Aufbauplan 2032 für 1,5 % BIP)
   - sky_shield_beitritts_diskurs_konsens (AT-ESSI-Beitritt 7.7.2023;
     neutralitäts-rechtlich umstritten; KEINE VfGH-Vorlage 2024)
   - russland_bedrohungs_empirie_konsens (DSN 2024 + RAND 2024:
