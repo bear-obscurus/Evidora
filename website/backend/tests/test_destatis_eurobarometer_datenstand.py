@@ -24,10 +24,16 @@ Indizes (für 2024: 2,2 % gegen 2,5 %), und die Destatis-Sterbetafel 2021/23
 mittelt drei Jahre, während Eurostat ein Einzeljahr ausweist. Beide Hinweise
 stehen in der Headline, dem ungekürzten Kanal.
 
-**Eurobarometer** — gar nicht aktualisierbar: Die Website ist eine
-JavaScript-Anwendung ohne server-gerenderte Inhalte, die dahinterliegende API
-antwortet auf alle geprüften Parameter-Varianten mit HTTP 500. Alle sechs
-Fakten tragen ihren Erhebungszeitpunkt jetzt im Kopf der Headline.
+**Eurobarometer** — am 6.9.2026 nicht aktualisiert: Die Website ist eine
+JavaScript-Anwendung ohne server-gerenderte Inhalte, die Such-API antwortete auf
+alle geprüften Parameter-Varianten mit HTTP 500. Alle Fakten tragen seither ihren
+Erhebungszeitpunkt im Kopf der Headline.
+
+Nachtrag 27.12.2026: „Gar nicht aktualisierbar“ stimmte nicht. Die amtlichen
+Tabellen (Volume A, xlsx) liegen beim Datensatz der Welle auf data.europa.eu.
+Alle Fakten stehen jetzt auf Welle 106 (Herbst 2026), siehe
+test_eurobarometer_welle_106.py. Der Datenstand bleibt Pflicht, denn die nächste
+Welle erscheint im Frühjahr 2027.
 """
 
 import json
@@ -53,9 +59,9 @@ def test_jeder_destatis_fakt_traegt_seinen_datenstand():
 
 
 def _welle(headline: str) -> str:
-    """'STAND HERBST 2024 (…)' -> 'Herbst 2024'. Die Fakten stehen auf
-    unterschiedlichen Wellen, seit der Demokratie-Fakt am 22.9.2026 auf
-    Eurobarometer 105 (Frühjahr 2026) gezogen wurde."""
+    """'STAND HERBST 2026 (…)' -> 'Herbst 2026'. Die Welle wird je Fakt aus der
+    Headline gelesen: Beim nächsten Nachziehen können die Fakten wieder auf
+    verschiedenen Wellen stehen."""
     m = re.match(r"STAND ([A-ZÄÖÜa-zäöü]+ \d{4})", headline)
     assert m, headline
     return m.group(1).capitalize()
@@ -148,11 +154,12 @@ def test_pruefvermerke_nennen_den_grund():
     assert "Registrierung" in DE["letzte_pruefung"]
     assert "HTTP 500" in EB["letzte_pruefung"]
     assert "JavaScript" in EB["letzte_pruefung"]
+    assert "data.europa.eu" in EB["letzte_pruefung"], "der Weg, der funktioniert hat"
 
 
 def test_quellenlabel_nennen_beide_quellen_bzw_den_stand():
     assert "Eurostat" in DE["source_label"] and "bis 2024" in DE["source_label"]
-    assert "Herbst 2024" in EB["source_label"]
+    assert "Welle 106 (Herbst 2026)" in EB["source_label"]
     assert "NICHT eingearbeitet" in EB["source_label"]
 
 
