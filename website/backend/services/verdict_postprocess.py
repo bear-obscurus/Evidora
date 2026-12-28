@@ -661,6 +661,31 @@ def _ist_definitionsschwelle(text_lower, start, end):
         or _DEFINITION_DAHINTER_RE.match(text_lower[end:end + 70]))
 
 
+# Eine Mindest- oder Hoechstgrenze ist ebenfalls kein Messwert (28.12.2026).
+# "Personen mit mindestens 50 % Behinderung duerfen dazuverdienen": Pattern H
+# las die 50 als Wert, sah sie unter der Schwelle und machte aus "Wer mehr als
+# 70 Prozent Behinderung hat, darf dazuverdienen" (richtig) ein false.
+# E kennt die Woerter seit QA50D (_BOUND_PREFIX_RE), H kannte sie nur, wenn
+# der Claim einen Ort nennt.
+#
+# Auch in der "passenden" Richtung zaehlt die Grenze nicht: "ueber 30 Prozent
+# reichen" wird durch "mindestens 50 %" nicht bestaetigt, und "unter 3 Prozent
+# fliegt eine Partei aus dem Nationalrat" durch "mindestens 4 %" nicht
+# widerlegt. "unter" und "ueber" fehlen mit Absicht, sie stehen meist vor
+# einem gerundeten Messwert ("ueber 9 Millionen Einwohner").
+_GRENZWERT_DAVOR_RE = re.compile(
+    r"\b(?:mindestens|min\.?|höchstens|hoechstens|maximal|max\.?|bis\s+zu)"
+    r"\s*[(\[]?\s*(?:(?:rund|etwa|circa|ca\.?)\s*)?$")
+
+
+def _ist_grenzwert(text_lower, start, end):
+    """True, wenn die Zahl an [start:end] eine Grenze ist: die Schwelle einer
+    Definition oder eine Mindest- bzw. Hoechstangabe ("mindestens 50 %")."""
+    return bool(
+        _GRENZWERT_DAVOR_RE.search(text_lower[max(0, start - 28):start])
+        or _ist_definitionsschwelle(text_lower, start, end))
+
+
 # Auch zusammengesetzt ("Krankenstandstage", "35-Stunden-Woche"), als Adjektiv
 # ("365-taegig") und am unteren Ende einer Spanne ("40 bis 74 Jahre").
 # "taeglich" und "jaehrlich" sind keine Einheit, sondern "pro Tag".
@@ -3579,7 +3604,7 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                                               _sum_norm):
                             v = _parse_de_number(pm.group(1))
                             if v is not None:
-                                (_h_fremde if _ist_definitionsschwelle(
+                                (_h_fremde if _ist_grenzwert(
                                     _sum_norm, pm.start(), pm.end(1))
                                  else _cands).append(v)
                     # >=2 Entitäten: ambig — Pattern-G-Territorium
@@ -3606,7 +3631,7 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                                            nm.start(), nm.end())
                                 or (_thr_counts and _PROZENTWERT_RE.match(
                                     summary_lower, nm.end()))
-                                or _ist_definitionsschwelle(
+                                or _ist_grenzwert(
                                     summary_lower, nm.start(), nm.end())
                                 or _andere_zeiteinheit(
                                     claim_lower, thr_m.end(2),
@@ -3621,9 +3646,10 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                      if abs(v - _thr) / _thr > 0.005
                      and _thr / 10 <= v <= _thr * 10]
                     for werte in (_cands, _h_fremde))
-                # Datumsteile und die Schwellen von Definitionen sind nie der
-                # Wert, Prozentwerte sind es nicht bei Anzahlen, Zeitspannen
-                # nicht bei anderer Einheit (26. und 27.12.2026):
+                # Datumsteile, Schwellen von Definitionen und Mindest- oder
+                # Hoechstangaben sind nie der Wert, Prozentwerte sind es nicht
+                # bei Anzahlen, Zeitspannen nicht bei anderer Einheit (26. bis
+                # 28.12.2026):
                 # "unter 5 Atomkraftwerke" + "(Stand 2026-10) keine mehr"
                 # machte aus true ein false.
                 # Liegen sie auf der anderen Seite der Schwelle als die
