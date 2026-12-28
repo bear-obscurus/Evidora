@@ -179,7 +179,7 @@ repository history.
 | Live-API connectors | **107** |
 | Static-first topic services | **78** (incl. 40 thematic `*_pack.json` packs with 484 facts) |
 | Hybrid (static core + live refresh) | **6** |
-| Connector service files | **191** of 237 `services/*.py` (46 are pipeline/helper modules, incl. `ratelimit.py`, `_claim_speicher.py`, `_url_status.py`, `_atomic.py`, `_fmt.py`, `_log_redaktion.py`, `_jahresfilter.py`, `_log_datei.py`, `_laender.py`, `_orte.py`, `_menge_gruppe.py`, `_skala.py`, `_flexion.py`, `_satzgrenzen.py`, `_notizen.py`, `_zeitreihe.py`, `_tippfehler.py`, `_englisch.py`, `_wortformen.py`, `_umlaut_plural.py`, `_ausfall.py`, `_mengenfrage.py`, `_zaehlweise.py`, `_modell_katalog.py`) |
+| Connector service files | **191** of 238 `services/*.py` (47 are pipeline/helper modules, incl. `ratelimit.py`, `_claim_speicher.py`, `_url_status.py`, `_atomic.py`, `_fmt.py`, `_log_redaktion.py`, `_jahresfilter.py`, `_log_datei.py`, `_laender.py`, `_orte.py`, `_menge_gruppe.py`, `_skala.py`, `_flexion.py`, `_satzgrenzen.py`, `_notizen.py`, `_zeitreihe.py`, `_tippfehler.py`, `_englisch.py`, `_wortformen.py`, `_umlaut_plural.py`, `_ausfall.py`, `_mengenfrage.py`, `_zaehlweise.py`, `_modell_katalog.py`, `_meisten_satz.py`) |
 
 ### Live-API Connectors (107 wired into the fan-out)
 
@@ -245,13 +245,13 @@ Evidora/
 │   │   ├── Dockerfile
 │   │   ├── requirements.txt
 │   │   ├── pytest.ini
-│   │   ├── tests/                 # 186 test files (CI runs the 183 model-free ones)
+│   │   ├── tests/                 # 237 test files (CI runs the 235 model-free ones)
 │   │   ├── data/                  # Curated data for static-first services
 │   │   │   │                      #   (63 JSON files with facts, 40 of them *_pack.json)
 │   │   │   ├── pisa_2022.csv      # OECD PISA scores
 │   │   │   ├── housing_at.json    # OeNB + Statistik Austria wohnen
 │   │   │   ├── …_pack.json        # 40 thematic packs
-│   │   ├── services/              # 233 modules: 191 sources + 42 pipeline helpers
+│   │   ├── services/              # 238 modules: 191 sources + 47 pipeline helpers
 │   │   │   ├── _topic_match.py    # Shared trigger logic for all static-first facts
 │   │   │   ├── _tippfehler.py · _englisch.py  # Typo-tolerant + English-glossary trigger passes
 │   │   │   ├── _reranker_backup.py # Cosine fallback trigger (12 services only)
@@ -394,7 +394,7 @@ python3 -m pytest tests/ --ignore=tests/test_integration.py
 ```
 
 CI (`.github/workflows/test.yml`) runs two required checks on every pull
-request: `light-unit-tests` — an explicit list of 183 model-free test files
+request: `light-unit-tests` — an explicit list of 235 model-free test files
 (no SpaCy, no network, a few seconds) — and `check-new-urls`, which fails
 on newly added source links that return 404/410. Stress-test methodology:
 see [Stress-testing](#stress-testing) above and

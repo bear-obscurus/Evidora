@@ -28,6 +28,7 @@ import logging
 import os
 import re
 
+from services._meisten_satz import meisten_satz_offen
 from services._satzgrenzen import teile_in_einheiten
 from services._schreibweise import normalisiere, norm_terme
 from services._zaehlweise import (
@@ -2892,8 +2893,14 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
             # superlative ("kriegt gar nicht die meisten Inserate") — the
             # summary confirming the superlative REFUTES the negated claim;
             # the LLM's false is correct and must not be flipped.
+            # Guard 3 (27.12.2026): "Die meisten X tun Y" ist nur bestaetigt,
+            # wenn die Begruendung denselben Satz bejaht; "die meisten" steht
+            # auch in "Die meisten X tun also nicht Y".
             if (superlative_confirmed
                     and not _claim_negates_superlative(claim_lower)
+                    and not meisten_satz_offen(
+                        original_claim or "",
+                        result.get("summary", "") or "")
                     and not _summary_refutes_superlative(
                         claim_lower, summary_lower,
                         result.get("summary", "") or "",
