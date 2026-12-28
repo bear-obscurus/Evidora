@@ -217,11 +217,15 @@ def _entry_matches_year(entry: dict, year: int | None) -> bool:
     return datum.endswith(str(year))
 
 
-def _score_entry(claim_words: set[str], entry: dict) -> int:
-    """Word-overlap score between claim and entry betreff."""
-    betreff_words = _significant_words(entry.get("betreff") or "")
-    overlap = len(claim_words & betreff_words)
-    return overlap
+def _score_entry(claim_words: set[str], entry: dict) -> tuple[int, int]:
+    """Gemeinsame (Wörter, Zahlen) von Claim und Betreff.
+
+    Getrennt, weil eine Jahreszahl kein Gesetz benennt: „Informationsfreiheits-
+    gesetz 2024“ traf sonst jede „…-Novelle 2024“ genauso gut wie das Gesetz.
+    """
+    gemeinsam = claim_words & _significant_words(entry.get("betreff") or "")
+    zahlen = sum(w.isdigit() for w in gemeinsam)
+    return len(gemeinsam) - zahlen, zahlen
 
 
 def _format_entry(entry: dict) -> dict:
@@ -334,15 +338,17 @@ async def search_abstimmungen(analysis: dict) -> dict:
     # 1) Year + Word-Overlap-Filter
     candidates = [e for e in entries if _entry_matches_year(e, year)]
     scored = [(e, _score_entry(claim_words, e)) for e in candidates]
-    scored = [(e, s) for e, s in scored if s >= 1]
-    # Bei gleich vielen Treffern die jüngste Abstimmung zuerst. Die Reihenfolge
-    # der Datei folgt dem Einlangen und sagt darüber nichts.
+    scored = [(e, s) for e, s in scored if any(s)]
+    # Wörter vor Zahlen, bei Gleichstand die jüngste Abstimmung zuerst. Die
+    # Reihenfolge der Datei folgt dem Einlangen und sagt darüber nichts.
     scored.sort(key=lambda kv: (kv[1], _datum_key(kv[0].get("datum"))),
                 reverse=True)
 
     # 2) Wenn der Claim einen einzelnen Klub nennt + ein generisches
     #    Wort wie "einzige" / "alleine" / "allein", filtere zusätzlich auf
     #    Beschlüsse, in denen dieser Klub *isoliert* dafür/dagegen war.
+    #    Hier genügt eine gemeinsame Zahl: Solche Claims nennen oft kein
+    #    Gesetz, und der Klub-Filter hält Fremdes fern.
     cl = normalisiere(claim)
     isolation_intent = any(p in cl for p in [
         "einzige", "alleinig", "alleine ", "als einzige",
@@ -365,8 +371,8 @@ async def search_abstimmungen(analysis: dict) -> dict:
                 break
 
     if not final:
-        # Standard: top-5 nach word-overlap
-        final = [e for e, _s in scored[:5]]
+        # Standard: top-5 nach word-overlap; eine Zahl allein ist kein Treffer
+        final = [e for e, (worte, _zahlen) in scored if worte][:5]
 
     if not final:
         return empty
