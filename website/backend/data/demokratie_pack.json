@@ -308,6 +308,71 @@
       ]
     },
     {
+      "id": "volksbegehren_online_2018",
+      "topic": "volksbegehren_online_unterschreiben_at",
+      "scope": "Volksbegehren in Österreich: wie und wo man unterschreibt (online, Gemeinde, Ausland), seit 2018",
+      "year": 2026,
+      "source_url": "https://www.parlament.gv.at/beteiligen/wissenswertes/volksbegehren",
+      "secondary_url": "https://www.parlament.gv.at/fachinfos/rlw/Wie-hat-sich-die-Nutzung-von-Volksbegehren-seit-2018-veraendert",
+      "source_label": "Parlament Österreich (Wissenswertes zu Volksbegehren; Fachdossier Volksbegehren seit 2018) + BMI (Volksbegehren, Unterstützung und Eintragung)",
+      "headline": "Volksbegehren kann man in Österreich seit 2018 auch online (über das Internet) unterschreiben, mit der ID Austria. Vor Ort geht es in jeder beliebigen Gemeinde, per E-Mail geht es nicht",
+      "data": {
+        "kernsatz_fuer_synthesizer": "WICHTIG: Volksbegehren kann man in Österreich seit 1.1.2018 auch online unterschreiben, man muss dafür nicht persönlich auf das Gemeindeamt. (1) ONLINE: mit einer qualifizierten elektronischen Signatur (ID Austria oder eIDAS), und zwar in beiden Phasen, bei der Unterstützungserklärung vor der Einleitung und in der Eintragungswoche. Per E-Mail ist es nicht möglich. (2) VOR ORT: in jeder beliebigen Gemeinde, unabhängig vom Wohnsitz, mit persönlicher Unterschrift auf dem Formular. (3) AUSLAND: Auch Auslandsösterreicherinnen und Auslandsösterreicher können mit ID Austria oder eIDAS unterschreiben. (4) VOR 2018 ging beides nur persönlich, in der Eintragungswoche nur in der eigenen Gemeinde.",
+        "nutzung": "So viele Unterschriften kommen über das Internet (Parlament, 2018 bis März 2024): 76,9 % der Unterstützungserklärungen; in der Eintragungswoche im Durchschnitt 38,6 %, die übrigen 61,4 % der Unterschriften leisteten die Menschen vor Ort in der Gemeinde."
+      },
+      "context_notes": [
+        "Online-Unterschrift bei Volksbegehren: seit 1.1.2018, mit ID Austria oder eIDAS, nicht per E-Mail (BMI, Parlament).",
+        "Unterschreiben darf, wer zum Nationalrat wahlberechtigt ist (österreichische Staatsbürgerschaft, ab 16 Jahren) und in der Wählerevidenz einer Gemeinde steht."
+      ],
+      "claim_phrasings_handled": [
+        "Volksbegehren kann man in Österreich auch online unterschreiben",
+        "Für ein Volksbegehren muss man persönlich aufs Gemeindeamt gehen",
+        "Kann ich ein Volksbegehren mit der ID Austria unterschreiben?",
+        "Ein Volksbegehren darf man nur in der eigenen Gemeinde unterschreiben",
+        "Auslandsösterreicher können Volksbegehren nicht unterschreiben",
+        "Volksbegehren kann man per E-Mail unterschreiben",
+        "Volksbegehren unterschreiben geht eh nur auf Papier"
+      ],
+      "trigger_keywords": [],
+      "trigger_composite": [
+        [
+          "volksbegehr"
+        ],
+        [
+          "online",
+          "internet",
+          "id austria",
+          "eidas",
+          "handysignatur",
+          "handy",
+          "elektronisch",
+          "digital",
+          "e-mail",
+          "email",
+          "papier",
+          "gemeindeamt",
+          "eigenen gemeinde",
+          "eigene gemeinde",
+          "jeder gemeinde",
+          "heimatgemeinde",
+          "wohnsitz",
+          "auslandsösterreich",
+          "im ausland",
+          "vom ausland"
+        ],
+        [
+          "unterschr",
+          "unterschreib",
+          "unterstütz",
+          "unterzeichn",
+          "eintrag",
+          "mitmachen",
+          "teilnehmen",
+          "gemeindeamt"
+        ]
+      ]
+    },
+    {
       "id": "volksbegehren_wirkung_empirie_2026",
       "topic": "volksbegehren_wirkung_empirie_konsens",
       "scope": "Volksbegehren in Österreich seit 1964: Verbindlichkeit, Behandlung im Nationalrat, belegte Folgen",
@@ -336,7 +401,11 @@
         "Don't Smoke-Volksbegehren wurde umgesetzt",
         "AT hat direkte Demokratie",
         "Volksbegehren sind nicht bindend",
-        "Frauen-Volksbegehren hat nichts gebracht"
+        "Frauen-Volksbegehren hat nichts gebracht",
+        "Die meisten Volksbegehren haben die nötige Zahl an Unterschriften erreicht",
+        "Kaum ein Volksbegehren schafft es in den Nationalrat",
+        "Volksbegehren landen eh nur in der Schublade",
+        "Wie viele Volksbegehren haben die Hürde geschafft?"
       ],
       "trigger_keywords": [],
       "trigger_composite": [
@@ -404,6 +473,27 @@
           ],
           [
             "gebracht"
+          ]
+        ],
+        [
+          [
+            "volksbegehr"
+          ],
+          [
+            "unterschriften",
+            "nötige zahl",
+            "hürde",
+            "schwelle",
+            "nationalrat",
+            "schublade",
+            "scheiter",
+            "geschafft",
+            "schafft es",
+            "bringen",
+            "bringt",
+            "gebracht",
+            "sinnlos",
+            "umsonst"
           ]
         ]
       ]

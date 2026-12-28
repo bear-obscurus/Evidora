@@ -519,7 +519,39 @@ _AGGREGATE_PATTERNS = [
     r"\bunter\s+\d+\s+(volksbegehren|popular)",
     r"\bgesamt(zahl|anzahl)\b",
     r"\bseit\s+\d{4}\b",  # "seit 1964 X Volksbegehren"
+    # "Die meisten Volksbegehren scheitern", "Kaum ein Volksbegehren schafft es"
+    r"\b(die meisten|die wenigsten|fast alle|fast kein|kaum ein|nur wenige|"
+    r"viele|jedes \w+)\s+volksbegehren\b",
 ]
+
+
+# Nötige Zahl für die Behandlung im Nationalrat (Art. 41 Abs. 2 B-VG):
+# 100.000 Unterschriften, vor dem 1.8.1981 waren es 200.000 (Parlament,
+# „Wissenswertes zu Volksbegehren").
+_SCHWELLE = 100_000
+_SCHWELLE_VOR_1981 = 200_000
+_SCHWELLE_AB = (1981, 8, 1)
+
+
+def _noetige_zahl(entry: dict) -> int:
+    """Die Schwelle, die am letzten Eintragungstag galt."""
+    tage = re.findall(r"(\d{1,2})\.(\d{1,2})\.(\d{4})", entry.get("zeitraum") or "")
+    if tage:
+        tag, monat, jahr = (int(x) for x in tage[-1])
+        ende = (jahr, monat, tag)
+    else:
+        ende = (entry.get("jahr") or 9999, 1, 1)
+    return _SCHWELLE if ende >= _SCHWELLE_AB else _SCHWELLE_VOR_1981
+
+
+def _erreicht(entries: list[dict]) -> int:
+    """Wie viele Volksbegehren die nötige Zahl erreichten.
+
+    Gerechnet aus der BMI-Liste statt abgeschrieben: Am 28.12.2026 ergab das
+    81 von 109, die Zahl des Parlaments (Stand 1.1.2026). Bis dahin nannte der
+    Dienst nur die Gesamtzahl, und das Modell erfand „nur 22 von 109".
+    """
+    return sum((e.get("anzahl") or 0) >= _noetige_zahl(e) for e in entries)
 
 
 def _claim_is_aggregate(claim: str) -> bool:
@@ -641,11 +673,14 @@ async def search_volksbegehren(analysis: dict) -> dict:
     # Bug O Fix: Aggregat-Eintrag (Gesamtzahl) — als autoritatives Datum
     # für Aggregat-Claims zwingend mitliefern.  Bei spezifischen Claims
     # nur dann, wenn gar kein Match gefunden wurde.
+    erreicht = _erreicht(entries)
+
     def _aggregate_entry() -> dict:
         return {
             "indicator_name": (
                 f"Volksbegehren in Österreich seit "
-                f"{earliest_year or 1964}: {total_entries} insgesamt"
+                f"{earliest_year or 1964}: {total_entries} insgesamt, "
+                f"{erreicht} davon erreichten die nötige Zahl an Unterschriften"
             ),
             "indicator": "vbg_count_total",
             "country": "AUT",
@@ -654,9 +689,16 @@ async def search_volksbegehren(analysis: dict) -> dict:
             "value": total_entries,
             "display_value": (
                 f"{total_entries} bundesweite Volksbegehren von "
-                f"{earliest_year or 1964} bis {latest_year or 'heute'}"
+                f"{earliest_year or 1964} bis {latest_year or 'heute'}, "
+                f"{erreicht} mit der nötigen Zahl an Unterschriften, "
+                f"{total_entries - erreicht} ohne"
             ),
             "description": (
+                f"{erreicht} von {total_entries} Volksbegehren erreichten die "
+                f"nötige Zahl an Unterschriften und mussten im Nationalrat "
+                f"behandelt werden (100.000, vor dem 1.8.1981: 200.000); "
+                f"{total_entries - erreicht} erreichten sie nicht. Behandelt "
+                f"heißt nicht umgesetzt. "
                 f"Vollständige BMI-Liste aller bundesweiten Volksbegehren der "
                 f"zweiten Republik. Stand: {total_entries} Einträge zwischen "
                 f"{earliest_year or 1964} und {latest_year or 'heute'}. Diese "
