@@ -522,6 +522,10 @@ jobs:
     #                                  50 % Behinderung" als Messwert und
     #                                  drehte "mehr als 70 Prozent" auf false,
     #                                  28.12.2026)
+    #   - test_bedingung_kein_messwert (E, H und N lasen "bei mehr als 60
+    #                                  Dezibel ist Gehörschutz Pflicht" als
+    #                                  Messwert und drehten false auf true,
+    #                                  28.12.2026)
     #   - test_zahlen_anderer_art     (Pattern G2 las die Schwelle aus
     #                                  "überlastet (>40 % des Einkommens)" als
     #                                  Wert, Pattern E verglich "über 50"
@@ -986,6 +990,7 @@ jobs:
             tests/test_pattern_e_millionen.py \
             tests/test_muster_n_prozentspannen.py \
             tests/test_pattern_h_grenzwerte.py \
+            tests/test_bedingung_kein_messwert.py \
             tests/test_zahlen_anderer_art.py \
             tests/test_tippfehler_toleranz.py \
             tests/test_frontend_cache_header.py \
