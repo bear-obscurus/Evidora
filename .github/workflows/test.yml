@@ -765,7 +765,8 @@ jobs:
     #                                  von „im Dezember 2021", „nur noch in
     #                                  Ausnahmefaellen" das false von
     #                                  „uneingeschraenkt"; ein Treffer braucht
-    #                                  jetzt dieselben Inhaltswoerter)
+    #                                  jetzt dieselben Inhaltswoerter in
+    #                                  derselben Reihenfolge)
     #   - test_norm_terme_nur_fuer_trigger (norm_terme zerstoerte Codes in
     #                                  MITRE, IMF und WITS: 0 Gruppen und
     #                                  0 Techniken, HTTP 500; der Zensus

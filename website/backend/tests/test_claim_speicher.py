@@ -266,7 +266,7 @@ def test_treffer_enthaelt_nicht_den_wortlaut_der_frueheren_eingabe(uhr, monkeypa
     monkeypatch.setattr(verdict_cache, "_embed", lambda text: np.array([1.0, 0.0]))
     verdict_cache.put("Mein Nachbar Hubert sagt, Spinat ist gesund",
                       {"verdict": "true", "confidence": 0.9})
-    treffer = verdict_cache.get("Sagt mein Nachbar Hubert, Spinat ist gesund?")
+    treffer = verdict_cache.get("Mein Nachbar Hubert sagt, Spinat ist gesund!")
     assert treffer["_cache_hit"]["type"] == "semantic"
     assert "hubert" not in json.dumps(treffer).lower()
 

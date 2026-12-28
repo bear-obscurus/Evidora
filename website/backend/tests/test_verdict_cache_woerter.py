@@ -1,4 +1,5 @@
-"""Der semantische Cache antwortet nur auf Claims mit denselben Inhaltswörtern.
+"""Der semantische Cache antwortet nur auf Claims mit denselben Inhaltswörtern
+in derselben Reihenfolge.
 
 Live auf Prod:
 
@@ -11,6 +12,10 @@ Live auf Prod:
 Eine Liste gefährlicher Wörter übersah 25 von 33 Paaren mit frisch gesammelten
 Einschränkungen (Messung im PR). Darum zählt jedes Wort, das nicht als
 harmlos bekannt ist.
+
+    28.12.2026, 22:04 bis 22:06 UTC  „… trauen ihren Regierungen daheim eher als
+      der EU" -> ``true`` von „… vertrauen der EU mehr als der nationalen
+      Regierung" (cos 0,921). Mit gleichen Wörtern traf die Umkehrung auch.
 
 Die Paare laufen durch ``get``. So sind sie gegen den alten Code rot, weil er
 falsch antwortet, und nicht, weil ein Import fehlt. Modellfrei: Das Embedding
@@ -105,18 +110,45 @@ def test_kleine_woerter_und_endungen_die_etwas_bedeuten(cache, a, b):
     assert not _trifft(cache, b, a)
 
 
+@pytest.mark.parametrize("a,b", [
+    # Vergleiche mit „EU": Die alte Regel überspringt Wörter unter drei Buchstaben
+    ("In Österreich vertrauen mehr Menschen der EU als der Regierung",
+     "In Österreich vertrauen mehr Menschen der Regierung als der EU"),
+    ("Die Österreicher vertrauen der EU mehr als der Regierung",
+     "Die Österreicher vertrauen der Regierung mehr als der EU"),
+    ("Mehr als der Regierung vertrauen die Österreicher der EU",
+     "Die Österreicher vertrauen der Regierung mehr als der EU"),
+    # Wer tut wem
+    ("Putin hat Selenskyj beleidigt", "Selenskyj hat Putin beleidigt"),
+    ("Stress verursacht Schlafmangel", "Schlafmangel verursacht Stress"),
+    ("Die SPÖ hat die ÖVP verklagt", "Die ÖVP hat die SPÖ verklagt"),
+    # Als Frage: Nur das Verb darf wandern, nicht das erste Inhaltswort
+    ("Hat Putin Selenskyj beleidigt?", "Selenskyj hat Putin beleidigt"),
+    ("Putin hat Selenskyj beleidigt?", "Selenskyj hat Putin beleidigt"),
+    ("Sind Pilze Pflanzen?", "Pflanzen sind Pilze"),
+    ("Verursacht Stress Bluthochdruck?", "Bluthochdruck verursacht Stress"),
+    ("Vertrauen die Österreicher der EU mehr als der Regierung?",
+     "Die Österreicher vertrauen der Regierung mehr als der EU"),
+])
+def test_vertauschte_rollen(cache, a, b):
+    assert not _trifft(cache, a, b)
+    assert not _trifft(cache, b, a)
+
+
 # --- Derselbe Satz in anderer Form: muss weiter treffen ---------------------
 
 @pytest.mark.parametrize("a,b", [
-    (STERBE, "Hat der Nationalrat im Dezember 2021 das Sterbeverfügungsgesetz beschlossen?"),
-    (STERBE, "Im Dezember 2021 hat der Nationalrat das Sterbeverfügungsgesetz beschlossen."),
+    (STERBE, "Hat der Nationalrat das Sterbeverfügungsgesetz im Dezember 2021 beschlossen?"),
     (ZUVERDIENST, "Dürfen Arbeitslose in Österreich 2026 wie früher uneingeschränkt "
                   "geringfügig dazuverdienen?"),
-    ("Spinat enthält viel Eisen", "Stimmt es, dass Spinat viel Eisen enthält?"),
+    ("Spinat enthält viel Eisen", "Enthält Spinat viel Eisen?"),
+    ("Aufgewärmter Spinat ist giftig", "Stimmt es, dass aufgewärmter Spinat giftig ist?"),
+    ("Die Österreicher vertrauen der EU mehr als der Regierung",
+     "Vertrauen die Österreicher der EU mehr als der Regierung?"),
     ("Aufgewärmter Spinat ist giftig", "Ist aufgewärmter Spinat wirklich giftig?"),
     ("Vitamin C verhindert Erkältung", "Vitamin C verhindert Erkältungen."),
     ("Mehrheit der Muslime ist radikal", "Die Mehrheit der Muslime ist radikal."),
-    ("Die Inflation lag 2024 bei 3 %", "2024 lag die Inflation bei 3 Prozent"),
+    ("Die Inflation lag 2024 bei 3 %", "Die Inflation lag 2024 bei 3 Prozent."),
     ("Das Klimaticket kostet 1.400 €", "Das Klimaticket kostet 1400 Euro"),
     ("CO2-Steuer in Österreich", "co2 steuer oesterreich"),
     ("Vaccines cause autism", "Do vaccines cause autism?"),
@@ -126,9 +158,11 @@ def test_derselbe_satz_trifft_weiter(cache, a, b):
     assert _trifft(cache, b, a)
 
 
-def test_umformulierung_mit_anderen_woertern_laeuft_normal(cache):
-    """Der bewusste Preis: Ein Synonym sperrt auch. Es kostet eine normale
-    Prüfung, keine falsche Antwort."""
+def test_umformulierung_laeuft_normal(cache):
+    """Der bewusste Preis: Ein Synonym und ein umgestellter Satz sperren auch.
+    Es kostet eine normale Prüfung, keine falsche Antwort."""
+    assert not _trifft(cache, STERBE, "Im Dezember 2021 hat der Nationalrat das "
+                                      "Sterbeverfügungsgesetz beschlossen")
     assert not _trifft(cache, "Die Glühbirne ist eine Erfindung von Edison",
                        "Edison erfand die Glühbirne")
 
@@ -150,15 +184,15 @@ def test_gesperrter_naechster_eintrag_verdeckt_den_richtigen_nicht(monkeypatch):
 # --- Der Baustein -----------------------------------------------------------
 
 @pytest.mark.parametrize("text,erwartet", [
-    ("Die Steuer stieg um 8 %.", {"steuer", "stieg", "um", "8", "prozent"}),
-    ("1.000.000 Menschen, 2,5 Mio.", {"1000000", "mensch", "2,5", "mio"}),
-    ("am 18.11.2021", {"18.11.2021"}),
-    ("5G und CO2", {"5", "g", "co2"}),
-    ("-5 Grad, 2020-2025", {"minu", "5", "grad", "2020", "2025"}),
-    ("Rente, Renten", {"rente"}),
-    ("Ist das ein Auto?", {"auto"}),
-    ("Ist es das?", set()),
-    ("", set()),
+    ("Die Steuer stieg um 8 %.", ["steuer", "stieg", "um", "8", "prozent"]),
+    ("1.000.000 Menschen, 2,5 Mio.", ["1000000", "mensch", "2,5", "mio"]),
+    ("am 18.11.2021", ["18.11.2021"]),
+    ("5G und CO2", ["5", "g", "co2"]),
+    ("-5 Grad, 2020-2025", ["minu", "5", "grad", "2020", "2025"]),
+    ("Rente, Renten", ["rente", "rente"]),
+    ("Ist das ein Auto?", ["auto"]),
+    ("Ist es das?", []),
+    ("", []),
 ])
 def test_inhaltswoerter(text, erwartet):
     from services._gleiche_woerter import inhaltswoerter
@@ -177,7 +211,7 @@ def test_claim_bleibt_nicht_im_speicher_haengen():
     from services import _gleiche_woerter as gw
     from services._schreibweise import normalisiere
     vorher = normalisiere.cache_info()
-    gw.andere_woerter("Ein ganz bestimmter Claim, den sonst niemand stellt", "x")
+    gw.andere_aussage("Ein ganz bestimmter Claim, den sonst niemand stellt", "x")
     assert normalisiere.cache_info() == vorher
     assert [n for n, f in vars(gw).items()
             if hasattr(f, "cache_info") and n != "normalisiere"] == []

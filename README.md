@@ -261,7 +261,7 @@ Evidora/
 │   │   │   ├── ratelimit.py       # HMAC-keyed rate limiter, no IPs held
 │   │   │   ├── _claim_speicher.py # Drops claim text from memory after at most 30 min
 │   │   │   ├── verdict_postprocess.py # Override cascade after synthesis
-│   │   │   ├── verdict_cache.py   # Semantic verdict cache: same content words, guards against swapped roles
+│   │   │   ├── verdict_cache.py   # Semantic verdict cache: same content words in the same order
 │   │   │   ├── _static_cache.py   # mtime-aware hot-reload for data/*.json
 │   │   │   ├── _eurostat_live.py  # Generic Eurostat SDMX connector
 │   │   │   ├── claim_analyzer.py  # LLM claim analysis
@@ -318,7 +318,7 @@ Evidora/
 8. **Claim Guards** — Superlative claims ("highest", "most") require multi-country data; record claims ("all-time low") are checked against historical min/max; present-tense claims are compared to the latest data point
 9. **5-Layer Verdict Consistency** — L1 Prompt rules, L2 STRUKTURELL-FALSCH override (in shadow mode since 2026-11-04: it still decides and logs, but no longer changes the verdict — it helped in none of 69 myth runs and overturned correct verdicts five times), L3 Relevance guard (topic-mismatch prevention), L4 Factual-Content Consistency (4-tier verdict detection with 6 content patterns: superlative, record-year, competence-ruling, medical-denial, trend-"kaum", conspiracy-vocabulary), L5 Domain guards (election prediction, Wikipedia-normative-term, AMS/ILO dual-methodology)
 10. **Hallucination Filter** — All evidence URLs are verified against actual source results; fabricated references are removed
-11. **Caching** — API responses are cached in-memory (30 min TTL); a semantic verdict cache short-circuits repeat claims that use the same content words
+11. **Caching** — API responses are cached in-memory (30 min TTL); a semantic verdict cache short-circuits repeat claims that use the same content words in the same order
 
 ## Tech Stack
 

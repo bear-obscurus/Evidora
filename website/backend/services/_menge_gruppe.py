@@ -27,8 +27,8 @@ unnötige Sperren von 761 Treffern. Der Preis: „Alle Frauen arbeiten in
 Teilzeit" trifft weiter „Frauen arbeiten in Teilzeit".
 
 Seit 28.12.2026 verlangt ``verdict_cache.get`` vorher dieselben Inhaltswörter
-(``_gleiche_woerter``), einseitige Angaben kommen dort nicht mehr durch. Diese
-Regeln bleiben für vertauschte Rollen und als zweite Prüfung.
+in derselben Reihenfolge (``_gleiche_woerter``). Diese Regeln bleiben als
+zweite Prüfung.
 
 GLEICHE MENGE, ANDERES WORT
 ---------------------------
