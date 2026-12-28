@@ -197,3 +197,82 @@ def test_andere_jahre_verdraengen_nichts_aus_dem_genannten():
     drei = [JE_URL[u] for u in _suche(
         "Der Nationalrat hat das Bundesfinanzrahmengesetz 2023 beschlossen")[:3]]
     assert sorted(e["datum"][-4:] for e in drei) == ["2022", "2023", "2023"]
+
+
+# --- Änderungen: Der Datensatz kann sie nicht ausschließen ---
+#
+# Sammelgesetze nennen ihre Teile nicht im Titel. Laut RIS fehlt das Gesetz in
+# 31 von 60 Paaren aus Gesetz und Jahr. Ein Eintrag aus einem anderen Jahr
+# widerlegt eine Änderung also nicht. Er kann auch in die andere Richtung
+# führen, siehe ``test_gemessener_fall_studentenheimgesetz``.
+
+@pytest.mark.parametrize("claim", [
+    "Der Nationalrat hat 2025 beschlossen, das Tierarzneimittelgesetz zu ändern",
+    "Der Nationalrat hat 2022 beschlossen, das Preisauszeichnungsgesetz zu ändern",
+    "Der Nationalrat hat 2022 eine Novelle zum Pensionskassengesetz beschlossen",
+    "Der Nationalrat hat 2020 beschlossen, das Arbeitsmarktförderungsgesetz anzupassen",
+    "Der Nationalrat änderte 2022 mit Mehrheit das Bundestheaterorganisationsgesetz",
+    "Eine Reform vom Kriegsopferversorgungsgesetz hat der Nationalrat 2021 beschlossen",
+    "Der Nationalrat hat 2020 das Härtefallfondsgesetz ergänzt, beschlossen wurde das "
+    "mit Mehrheit",
+])
+def test_wahre_aenderung_bekommt_keinen_scheinbaren_gegenbeleg(claim):
+    assert abstimmungen.claim_mentions_voting_cached(claim)
+    assert _suche(claim) == []
+
+
+def test_gemessener_fall_studentenheimgesetz():
+    """Falsch: Beschlossen wurde am 12.12.2018, kundgemacht am 15.1.2019.
+
+    Modellprüfung vom 28.12.2026, neben dem RIS-Beleg aus #389: Mit dem Eintrag
+    von 2018 kam 3-mal von 3 `mostly_true`, ohne ihn 3-mal `false`.
+    """
+    assert any(e["datum"] == "12.12.2018" and "Studentenheimgesetz" in e["betreff"]
+               for e in JE_URL.values())
+    assert _suche("Der Nationalrat hat 2019 beschlossen, das Studentenheimgesetz "
+                  "zu ändern") == []
+
+
+def test_aenderung_im_genannten_jahr_wird_weiter_gefunden():
+    treffer = _ergebnisse("Der Nationalrat hat 2025 beschlossen, das "
+                          "Preisauszeichnungsgesetz zu ändern")
+    assert treffer[0]["indicator_name"].startswith("Nationalrats-Abstimmung 10.12.2025")
+
+
+def test_aenderung_mit_dem_jahr_im_titel_findet_auch_das_gesetz_selbst():
+    """Die Novelle ist von 2023, das Bundesfinanzgesetz 2023 selbst von 2022."""
+    treffer = _ergebnisse("Der Nationalrat hat beschlossen, das Bundesfinanzgesetz "
+                          "2023 zu ändern")
+    assert treffer[0]["year"] == "2023"
+    assert any(x["display_value"].startswith(
+        "2023 steht im Titel des Gesetzes, abgestimmt wurde 2022. ") for x in treffer[:3])
+
+
+@pytest.mark.parametrize("claim,gemeint", [
+    ("Der Nationalrat hat das Strafrechtsänderungsgesetz 2019 beschlossen",
+     "XXVI/I/252"),
+    ("Der Nationalrat hat die Schifffahrtsrechtsnovelle 2019 beschlossen",
+     "XXVI/I/273"),
+    ("Das Hass-im-Netz-Bekämpfungs-Gesetz wurde 2022 unverändert im Nationalrat "
+     "beschlossen", "XXVII/I/481"),
+    ("Ende 2023 hat der Nationalrat das Teilpensionsgesetz beschlossen",
+     "XXVIII/I/137"),
+])
+def test_wer_nicht_von_einer_aenderung_spricht_bekommt_den_gegenbeleg(claim, gemeint):
+    erster = _ergebnisse(claim)[0]
+    assert erster["url"] == SEITE + gemeint
+    assert erster["display_value"].startswith("Die Behauptung nennt ")
+
+
+@pytest.mark.parametrize("wort,aenderung", [
+    ("abgeändert", True), ("abzuändern", True), ("aendern", True),
+    ("Passgesetz-Novelle", True), ("novelliert", True), ("aufzuheben", True),
+    ("aufgehoben", True), ("hob das Gesetz auf", True), ("abgeschafft", True),
+    ("schaffte das Gesetz ab", True), ("außer Kraft", True), ("verlängert", True),
+    ("gelockert", True), ("gestrichen", True), ("neu geregelt", True),
+    ("unverändert", False), ("Strafrechts-Änderungsgesetz", False),
+    ("Fahrgastrechtenovelle", False), ("beschlossen", False),
+])
+def test_woran_eine_aenderung_erkannt_wird(wort, aenderung):
+    satz = abstimmungen.normalisiere(f"Der Nationalrat {wort} 2023")
+    assert bool(abstimmungen._AENDERUNG.search(satz)) is aenderung

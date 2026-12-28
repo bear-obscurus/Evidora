@@ -115,6 +115,21 @@ _KEIN_GESETZESNAME = {
 }
 
 
+# Der Claim spricht davon, ein bestehendes Gesetz zu ändern. Gesucht wird im
+# normalisierten Claim. Die Wortgrenze hält Namen wie „Strafrechtsänderungs-
+# gesetz“ und das Wort „unverändert“ draußen.
+_AENDERUNG = re.compile(
+    r"\b(?:ab|ver)?(?:ge|zu)?aender(?!ungsgesetz)"
+    r"|\bnovell"
+    r"|\b(?:an(?:ge|zu)?pass|ueberarbeit|ergaenz|erweiter|verschaerf"
+    r"|(?:ge)?locker|verlaenger|reform|reparier|neuregel|neu geregelt"
+    r"|ab(?:ge|zu)?schaff|auf(?:ge|zu)?h[eo]b|aufhob|ge?strich|zu streichen"
+    r"|ausser kraft)"
+    r"|\bhob(?:en)?\b.*\bauf\b|\bschaff(?:t|te|ten)\b.*\bab\b"
+    r"|\bpassten?\b.*\ban\b"
+)
+
+
 def _claim_mentions_voting(claim: str) -> bool:
     """True wenn der Claim auf Abstimmungsverhalten verweist."""
     cl = normalisiere(claim)
@@ -243,7 +258,7 @@ def _score_entry(claim_words: set[str], entry: dict) -> tuple[int, int]:
     return len(gemeinsam) - zahlen, zahlen
 
 
-def _mit_anderen_jahren(claim_words: set[str], entries: list[dict],
+def _mit_anderen_jahren(claim: str, claim_words: set[str], entries: list[dict],
                         year: int, eigene: list[dict]) -> list[dict]:
     """Ergänzt das genannte Gesetz, wenn es in einem anderen Jahr beschlossen wurde.
 
@@ -258,17 +273,25 @@ def _mit_anderen_jahren(claim_words: set[str], entries: list[dict],
     def punkte(e: dict) -> tuple[int, int]:
         return _score_entry(namen, e)
 
-    # Erstes und letztes Jahr des Snapshots sind nur teilweise erfasst. Dort
-    # kann der Beschluss fehlen, also zählt nur das Jahr im Namen des Gesetzes.
+    # Ein Eintrag aus einem anderen Jahr liest sich wie ein Gegenbeweis. Er ist
+    # keiner, wenn der Beschluss im Datensatz unsichtbar sein kann; dann zählt
+    # nur ein Titel, der das genannte Jahr trägt. Das gilt
+    # - im ersten und letzten Jahr des Snapshots, sie sind nur teils erfasst;
+    # - für Änderungen: Sammelgesetze nennen ihre Teile nicht im Titel, laut RIS
+    #   fehlt dort jede zweite (31 von 60). Am Modell gemessen, neben dem
+    #   RIS-Beleg aus #389: „2019 beschlossen, das Studentenheimgesetz zu
+    #   ändern“ (falsch, es war der 12.12.2018) wurde mit dem Eintrag von 2018
+    #   3-mal von 3 `mostly_true`, ohne ihn 3-mal `false`.
     jahre = [_datum_key(e.get("datum"))[0] for e in entries]
-    lueckenhaft = year in (min(jahre), max(jahre))
+    unsichtbar = (year in (min(jahre), max(jahre))
+                  or _AENDERUNG.search(normalisiere(claim)) is not None)
 
     messlatte = max((punkte(e) for e in eigene), default=(0, 0))
     fremde = [
         e for e in entries
         if not _entry_matches_year(e, year) and punkte(e)[0]
         and (punkte(e) >= messlatte if _jahr_im_namen(e, year)
-             else punkte(e) > messlatte and not lueckenhaft)
+             else punkte(e) > messlatte and not unsichtbar)
     ]
     if not fremde:
         return eigene
@@ -452,7 +475,8 @@ async def search_abstimmungen(analysis: dict) -> dict:
         # Standard: top-5 nach word-overlap; eine Zahl allein ist kein Treffer
         final = [e for e, (worte, _zahlen) in scored if worte][:5]
         if year is not None:
-            final = _mit_anderen_jahren(claim_words, entries, year, final)[:5]
+            final = _mit_anderen_jahren(
+                claim, claim_words, entries, year, final)[:5]
 
     if not final:
         return empty
