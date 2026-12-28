@@ -23,6 +23,9 @@ Caveat:
   Novellierungen) sind die Regel.
 - Volltext steckt nicht in der API-Response — nur Metadaten + Link
   zum authentischen PDF/HTML.
+- Nennt die Behauptung ein Gesetz und ein Jahr, kommt zusätzlich die
+  Änderungsliste des konsolidierten Rechts dazu (`Applikation=BrKons`),
+  siehe `_beschluesse_im_jahr`.
 - Treffer = das BGBl hat das Gesetz veröffentlicht. Politische
   Bewertungen („gerecht", „verfassungswidrig") sind NICHT Inhalt der
   RIS-Daten.
@@ -34,6 +37,7 @@ GUARDRAILS (siehe project_political_guardrails.md):
 - Wir prognostizieren keine Gesetzesänderungen.
 """
 
+import asyncio
 import logging
 import re
 import time
@@ -910,6 +914,238 @@ def _format_ris_entry(ref: dict, search_term: str) -> dict | None:
     }
 
 
+# ---------------------------------------------------------------------------
+# Gesetz + Jahr: Was hat der Nationalrat in diesem Jahr beschlossen?
+# ---------------------------------------------------------------------------
+# Viele Änderungen stehen in Sammelgesetzen. „Der Nationalrat hat 2025
+# beschlossen, das Klimabonusgesetz zu ändern" ist wahr, das Bundesgesetzblatt
+# dazu heißt aber „Budgetbegleitgesetz 2025". Die Titelsuche liefert es
+# irgendwo hinter den Novellen anderer Jahre, in den Prompt kommen drei
+# Einträge, und das Modell schloss daraus „keine Novelle 2025" (28.12.2026:
+# 9 von 18 Läufen `false`, alle sechs Sätze wahr).
+#
+# Auch der Langtitel genügt nicht: BGBl. I Nr. 110/2022 ändert das
+# Preisauszeichnungsgesetz und nennt es dort „Bundesgesetz über die
+# Auszeichnung von Preisen". Vollständig ist nur die Änderungsliste, die das
+# konsolidierte Recht je Gesetz im Dokument „§ 0" führt. Den Tag des
+# Beschlusses nennt das BGBl selbst (`DatumNationalrat`). Beides wird
+# gebraucht: Ein Beschluss vom Dezember wird oft erst im Jänner kundgemacht.
+#
+# Findet sich nichts, entsteht KEIN Eintrag. „Im Jahr X nicht geändert" wäre
+# bei einem falsch zugeordneten Gesetz eine falsche Aussage mit Amtssiegel.
+
+_BGBL_AB_JAHR = 2004        # seither ist das BGBl elektronisch, mit Beschlusstag
+_MAX_BGBL_JE_GESETZ = 6     # ASVG: über 15 Änderungen im Jahr
+_MONATE = ("Jänner", "Februar", "März", "April", "Mai", "Juni", "Juli",
+           "August", "September", "Oktober", "November", "Dezember")
+
+_WORT = re.compile(r"\w+(?:-\w+)*")
+# ASVG, MRG, EStG, B-VG: mindestens zwei Großbuchstaben, endet auf G.
+_KUERZEL = re.compile(
+    r"(?:ABGB|StGB|StPO|StVO|GewO|ZPO|BAO"
+    r"|(?=.*[A-ZÄÖÜ].*[A-ZÄÖÜ])[A-ZÄÖÜ][A-Za-zÄÖÜäöü-]{1,9}G)")
+_IM_NATIONALRAT = re.compile(r"BGBl\. I Nr\. (\d+/\d{4}) \(NR: GP")
+
+
+def _wortstamm(wort: str) -> str:
+    """„Klimabonusgesetzes" → „klimabonusgesetz", „Allgemeinen" → „allgemein"."""
+    w = wort.lower().replace("ß", "ss")
+    return re.sub(r"(?:es|er|en|em|e|s)$", "", w) if len(w) > 5 else w
+
+
+def _gesetzesnamen(claim: str) -> list[str]:
+    """Suchwörter für Gesetze im Claim: Namen ohne Genitiv-Endung, sonst Kürzel.
+
+    Kürzel nur, wenn kein Name dasteht: „Progressionsabgeltungsgesetz 2025 –
+    PrAG" meint nicht das Preisauszeichnungsgesetz, das auch PrAG heißt.
+    """
+    namen, kuerzel = [], []
+    for wort in _WORT.findall(claim):
+        stamm = _wortstamm(wort)
+        if (len(stamm) >= 9 and wort[0].isupper()
+                and stamm.endswith(("gesetz", "gesetzbuch", "ordnung"))
+                and not stamm.endswith("verordnung")):
+            namen.append(re.sub(r"(?i)(?<=gesetz)es$|(?<=buch)e?s$", "", wort))
+        elif _KUERZEL.fullmatch(wort):
+            kuerzel.append(wort)
+    return list(dict.fromkeys(namen or kuerzel))[:2]
+
+
+def _enthaelt(woerter: list[str], folge: list[str]) -> bool:
+    return bool(folge) and any(
+        woerter[i:i + len(folge)] == folge for i in range(len(woerter) - len(folge) + 1))
+
+
+def _aenderungslisten(
+    refs: list[dict], suchwort: str, claim: str,
+) -> tuple[dict[str, dict[str, tuple[str, str]]], set[str]]:
+    """Je Gesetz, das der Claim nennt: BGBl-Nummer → (Art, Kurztitel).
+
+    Verlangt den ganzen Namen: „Sozialversicherungsgesetz" ist nicht das
+    Allgemeine, „Errichtungsgesetz" nicht das BBU-Errichtungsgesetz. Das Jahr
+    am Ende darf fehlen, damit zählen Vorgänger und Nachfolger zusammen
+    („Bildungsdokumentationsgesetz" und „… 2020").
+
+    Zweiter Wert: Jahre, die zum Namen gehören („Parteiengesetz 2012",
+    „Bundesfinanzrahmengesetz 2023 bis 2026") und darum nicht das Jahr des
+    Beschlusses sind.
+    """
+    woerter = [_wortstamm(w) for w in _WORT.findall(claim)]
+    treffer, namensjahre = [], set()
+    for ref in refs:
+        bund = ref.get("Data", {}).get("Metadaten", {}).get("Bundesrecht", {}) or {}
+        kons = bund.get("BrKons") or {}
+        # „Ökostromgesetz\xa02012", „Pensionsgesetz (Pensionsreformgesetz 2000)"
+        name = re.sub(r"\s*\(.*", "", bund.get("Kurztitel") or "").replace("\xa0", " ").strip()
+        voll = [_wortstamm(w) for w in _WORT.findall(name)]
+        kurz = list(voll)
+        while kurz and (kurz[-1].isdigit() or kurz[-1] == "bis"):
+            kurz.pop()
+        mit_jahr = kurz != voll and _enthaelt(woerter, voll)
+        if mit_jahr:
+            namensjahre |= {w for w in voll if w.isdigit()}
+        if (mit_jahr or _enthaelt(woerter, kurz)
+                or (kons.get("Abkuerzung") or " ").split()[0:1] == [suchwort]):
+            treffer.append((" ".join(kurz), mit_jahr, name, bund, kons))
+    genau = {gesetz for gesetz, mit_jahr, *_ in treffer if mit_jahr}
+    listen: dict[str, dict[str, tuple[str, str]]] = {}
+    for gesetz, mit_jahr, name, bund, kons in treffer:
+        if gesetz in genau and not mit_jahr:
+            continue
+        liste = listen.setdefault(gesetz, {})
+        for art, text in (
+            ("erlassen", (bund.get("Titel") or "").partition("StF:")[2]),
+            ("aufgehoben", (kons.get("Kundmachungsorgan") or "").partition("aufgehoben durch")[2]
+             + " (NR: GP"),
+            ("geändert", kons.get("Aenderung") or ""),
+        ):
+            for nr in _IM_NATIONALRAT.findall(re.sub(r"\s+", " ", text)):
+                if nr not in liste or (art == "erlassen" and liste[nr][0] != art):
+                    liste[nr] = (art, name)
+    return listen, namensjahre
+
+
+def _tag(iso: str) -> str:
+    jahr, monat, tag = iso[:10].split("-")
+    return f"{int(tag)}. {_MONATE[int(monat) - 1]} {jahr}"
+
+
+async def _ris_cached(client: httpx.AsyncClient, key: str, params: dict) -> list[dict]:
+    cached = _query_cache.get(key)
+    if cached and (time.time() - cached[0]) < CACHE_TTL:
+        return cached[1]
+    refs = await _query_ris(client, params)
+    if refs:
+        _query_cache[key] = (time.time(), refs)
+    return refs
+
+
+async def _bgbl_mit_datum(client: httpx.AsyncClient, nr: str) -> dict | None:
+    """Ein BGBl. I nach Nummer: Kurztitel, Beschluss- und Ausgabetag, ELI."""
+    refs = await _ris_cached(client, f"bgbl i {nr}", {
+        "Applikation": "BgblAuth", "Bgblnummer": nr, "Teil.SucheInTeil1": "true"})
+    for ref in refs:
+        bund = ref.get("Data", {}).get("Metadaten", {}).get("Bundesrecht", {}) or {}
+        meta = bund.get("BgblAuth") or {}
+        if (meta.get("Bgblnummer") == f"BGBl. I Nr. {nr}" and bund.get("Eli")
+                and meta.get("DatumNationalrat") and meta.get("Ausgabedatum")):
+            return {"nr": nr, "url": bund["Eli"], "kurztitel": bund.get("Kurztitel") or "",
+                    "beschluss": meta["DatumNationalrat"], "ausgabe": meta["Ausgabedatum"]}
+    return None
+
+
+def _format_beschluss_entry(faelle: list[tuple[tuple[str, str], dict]]) -> dict:
+    """Ein Eintrag für alle Beschlüsse zu einem Gesetz, das Wichtigste zuerst."""
+    (art, gesetz), bgbl = faelle[0]
+    # „Allgemeines Sozialversicherungsgesetz" → „das Allgemeine …"
+    name = re.sub(r"(\w)es(?= )", r"\1e", gesetz)
+    name = ("die " if "ordnung" in name.lower() else "das ") + name
+    satz = {"erlassen": f"{name} beschlossen",
+            "aufgehoben": f"beschlossen, {name} aufzuheben",
+            "geändert": f"beschlossen, {name} zu ändern"}[art]
+    text = (f"Der Nationalrat hat am {_tag(bgbl['beschluss'])} {satz}. "
+            f"Der Beschluss steht in BGBl. I Nr. {bgbl['nr']} ({bgbl['kurztitel'][:160]}), "
+            f"kundgemacht am {_tag(bgbl['ausgabe'])}.")
+    if len(faelle) > 1:
+        text += " Weitere Beschlüsse zu diesem Gesetz, unter anderem: " + "; ".join(
+            f"{_tag(b['beschluss'])} ({a}, BGBl. I Nr. {b['nr']}, {b['kurztitel'][:80]})"
+            for (a, _), b in faelle[1:]) + "."
+    return {
+        "indicator_name": (f"RIS: {gesetz} {art}, Beschluss des Nationalrats vom "
+                           f"{_tag(bgbl['beschluss'])} (BGBl. I Nr. {bgbl['nr']})"),
+        "indicator": "ris_beschluss_jahr",
+        "country": "AUT",
+        "country_name": "Austria",
+        "year": bgbl["beschluss"][:4],
+        "value": "",
+        "display_value": text,
+        "url": bgbl["url"],
+        "description": (
+            "Grundlage ist die Änderungsliste dieses Gesetzes im konsolidierten "
+            "Bundesrecht (RIS). Änderungen stehen oft in Sammelgesetzen, deren "
+            "Titel das geänderte Gesetz nicht nennt."
+        ),
+    }
+
+
+async def _faelle_im_jahr(
+    client: httpx.AsyncClient, liste: dict[str, tuple[str, str]], jahre: set[str],
+) -> list[tuple[tuple[str, str], dict]]:
+    """((Art, Gesetz), BGBl) für jeden Beschluss aus oder zu einem dieser Jahre."""
+    nummern = sorted(liste, key=lambda n: (n[-4:], int(n[:-5])))
+    im_jahr = [n for n in nummern if n[-4:] in jahre]
+    # Beschluss im Dezember, Kundmachung im Jänner: die ersten des Folgejahres.
+    danach = [n for j in sorted(jahre)
+              for n in [n for n in nummern if n[-4:] == str(int(j) + 1)][:2]
+              if n not in im_jahr]
+    auswahl = im_jahr[-_MAX_BGBL_JE_GESETZ:] + danach
+    gefunden = await asyncio.gather(*(_bgbl_mit_datum(client, n) for n in auswahl))
+    faelle = [(liste[b["nr"]], b) for b in gefunden
+              if b and {b["beschluss"][:4], b["ausgabe"][:4]} & jahre]
+    # Im genannten Jahr beschlossen vor nur kundgemacht, dann das jüngste.
+    faelle.sort(key=lambda f: (f[1]["beschluss"][:4] in jahre, f[1]["beschluss"]),
+                reverse=True)
+    return faelle
+
+
+async def _beschluesse_im_jahr(client: httpx.AsyncClient, claim: str) -> list[dict]:
+    """Einträge „Der Nationalrat hat am … beschlossen, das X zu ändern".
+
+    Nur wenn der Claim ein Gesetz und ein Jahr nennt und das RIS für dieses
+    Jahr einen Beschluss oder eine Kundmachung führt, sonst leer.
+    """
+    # Zeiträume bleiben außen vor: „Bundesfinanzrahmengesetz 2023 bis 2026" nennt
+    # kein Jahr eines Beschlusses.
+    zahlen = re.findall(r"\b20\d\d\b", re.sub(
+        r"\b\d{4}(?: bis | ?[–-] ?)\d{4}\b", "", claim))
+    jahre = {j for j in zahlen if int(j) >= _BGBL_AB_JAHR}
+    namen = _gesetzesnamen(claim) if jahre else []
+    entries: dict[str, dict] = {}
+    for name in namen:
+        # Zuerst die geltende Fassung: Dort steht die vollständige Liste. Ohne
+        # Stichtag kommen alle Fassungen (Einkommensteuergesetz: 47), und die
+        # Seite endet vor der jüngsten. Gebraucht wird das nur für Gesetze, die
+        # heute nicht gelten.
+        for stichtag in ({"Fassung.FassungVom": time.strftime("%Y-%m-%d")}, {}):
+            refs = await _ris_cached(client, f"brkons {name.lower()} {len(stichtag)}", {
+                "Applikation": "BrKons", "Titel": name, "DokumenteProSeite": "OneHundred",
+                "Abschnitt.Von": "0", "Abschnitt.Bis": "0", "Abschnitt.Typ": "Paragraph",
+                **stichtag})
+            listen, namensjahre = _aenderungslisten(refs, name, claim)
+            # „hat 2019 das Ziviltechnikergesetz 2019 beschlossen": einmal Name,
+            # einmal Jahr des Beschlusses.
+            gesucht = {j for j in jahre if j not in namensjahre or zahlen.count(j) > 1}
+            gefunden = False
+            for gesetz, liste in listen.items():
+                faelle = await _faelle_im_jahr(client, liste, gesucht)
+                if faelle:
+                    gefunden = True
+                    entries.setdefault(gesetz, _format_beschluss_entry(faelle))
+            if gefunden:
+                break
+    return list(entries.values())[:2]
+
+
 async def search_ris(analysis: dict) -> dict:
     """Search RIS Bundesrecht for laws/regulations relevant to the claim.
 
@@ -965,11 +1201,22 @@ async def search_ris(analysis: dict) -> dict:
     #    da Novellen + Stammgesetz zusätzlichen Kontext liefern).
     if terms:
         async with polite_client(timeout=15.0) as client:
+            beschluesse = asyncio.create_task(_beschluesse_im_jahr(client, original_claim))
             all_refs_by_term: list[tuple[str, list[dict]]] = []
             for term in terms:
                 refs = await _search_ris_for_term(client, term)
                 if refs:
                     all_refs_by_term.append((term, refs))
+            # Vor allen anderen: Der Eintrag beantwortet die Frage nach dem
+            # Jahr, die übrigen zeigen nur, welche BGBl es sonst gibt.
+            try:
+                neue = await beschluesse
+            except Exception as e:  # nur der Zusatz fällt aus, nicht das RIS
+                logger.warning(f"RIS Änderungsliste nicht auswertbar: {type(e).__name__}")
+                neue = []
+            for entry in reversed(neue):
+                seen_urls.add(entry["url"])
+                results.insert(0, entry)
 
         for term, refs in all_refs_by_term:
             for ref in refs:
