@@ -179,7 +179,7 @@ repository history.
 | Live-API connectors | **107** |
 | Static-first topic services | **78** (incl. 40 thematic `*_pack.json` packs with 485 facts) |
 | Hybrid (static core + live refresh) | **6** |
-| Connector service files | **191** of 238 `services/*.py` (47 are pipeline/helper modules, incl. `ratelimit.py`, `_claim_speicher.py`, `_url_status.py`, `_atomic.py`, `_fmt.py`, `_log_redaktion.py`, `_jahresfilter.py`, `_log_datei.py`, `_laender.py`, `_orte.py`, `_menge_gruppe.py`, `_skala.py`, `_flexion.py`, `_satzgrenzen.py`, `_notizen.py`, `_zeitreihe.py`, `_tippfehler.py`, `_englisch.py`, `_wortformen.py`, `_umlaut_plural.py`, `_ausfall.py`, `_mengenfrage.py`, `_zaehlweise.py`, `_modell_katalog.py`, `_meisten_satz.py`) |
+| Connector service files | **191** of 239 `services/*.py` (48 are pipeline/helper modules, incl. `ratelimit.py`, `_claim_speicher.py`, `_url_status.py`, `_atomic.py`, `_fmt.py`, `_log_redaktion.py`, `_jahresfilter.py`, `_log_datei.py`, `_laender.py`, `_orte.py`, `_menge_gruppe.py`, `_gleiche_woerter.py`, `_skala.py`, `_flexion.py`, `_satzgrenzen.py`, `_notizen.py`, `_zeitreihe.py`, `_tippfehler.py`, `_englisch.py`, `_wortformen.py`, `_umlaut_plural.py`, `_ausfall.py`, `_mengenfrage.py`, `_zaehlweise.py`, `_modell_katalog.py`, `_meisten_satz.py`) |
 
 ### Live-API Connectors (107 wired into the fan-out)
 
@@ -245,13 +245,13 @@ Evidora/
 │   │   ├── Dockerfile
 │   │   ├── requirements.txt
 │   │   ├── pytest.ini
-│   │   ├── tests/                 # 240 test files (CI runs the 238 model-free ones)
+│   │   ├── tests/                 # 241 test files (CI runs the 239 model-free ones)
 │   │   ├── data/                  # Curated data for static-first services
 │   │   │   │                      #   (63 JSON files with facts, 40 of them *_pack.json)
 │   │   │   ├── pisa_2022.csv      # OECD PISA scores
 │   │   │   ├── housing_at.json    # OeNB + Statistik Austria wohnen
 │   │   │   ├── …_pack.json        # 40 thematic packs
-│   │   ├── services/              # 238 modules: 191 sources + 47 pipeline helpers
+│   │   ├── services/              # 239 modules: 191 sources + 48 pipeline helpers
 │   │   │   ├── _topic_match.py    # Shared trigger logic for all static-first facts
 │   │   │   ├── _tippfehler.py · _englisch.py  # Typo-tolerant + English-glossary trigger passes
 │   │   │   ├── _reranker_backup.py # Cosine fallback trigger (12 services only)
@@ -261,7 +261,7 @@ Evidora/
 │   │   │   ├── ratelimit.py       # HMAC-keyed rate limiter, no IPs held
 │   │   │   ├── _claim_speicher.py # Drops claim text from memory after at most 30 min
 │   │   │   ├── verdict_postprocess.py # Override cascade after synthesis
-│   │   │   ├── verdict_cache.py   # Semantic verdict cache with negation guard
+│   │   │   ├── verdict_cache.py   # Semantic verdict cache: same content words, guards against swapped roles
 │   │   │   ├── _static_cache.py   # mtime-aware hot-reload for data/*.json
 │   │   │   ├── _eurostat_live.py  # Generic Eurostat SDMX connector
 │   │   │   ├── claim_analyzer.py  # LLM claim analysis
@@ -318,7 +318,7 @@ Evidora/
 8. **Claim Guards** — Superlative claims ("highest", "most") require multi-country data; record claims ("all-time low") are checked against historical min/max; present-tense claims are compared to the latest data point
 9. **5-Layer Verdict Consistency** — L1 Prompt rules, L2 STRUKTURELL-FALSCH override (in shadow mode since 2026-11-04: it still decides and logs, but no longer changes the verdict — it helped in none of 69 myth runs and overturned correct verdicts five times), L3 Relevance guard (topic-mismatch prevention), L4 Factual-Content Consistency (4-tier verdict detection with 6 content patterns: superlative, record-year, competence-ruling, medical-denial, trend-"kaum", conspiracy-vocabulary), L5 Domain guards (election prediction, Wikipedia-normative-term, AMS/ILO dual-methodology)
 10. **Hallucination Filter** — All evidence URLs are verified against actual source results; fabricated references are removed
-11. **Caching** — API responses are cached in-memory (30 min TTL); a semantic verdict cache with a negation guard short-circuits near-identical repeat claims
+11. **Caching** — API responses are cached in-memory (30 min TTL); a semantic verdict cache short-circuits repeat claims that use the same content words
 
 ## Tech Stack
 
@@ -394,7 +394,7 @@ python3 -m pytest tests/ --ignore=tests/test_integration.py
 ```
 
 CI (`.github/workflows/test.yml`) runs two required checks on every pull
-request: `light-unit-tests` — an explicit list of 238 model-free test files
+request: `light-unit-tests` — an explicit list of 239 model-free test files
 (no SpaCy, no network, a few seconds) — and `check-new-urls`, which fails
 on newly added source links that return 404/410. Stress-test methodology:
 see [Stress-testing](#stress-testing) above and

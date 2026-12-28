@@ -5,9 +5,9 @@ Während `services/cache.py` einzelne Datenquellen-Resultate cached
 (per source × analysis), cached `verdict_cache.py` das KOMPLETTE
 synthetische Verdict-Dict (verdict, confidence, summary, evidence,
 source_coverage, ...) auf Claim-Ebene — und zusätzlich semantisch:
-selbst leichte Umformulierungen ('Ist Spinat eisenreich?' vs 'Hat
-Spinat viel Eisen?') treffen denselben Cache-Eintrag, sofern Cosine-
-Ähnlichkeit ≥ Threshold ist.
+derselbe Satz in anderer Form ('Spinat enthält viel Eisen.' vs 'Enthält
+Spinat viel Eisen?') trifft denselben Cache-Eintrag, sofern die Cosine-
+Ähnlichkeit ≥ Threshold ist und beide dieselben Inhaltswörter haben.
 
 Latenz-Effekt: bei Cache-Hit kann die gesamte Pipeline (Analyzer +
 30+ Datenquellen + Synthesizer) übersprungen werden — Antwort
@@ -17,16 +17,18 @@ Konservative Defaults:
   - Exact-Match-Cache: TTL knapp 30 Min, identisch zu services/cache.py;
     geräumt wird im Hintergrund, auch ohne neue Anfrage
     (services/_claim_speicher.py)
-  - Semantic-Cache: Threshold 0.92 (sehr hoch — fast identische Claims)
+  - Semantic-Cache: Threshold 0.92 UND dieselben Inhaltswörter
+    (services/_gleiche_woerter.py)
   - Nur Verdicts mit Confidence ≥ 0.8 werden in den Semantic-Cache
     gepackt (vermeidet, dass schwache 'unverifiable'-Verdicts
     semantische Treffer kontaminieren)
   - Hot-Reload-aware: data_version-Bump invalidiert alle Cache-Einträge
 
 Sicherheit gegen False-Positives:
-  - Threshold 0.92 ist konservativ. Studienlage zu Sentence-BERT-
-    Embeddings: bei 0.95+ praktisch identisch, 0.90+ Bedeutungs-Kern
-    gleich, <0.85 Themen-ähnlich aber unterschiedlich.
+  - Der Threshold allein trennt Gegenteile NICHT: 'im Dezember 2021
+    beschlossen' und 'im November 2021 beschlossen' liegen bei 0.98.
+    Darum zählt ein Treffer nur, wenn beide Claims dieselben
+    Inhaltswörter haben und `_polarity_mismatch` nichts findet.
   - Cache wird per (claim_text, data_version) verschlüsselt — bei
     Datendaten-Änderung automatisch invalidiert.
   - Cache-Hit wird im Log markiert mit Cosine + Original-Claim, damit
@@ -44,6 +46,7 @@ from typing import Optional
 # reine Guard-Logik (_polarity_mismatch) ist dadurch ohne numpy/torch
 # unit-testbar.
 from services._claim_speicher import ABLAUF_S, raeumt_abgelaufene
+from services._gleiche_woerter import andere_woerter
 from services._reranker_backup import _get_model as _get_st_model
 from services._static_cache import get_data_version
 from services._log_redaktion import claim_kennung
@@ -319,6 +322,8 @@ def _place_mismatch(a: str, b: str) -> bool:
 
 def _polarity_mismatch(a: str, b: str) -> bool:
     """Heuristik gegen die Negations-Blindheit des semantischen Caches.
+    Läuft in ``get`` nach ``andere_woerter``: Was beide Regeln fangen, fängt
+    jene zuerst. Allein hier hängen vertauschte Vergleiche, Orte und Gruppen.
 
     Returns True, wenn a und b wahrscheinlich VERSCHIEDENE Aussagen sind:
       (1) eine Negation steht nur auf EINER der beiden Seiten, ODER
@@ -507,6 +512,10 @@ def get(claim: str, lang: str = "de") -> Optional[dict]:
         # Ausgang ist derselbe, und die Event-Loop steht nicht still.
         score = float(np.dot(query_emb, emb))
         if score < SEMANTIC_THRESHOLD or score <= best_score:
+            continue
+        # Ein Wort, das nur ein Claim enthält, kann die Aussage umdrehen
+        # („November" statt „Dezember", „nur in Ausnahmefällen").
+        if andere_woerter(claim, key[1]):
             continue
         # Negations-/Polaritäts-Guard: MiniLM ist negations-blind, ein
         # semantischer Treffer auf eine GEGENTEILIGE Aussage würde das

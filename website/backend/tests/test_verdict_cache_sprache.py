@@ -142,7 +142,7 @@ def test_semantischer_treffer_bleibt_in_seiner_sprache(numpy_oder_skip,
 
     # Ein anderer Claim-Wortlaut, damit der Exact-Pfad NICHT greift und
     # wirklich die semantische Schleife antwortet.
-    anders = CLAIM + " in 2024"
+    anders = CLAIM + "?"
     monkeypatch.setattr(vc, "_embed", lambda _t: emb)
     assert vc.get(anders, "en") is not None, (
         "Der semantische Pfad trifft nicht einmal in derselben "
@@ -159,7 +159,7 @@ def test_der_sprachfilter_ist_der_grund(numpy_oder_skip, monkeypatch):
     """
     np = numpy_oder_skip
     emb = np.ones(8, dtype="float32") / np.sqrt(8)
-    anders = CLAIM + " in 2024"
+    anders = CLAIM + "?"
     monkeypatch.setattr(vc, "_embed", lambda _t: emb)
     # Derselbe Eintrag, aber als deutscher gelegt: jetzt MUSS der
     # deutsche Abruf treffen. Bleibt er leer, blockt etwas anderes.
