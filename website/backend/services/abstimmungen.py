@@ -8,7 +8,12 @@ v1-Umfang:
 - NR-Beschlüsse seit GP XXVI (2017–heute)
 - DOKTYPs: RV (Regierungsvorlage), A (Antrag), BUA (Bericht und Antrag),
   BRA (Bericht)
-- ~1260 Einträge mit Voting-Info, ~550 KB als JSON-Snapshot
+- ~1260 Einträge mit Voting-Info, ~600 KB als JSON-Snapshot
+
+Zwei Daten je Eintrag: ``datum`` ist der Tag der dritten Lesung im
+Nationalrat, ``eingelangt`` der Tag, an dem der Gegenstand dort einlangte
+(im Median 27 Tage früher, bis zu 566). Bis Dezember 2026 stand der zweite
+in ``datum`` und ging als Abstimmungstag in den Prompt.
 
 WICHTIG — Static-First-Architektur (analog zu volksbegehren/wahlen)
 parlament.gv.at antwortet von Hetzner aus zwar (kein Myra-Block), aber
@@ -166,11 +171,20 @@ def _significant_words(text: str) -> set[str]:
     }
 
 
-def _extract_year(claim: str) -> int | None:
-    """Extract the most recent year mentioned in the claim within
-    coverage range (2017–2025)."""
+def _datum_key(datum: str | None) -> tuple[int, int, int]:
+    """``TT.MM.JJJJ`` als sortierbares Tupel; ohne Datum ganz hinten."""
+    try:
+        tag, monat, jahr = (datum or "").split(".")
+        return (int(jahr), int(monat), int(tag))
+    except ValueError:
+        return (0, 0, 0)
+
+
+def _extract_year(claim: str, bis: int) -> int | None:
+    """Letztes im Claim genanntes Jahr zwischen 2017 und ``bis``, dem
+    jüngsten Abstimmungsjahr im Snapshot."""
     years = [int(y) for y in re.findall(r"\b(20[1-2]\d)\b", claim)]
-    years = [y for y in years if 2017 <= y <= 2025]
+    years = [y for y in years if 2017 <= y <= bis]
     return years[-1] if years else None
 
 
@@ -196,6 +210,7 @@ def _extract_clubs_in_claim(claim: str) -> list[str]:
 
 
 def _entry_matches_year(entry: dict, year: int | None) -> bool:
+    """Jahr der ABSTIMMUNG (dritte Lesung), nicht des Einlangens."""
     if year is None:
         return True
     datum = entry.get("datum") or ""
@@ -212,6 +227,7 @@ def _score_entry(claim_words: set[str], entry: dict) -> int:
 def _format_entry(entry: dict) -> dict:
     betreff = entry.get("betreff") or ""
     datum = entry.get("datum") or ""
+    eingelangt = entry.get("eingelangt") or ""
     doktyp = entry.get("doktyp") or ""
     abst = entry.get("abstimmung_3l")
     dafuer = entry.get("dafuer") or []
@@ -225,8 +241,14 @@ def _format_entry(entry: dict) -> dict:
     status = "angenommen" if str(abst) == "1" else (
         "abgelehnt" if str(abst) == "0" else "—"
     )
+    # Beide Daten stehen hier ausgeschrieben, nicht nur in der Methodik: Der
+    # Prompt nimmt je Quelle drei Ergebnisse, die Methodik fällt meist weg.
+    wann = (f"dritte Lesung im Nationalrat am {datum}" if datum
+            else "Tag der Abstimmung nicht belegt")
+    if eingelangt:
+        wann += f", im Nationalrat eingelangt am {eingelangt}"
     display_value = (
-        f"{status} ({datum}) · Dafür: {pro} · Dagegen: {contra}"
+        f"{status} ({wann}) · Dafür: {pro} · Dagegen: {contra}"
     )
 
     # description: zusätzlicher Klartext-Kommentar wenn vorhanden
@@ -247,7 +269,10 @@ def _format_entry(entry: dict) -> dict:
         year = datum.split(".")[-1]
 
     return {
-        "indicator_name": f"Nationalrats-Abstimmung {datum}: {betreff}",
+        "indicator_name": (
+            f"Nationalrats-Abstimmung {datum}: {betreff}" if datum
+            else f"Nationalrats-Abstimmung: {betreff}"
+        ),
         "indicator": "parl_voting",
         "country": "AUT",
         "country_name": "Österreich",
@@ -276,7 +301,11 @@ _METHODIK = (
     "Klub-Verhaltens. "
     "(5) Bei '3. Lesung' — wenn ein Beschluss in mehreren Lesungen "
     "behandelt wird, zählt die finale 3. Lesung. Frühere Lesungs-"
-    "Ergebnisse können abweichen."
+    "Ergebnisse können abweichen. "
+    "(6) Das Datum ist der Tag der dritten Lesung im Nationalrat. "
+    "'Eingelangt' ist der Tag, an dem der Gegenstand im Nationalrat "
+    "einlangte. Die Behandlung im Bundesrat und die Kundmachung im "
+    "Bundesgesetzblatt haben eigene Tage, die hier nicht stehen."
 )
 
 
@@ -297,7 +326,8 @@ async def search_abstimmungen(analysis: dict) -> dict:
     if not _claim_mentions_voting(claim):
         return empty
 
-    year = _extract_year(claim)
+    year = _extract_year(
+        claim, bis=max(_datum_key(e.get("datum"))[0] for e in entries))
     clubs_in_claim = _extract_clubs_in_claim(claim)
     claim_words = _significant_words(claim)
 
@@ -305,7 +335,10 @@ async def search_abstimmungen(analysis: dict) -> dict:
     candidates = [e for e in entries if _entry_matches_year(e, year)]
     scored = [(e, _score_entry(claim_words, e)) for e in candidates]
     scored = [(e, s) for e, s in scored if s >= 1]
-    scored.sort(key=lambda kv: -kv[1])
+    # Bei gleich vielen Treffern die jüngste Abstimmung zuerst. Die Reihenfolge
+    # der Datei folgt dem Einlangen und sagt darüber nichts.
+    scored.sort(key=lambda kv: (kv[1], _datum_key(kv[0].get("datum"))),
+                reverse=True)
 
     # 2) Wenn der Claim einen einzelnen Klub nennt + ein generisches
     #    Wort wie "einzige" / "alleine" / "allein", filtere zusätzlich auf
