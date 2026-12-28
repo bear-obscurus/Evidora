@@ -145,7 +145,10 @@ def test_eintrag_mit_jahreswechsel_steht_unter_dem_jahr_der_abstimmung():
              "Änderung im Bundes-Verfassungsgesetz beschlossen")
     url = SEITE + "XXVII/I/2238"
     assert url in [r["url"] for r in _suche(claim.format(2024))]
-    assert url not in [r["url"] for r in _suche(claim.format(2023))]
+    # Unter dem Jahr des Einlangens nur mit dem Hinweis, dass es 2024 war.
+    unter_2023 = next(r for r in _suche(claim.format(2023)) if r["url"] == url)
+    assert unter_2023["display_value"].startswith(
+        "Die Behauptung nennt 2023, abgestimmt wurde 2024. ")
 
 
 def test_bei_gleichstand_steht_die_juengste_abstimmung_vorne():

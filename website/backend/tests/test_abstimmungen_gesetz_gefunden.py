@@ -103,3 +103,97 @@ def test_einzige_gegenstimme_zeigt_kein_gesetz_bei_dem_der_klub_nicht_allein_war
     assert not any(e["dagegen"] == ["GRÜNE"] and e["datum"].endswith("2024")
                    for e in JE_URL.values())
     assert _suche("Die Grünen stimmten 2024 im Nationalrat als einzige Partei dagegen") == []
+
+
+# --- Das Gesetz wurde in einem anderen Jahr beschlossen, als der Claim nennt ---
+#
+# Der Jahresfilter blendete es aus: „Informationsfreiheitsgesetz 2023“ (falsch,
+# beschlossen 2024) und „Bundesfinanzgesetz 2024“ (richtig, beschlossen 2023)
+# fanden nichts. An 492 Sätzen mit falschem Jahr kam das Gesetz 0-mal, seither
+# 489-mal unter die ersten drei.
+
+def _ergebnisse(claim):
+    r = asyncio.run(abstimmungen.search_abstimmungen({"claim": claim}))["results"]
+    return [x for x in r if x["indicator"] == "parl_voting"]
+
+
+ANDERES_JAHR = [
+    ("Der Nationalrat hat das Informationsfreiheitsgesetz 2023 beschlossen",
+     "XXVII/I/2238", 2023, 2024),
+    ("Der Nationalrat hat das Informationsfreiheitsgesetz am 6. Oktober 2023 "
+     "beschlossen", "XXVII/I/2238", 2023, 2024),
+    ("Der Nationalrat hat das Sterbeverfügungsgesetz 2022 beschlossen",
+     "XXVII/I/1177", 2022, 2021),
+    ("Der Nationalrat hat das Hass-im-Netz-Bekämpfungs-Gesetz 2021 beschlossen",
+     "XXVII/I/481", 2021, 2020),
+    ("Das Teilpensionsgesetz wurde 2024 im Nationalrat beschlossen",
+     "XXVIII/I/137", 2024, 2025),
+    ("Das Glücksspielgesetz wurde 2020 vom Nationalrat verabschiedet",
+     "XXVII/I/1777", 2020, 2022),
+]
+
+
+@pytest.mark.parametrize("claim,gemeint,genannt,abgestimmt", ANDERES_JAHR)
+def test_falsches_jahr_findet_den_gegenbeleg(claim, gemeint, genannt, abgestimmt):
+    erster = _ergebnisse(claim)[0]
+    assert erster["url"] == SEITE + gemeint
+    assert erster["display_value"].startswith(
+        f"Die Behauptung nennt {genannt}, abgestimmt wurde {abgestimmt}. ")
+    assert "nicht ausgeschlossen" in erster["description"]
+
+
+@pytest.mark.parametrize("claim,titel,abgestimmt", [
+    ("Der Nationalrat hat das Bundesfinanzgesetz 2024 beschlossen",
+     "Bundesfinanzgesetz 2024", 2023),
+    ("Der Nationalrat hat das Bundesfinanzgesetz 2023 beschlossen",
+     "Bundesfinanzgesetz 2023", 2022),
+    ("Das Budgetbegleitgesetz 2023 wurde im Nationalrat beschlossen",
+     "Budgetbegleitgesetz 2023", 2022),
+    ("Der Nationalrat hat das Bundesfinanzgesetz 2026 beschlossen",
+     "Bundesfinanzgesetz 2026", 2025),
+    ("Das Buchpreisbindungsgesetz 2023 wurde im Nationalrat einstimmig beschlossen",
+     "Buchpreisbindungsgesetz 2023", 2022),
+])
+def test_das_jahr_im_namen_ist_nicht_das_jahr_der_abstimmung(claim, titel, abgestimmt):
+    """Der Hinweis darf hier nicht nach einem Widerspruch klingen."""
+    e = next(x for x in _ergebnisse(claim)[:3]
+             if JE_URL[x["url"]]["betreff"].startswith(titel))
+    assert e["display_value"].startswith(
+        f"{titel[-4:]} steht im Titel des Gesetzes, abgestimmt wurde {abgestimmt}. ")
+    assert "Die Behauptung nennt" not in e["display_value"]
+
+
+def test_was_im_genannten_jahr_passt_bleibt_ohne_hinweis_und_allein():
+    """2022, 2023 und 2024 gab es je eine Abstimmung zum Klimabonus."""
+    for jahr in (2022, 2023, 2024):
+        treffer = _ergebnisse(f"Der Nationalrat hat das Klimabonusgesetz {jahr} beschlossen")
+        assert treffer
+        for x in treffer:
+            assert x["year"] == str(jahr)
+            assert "abgestimmt wurde" not in x["display_value"]
+
+
+@pytest.mark.parametrize("jahr", [2017, 2026])
+def test_eine_luecke_im_datensatz_wird_kein_gegenbeweis(jahr):
+    """Der Snapshot beginnt im Dezember 2017 und endet im April 2026. Fehlt dort
+    ein Beschluss, heißt das nichts; ein Hinweis auf ein anderes Jahr täte so."""
+    tage = [abstimmungen._datum_key(e["datum"]) for e in JE_URL.values()]
+    assert jahr in (min(tage)[0], max(tage)[0])
+    assert _suche(f"Der Nationalrat hat das Teilpensionsgesetz {jahr} beschlossen") == []
+
+
+@pytest.mark.parametrize("claim", [
+    "Der Nationalrat hat 2023 ein Gesetz gegen Obdachlose beschlossen",
+    "Die SPÖ stimmte 2025 im Nationalrat gegen ein Gesetz zur Erbschaftssteuer",
+    "Der Nationalrat hat am 6. Oktober 2023 das Bargeldverbot beschlossen",
+])
+def test_allerweltswoerter_holen_nichts_aus_anderen_jahren(claim):
+    jahr = "2025" if "2025" in claim else "2023"
+    assert all(x["year"] == jahr for x in _ergebnisse(claim))
+
+
+def test_andere_jahre_verdraengen_nichts_aus_dem_genannten():
+    """Zwei Budgetrahmen aus 2023 und einer mit 2023 im Namen: alle drei bleiben."""
+    drei = [JE_URL[u] for u in _suche(
+        "Der Nationalrat hat das Bundesfinanzrahmengesetz 2023 beschlossen")[:3]]
+    assert sorted(e["datum"][-4:] for e in drei) == ["2022", "2023", "2023"]

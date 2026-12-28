@@ -100,6 +100,21 @@ _STOPWORDS = {
 }
 
 
+# Wörter, die in Titeln stehen, aber kein Gesetz benennen. Für die Suche im
+# genannten Jahr zählen sie weiter; ein Gesetz aus einem ANDEREN Jahr braucht
+# mehr als „ein Gesetz gegen …“ oder „am 6. Oktober“.
+_KEIN_GESETZESNAME = {
+    "gesetz", "gesetze", "bundes", "jahr", "jahre", "teil", "bereich",
+    "begründung", "maßnahmen", "land", "länder", "allgemeine", "allgemeines",
+    "neuen", "erstes", "zweites", "republik", "nationalrats", "nationalrates",
+    "parteien", "gegen", "durch", "wird", "werden", "nicht", "sowie", "samt",
+    "einen", "beim", "während", "aufgrund", "anderen", "bestimmte",
+    "bestimmten", "geändert", "genehmigt", "sozialen", "öffentlichen",
+    "öffentlicher", "jänner", "januar", "februar", "märz", "april", "juni",
+    "juli", "august", "september", "oktober", "november", "dezember",
+}
+
+
 def _claim_mentions_voting(claim: str) -> bool:
     """True wenn der Claim auf Abstimmungsverhalten verweist."""
     cl = normalisiere(claim)
@@ -226,6 +241,69 @@ def _score_entry(claim_words: set[str], entry: dict) -> tuple[int, int]:
     gemeinsam = claim_words & _significant_words(entry.get("betreff") or "")
     zahlen = sum(w.isdigit() for w in gemeinsam)
     return len(gemeinsam) - zahlen, zahlen
+
+
+def _mit_anderen_jahren(claim_words: set[str], entries: list[dict],
+                        year: int, eigene: list[dict]) -> list[dict]:
+    """Ergänzt das genannte Gesetz, wenn es in einem anderen Jahr beschlossen wurde.
+
+    „Informationsfreiheitsgesetz 2023“ (beschlossen 2024) und „Bundesfinanz-
+    gesetz 2024“ (beschlossen 2023) fanden sonst nichts. Ein Eintrag kommt dazu,
+    wenn er besser passt als jeder aus dem genannten Jahr. Trägt er dieses Jahr
+    im Namen, genügt Gleichstand: Zum Bundesfinanzgesetz 2023 gibt es das Gesetz
+    aus 2022 und eine Novelle aus 2023.
+    """
+    namen = claim_words - _KEIN_GESETZESNAME
+
+    def punkte(e: dict) -> tuple[int, int]:
+        return _score_entry(namen, e)
+
+    # Erstes und letztes Jahr des Snapshots sind nur teilweise erfasst. Dort
+    # kann der Beschluss fehlen, also zählt nur das Jahr im Namen des Gesetzes.
+    jahre = [_datum_key(e.get("datum"))[0] for e in entries]
+    lueckenhaft = year in (min(jahre), max(jahre))
+
+    messlatte = max((punkte(e) for e in eigene), default=(0, 0))
+    fremde = [
+        e for e in entries
+        if not _entry_matches_year(e, year) and punkte(e)[0]
+        and (punkte(e) >= messlatte if _jahr_im_namen(e, year)
+             else punkte(e) > messlatte and not lueckenhaft)
+    ]
+    if not fremde:
+        return eigene
+    beste = max(map(punkte, fremde))
+    fremde = [e for e in fremde if punkte(e) == beste]
+    fremde.sort(key=lambda e: _datum_key(e.get("datum")), reverse=True)
+    # Der Prompt nimmt drei Ergebnisse. Andere Jahre füllen freie Plätze,
+    # mindestens einen, und verdrängen sonst nichts aus dem genannten Jahr.
+    fremde = fremde[:max(1, 3 - len(eigene))]
+    # sorted ist stabil: bei Gleichstand bleibt das genannte Jahr vorne.
+    return sorted(eigene + fremde, key=punkte, reverse=True)
+
+
+def _jahr_im_namen(entry: dict, year: int) -> bool:
+    return str(year) in _significant_words(entry.get("betreff") or "")
+
+
+def _mit_jahreshinweis(ergebnis: dict, entry: dict, year: int) -> dict:
+    """Sagt dem Prompt, dass der Eintrag nicht aus dem genannten Jahr stammt."""
+    abgestimmt = _datum_key(entry.get("datum"))[0]
+    if _jahr_im_namen(entry, year):
+        hinweis = (f"{year} steht im Titel des Gesetzes, abgestimmt wurde "
+                   f"{abgestimmt}")
+        vorbehalt = ""
+    else:
+        hinweis = f"Die Behauptung nennt {year}, abgestimmt wurde {abgestimmt}"
+        vorbehalt = (
+            f"Aus {year} passt im Datensatz keine Abstimmung so gut. Titel mit "
+            "„u.a.“ sind gekürzt, eine weitere Änderung in diesem Jahr ist "
+            "damit nicht ausgeschlossen. ")
+    return {
+        **ergebnis,
+        "display_value": f"{hinweis}. {ergebnis['display_value']}",
+        "description": vorbehalt + ergebnis["description"],
+    }
 
 
 def _format_entry(entry: dict) -> dict:
@@ -373,11 +451,17 @@ async def search_abstimmungen(analysis: dict) -> dict:
     if not final:
         # Standard: top-5 nach word-overlap; eine Zahl allein ist kein Treffer
         final = [e for e, (worte, _zahlen) in scored if worte][:5]
+        if year is not None:
+            final = _mit_anderen_jahren(claim_words, entries, year, final)[:5]
 
     if not final:
         return empty
 
-    results: list[dict] = [_format_entry(e) for e in final]
+    results: list[dict] = [
+        _format_entry(e) if _entry_matches_year(e, year)
+        else _mit_jahreshinweis(_format_entry(e), e, year)
+        for e in final
+    ]
 
     # Methodik-Caveat
     results.append({
