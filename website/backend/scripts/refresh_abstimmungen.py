@@ -7,6 +7,14 @@ die API zusätzlich zu Metadaten (Datum, DOKTYP, Betreff) auch das
 Klub-Abstimmungsverhalten in den Feldern ``Dafür`` / ``Dagegen`` als
 JSON-Array (z.B. ``["ÖVP","SPÖ","GRÜNE","NEOS"]``).
 
+ACHTUNG, zwei Daten: Das Feld ``Datum`` der Filter-API ist der Tag, an dem
+der Gegenstand im Nationalrat EINGELANGT ist, nicht der Tag der Abstimmung
+(gemessen am 28.12.2026: 1.260 von 1.260 Einträgen).  Ein Beschlussdatum
+liefert die Liste nicht.  Es steht auf der Seite des Gegenstands
+(``/gegenstand/…?json=true``) unter „Plenarberatungen NR“ beim Schritt
+„Gesetzesvorschlag in dritter Lesung angenommen/abgelehnt“; von dort holt
+es dieses Skript, eine Abfrage je Eintrag.
+
 Wir filtern auf:
 - NRBR = NR (Nationalrat — Bundesrat ist nicht abgedeckt in v1)
 - DOKTYP IN (RV, A, BUA, BRA) — die vier Typen, in denen Voting-Daten
@@ -22,7 +30,9 @@ Wir filtern auf:
 Ausgabe-Schema (kompakt, pro Eintrag ~250 Bytes):
 
     {
-      "datum": "18.10.2023",          # Tag der 3. Lesung im Plenum
+      "datum": "18.10.2023",          # Tag der 3. Lesung im Nationalrat,
+                                       # null = auf der Seite nicht gefunden
+      "eingelangt": "20.09.2023",     # Tag des Einlangens im Nationalrat
       "betreff": "...",                # Kurzbeschreibung
       "doktyp": "RV",                  # Typ des Verhandlungsgegenstandes
       "gp": "XXVII",                   # roemische Periode
@@ -38,8 +48,10 @@ Usage (from backend/):
 """
 
 import asyncio
+import html
 import json
 import os
+import re
 import sys
 import time
 
@@ -67,6 +79,52 @@ BROWSER_HEADERS = {
 # Gesetzgebungsperioden, die wir abdecken.  XXVIII ist laufend.
 PERIODS = ["XXVI", "XXVII", "XXVIII"]
 DOKTYPS = ["RV", "A", "BUA", "BRA"]
+
+# Gleichzeitige Abfragen der Gegenstandsseiten und Versuche je Seite.
+SEITEN_PARALLEL = 5
+SEITEN_VERSUCHE = 3
+
+_DRITTE_LESUNG = re.compile(r"in dritter Lesung (?:angenommen|abgelehnt)")
+
+
+def tag_der_dritten_lesung(content: dict) -> str | None:
+    """Tag (``TT.MM.JJJJ``) der dritten Lesung im Nationalrat, sonst ``None``.
+
+    ``content`` ist der gleichnamige Teil der JSON-Fassung einer
+    Gegenstandsseite.  Gelesen wird nur „Plenarberatungen NR“: Einlangen,
+    Ausschuss und Bundesrat haben eigene Abschnitte mit eigenen Tagen.
+    """
+    tag = None
+    for phase in content.get("phase") or []:
+        if phase.get("name") != "Plenarberatungen NR":
+            continue
+        for schritt in phase.get("stages") or []:
+            text = html.unescape(re.sub(r"<[^>]+>", " ", schritt.get("text") or ""))
+            if _DRITTE_LESUNG.search(re.sub(r"\s+", " ", text)):
+                tag = schritt.get("date") or tag
+    return tag
+
+
+async def trage_abstimmungstage_ein(client: httpx.AsyncClient,
+                                    entries: list[dict]) -> list[str]:
+    """Setzt ``datum`` je Eintrag; gibt die nicht lesbaren Seiten zurück."""
+    sperre = asyncio.Semaphore(SEITEN_PARALLEL)
+    fehler: list[str] = []
+
+    async def einer(entry: dict) -> None:
+        async with sperre:
+            for versuch in range(SEITEN_VERSUCHE):
+                try:
+                    r = await client.get(entry["url"], params={"json": "true"})
+                    r.raise_for_status()
+                    entry["datum"] = tag_der_dritten_lesung(r.json()["content"])
+                    return
+                except (httpx.HTTPError, ValueError, KeyError, TypeError):
+                    await asyncio.sleep(2 * (versuch + 1))
+            fehler.append(entry["url"])
+
+    await asyncio.gather(*(einer(e) for e in entries))
+    return fehler
 
 
 async def fetch_period(client: httpx.AsyncClient, gp: str) -> list[dict]:
@@ -135,7 +193,8 @@ async def fetch_period(client: httpx.AsyncClient, gp: str) -> list[dict]:
         )
 
         out.append({
-            "datum": row[i_datum],
+            "datum": None,  # setzt trage_abstimmungstage_ein()
+            "eingelangt": row[i_datum],
             "betreff": row[i_betreff] or "",
             "doktyp": row[i_doktyp] or "",
             "gp": row[i_gp] or gp,
@@ -158,9 +217,21 @@ async def main() -> int:
             print(f"  GP {gp}: {len(entries)} voting records")
             all_entries.extend(entries)
 
-    if not all_entries:
-        print("ERROR: no entries fetched", file=sys.stderr)
+        if not all_entries:
+            print("ERROR: no entries fetched", file=sys.stderr)
+            return 1
+
+        print(f"  Tag der dritten Lesung: {len(all_entries)} Seiten ...")
+        fehler = await trage_abstimmungstage_ein(client, all_entries)
+
+    # Lieber der alte Snapshot als einer mit Lücken, die nur am Netz lagen.
+    if fehler:
+        print(f"ERROR: {len(fehler)} Seiten nicht lesbar, nichts geschrieben: "
+              f"{fehler[:5]}", file=sys.stderr)
         return 1
+    ohne = [e["url"] for e in all_entries if not e["datum"]]
+    if ohne:
+        print(f"  ohne dritte Lesung auf der Seite: {len(ohne)} {ohne[:5]}")
 
     # Sortieren: neueste zuerst
     def parse_date_key(d: str) -> tuple:
@@ -174,7 +245,15 @@ async def main() -> int:
     all_entries.sort(key=lambda e: parse_date_key(e.get("datum") or ""),
                      reverse=True)
 
+    # Von Hand gepflegte Kopffelder (Kadenz für die Frische-Prüfung) behalten.
+    try:
+        with open(DATA_PATH, encoding="utf-8") as f:
+            alt = json.load(f)
+    except (OSError, json.JSONDecodeError):
+        alt = {}
     payload = {
+        **{k: alt[k] for k in ("refresh_kadenz", "kadenz_begruendung")
+           if k in alt},
         "entries": all_entries,
         "fetched_at_iso": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "source_url": (
@@ -185,7 +264,9 @@ async def main() -> int:
         "note": (
             "Generated by scripts/refresh_abstimmungen.py.  Filter: NR-"
             "Beschluesse seit GP XXVI mit DOKTYP in (RV, A, BUA, BRA) "
-            "und nicht-leeren Voting-Daten (Dafuer/Dagegen)."
+            "und nicht-leeren Voting-Daten (Dafuer/Dagegen).  datum = Tag der "
+            "dritten Lesung im Nationalrat (Seite des Gegenstands), "
+            "eingelangt = Feld 'Datum' der Filter-API."
         ),
     }
     os.makedirs(os.path.dirname(DATA_PATH), exist_ok=True)

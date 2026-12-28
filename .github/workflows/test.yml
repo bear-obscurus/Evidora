@@ -1038,7 +1038,8 @@ jobs:
             tests/test_belege_je_bezugsgroesse.py \
             tests/test_eurobarometer_welle_106.py \
             tests/test_bundesheer_budget.py \
-            tests/test_claim_speicher.py
+            tests/test_claim_speicher.py \
+            tests/test_abstimmungstag.py
 
   check-new-urls:
     name: New URLs in data/*.json must work
