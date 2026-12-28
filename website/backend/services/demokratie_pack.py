@@ -15,7 +15,7 @@ Topics (12):
     US-2020-Big-Lie 60+ Court Cases abgelehnt + FBI/DOJ/CISA)
   - volksbegehren_wirkung_empirie_konsens (Art 41 B-VG, 100k Quorum,
     parlamentarische Behandlungs-Pflicht KEIN bindender Effekt;
-    50 % erfolgreiche VB → legislative Änderung)
+    81 von 109 im Nationalrat, Stand 1.1.2026; keine Umsetzungsquote)
   - at_bundesrat_funktion_konsens (62 Mitglieder, suspensives Veto,
     1 % Einspruchs-Quote, 100 % überstimmt — vs. DE-Bundesrat-Macht)
   - wahlfaelschungs_mythen_konsens (AT 2016 Formfehler nicht Betrug;
