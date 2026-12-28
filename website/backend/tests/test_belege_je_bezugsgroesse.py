@@ -27,6 +27,7 @@ Keine Netzabfrage, kein Modell.
 
 import asyncio
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -221,6 +222,27 @@ def test_eu_vertrauen_steht_in_keiner_institutionen_liste(datei, kennung, feld, 
     assert "Europäische Union" not in text and " EU 51 %" not in text
     assert "49 %" not in text and "55 %" not in text, "EU-Vertrauen der Welle 106 (EU-27, AT)"
     assert parlament in text, "die nationalen Werte bleiben"
+
+
+@pytest.mark.parametrize("claim", [
+    "Die Menschen vertrauen der EU mehr als der eigenen Regierung",
+    "Der EU vertrauen weniger Leute als der nationalen Regierung",
+])
+def test_vergleich_mit_nationalen_institutionen_steht_ganz_im_prompt(claim, monkeypatch):
+    """Beide Seiten des Vergleichs kommen aus derselben Welle, und die Kürzung
+    schneidet den Satz nicht ab (er steht fast am Ende des Belegs)."""
+    satz = _fakt("eurobarometer.json", "eb_eu_vertrauen_2024")["data"]["national_vs_eu"]
+    assert "Herbst 2026" in satz and "Frühjahr" not in satz
+    text = _belege(claim, monkeypatch)[0]["display_value"]
+    assert "Der EU vertrauen 49 %, dem eigenen Parlament 34 %, der eigenen Regierung 31 %" in text
+
+
+def test_nationale_werte_sind_in_beiden_fakten_dieselben():
+    vergleich = _fakt("eurobarometer.json", "eb_eu_vertrauen_2024")["data"]["national_vs_eu"]
+    liste = _fakt("eurobarometer.json", "eb_demokratie_2024")["data"]["vertrauen_vs_zufriedenheit"]
+    for institution in ("Parlament", "Regierung"):
+        wert = re.search(rf"{institution} (\d+ %)", vergleich).group(1)
+        assert re.search(rf"nationales? {institution} {wert}", liste), institution
 
 
 def test_eu_vertrauen_ohne_ueberholte_und_unbelegte_angaben():

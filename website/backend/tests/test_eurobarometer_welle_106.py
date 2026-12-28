@@ -50,6 +50,7 @@ FAKTEN[AT_DEMOKRATIE["id"]] = AT_DEMOKRATIE
 
 THEMEN, KLIMA, MITGLIED = "eb_top_themen_2024", "eb_klimawandel_2024", "eb_eu_mitgliedschaft_2024"
 EINWANDERUNG, DEMOKRATIE = "eb_einwanderung_2024", "eb_demokratie_2024"
+VERTRAUEN = "eb_eu_vertrauen_2024"
 KLIMA_AT, KLIMA_DE = "eb_klimawandel_at_2026", "eb_klimawandel_de_2026"
 MITGLIED_AT, MITGLIED_DE = "eb_eu_mitgliedschaft_at_2026", "eb_eu_mitgliedschaft_de_2026"
 LAENDER_FAKTEN = (KLIMA_AT, KLIMA_DE, MITGLIED_AT, MITGLIED_DE)
@@ -93,6 +94,7 @@ TABELLE = [
     (EINWANDERUNG, "sorge", [65], "EP25 QA11.8 EU27"),
     (EINWANDERUNG, "fluechtlinge", [71, 25], "STD106 QB3.2 EU27"),
     (EINWANDERUNG, "migrationspolitik", [67, 29], "STD106 QB1.4 EU27"),
+    (VERTRAUEN, "national_vs_eu", [49, 34, 31], "STD106 QA6.9, QA6.8, QA6.7 EU27"),
     (DEMOKRATIE, KOPF, [57, 42, 60], "STD106 SD18a EU27, Frühjahr 2026"),
     (DEMOKRATIE, "demokratie_in_der_eu", [57, 39], "STD106 SD18b EU27"),
     (DEMOKRATIE, "vertrauen_vs_zufriedenheit", [80, 75, 71, 60, 54, 53, 50, 34, 31, 25], "STD106 QA6 EU27"),
