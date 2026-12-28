@@ -7,7 +7,7 @@ Inhaltlicher Fokus: empirisch falsifizierbare Mythen rund um Wahlen,
 Wahlsysteme, Demokratie-Verfall, Pressefreiheit, Korruption, Demokratie-
 Zufriedenheit. AT-/EU-/Welt-Vergleichs-Empirie.
 
-Topics (12):
+Topics (Auszug):
   - wahlbeteiligung_at_trends_konsens (BMI 1949 96 % → 2024 77.7 % NR;
     EU-Wahl 2024 56.3 %, Tief 2004 42.4 %; OECD-Mittelfeld)
   - briefwahl_manipulation_mythen (VfGH W I 6/2016 BPräs-Stichwahl
@@ -16,6 +16,8 @@ Topics (12):
   - volksbegehren_wirkung_empirie_konsens (Art 41 B-VG, 100k Quorum,
     parlamentarische Behandlungs-Pflicht KEIN bindender Effekt;
     81 von 109 im Nationalrat, Stand 1.1.2026; keine Umsetzungsquote)
+  - volksbegehren_online_unterschreiben_at (seit 1.1.2018 online mit ID
+    Austria oder eIDAS, vor Ort in jeder Gemeinde, nicht per E-Mail)
   - at_bundesrat_funktion_konsens (62 Mitglieder, suspensives Veto,
     1 % Einspruchs-Quote, 100 % überstimmt — vs. DE-Bundesrat-Macht)
   - wahlfaelschungs_mythen_konsens (AT 2016 Formfehler nicht Betrug;
