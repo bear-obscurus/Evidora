@@ -128,7 +128,9 @@ async def _pruefe(claim, trigger, konnektoren, alle_konnektoren):
 
     claim = f"{claim} {KANARIE}"
     _log_redaktion.merke_anfrage(claim)
-    gross = [w for w in claim.split() if w[:1].isupper()][:4]
+    # Ein paar dokumentierte Formulierungen sind ganz klein geschrieben. Die Stichprobe
+    # wechselt mit jeder neuen Formulierung, dann steht hier das erste Wort.
+    gross = [w for w in claim.split() if w[:1].isupper()][:4] or claim.split()[:1]
     analyse = {
         "claim": claim, "original_claim": claim, "category": "other",
         "subcategory": "", "confidence": 0.9, "ner_entities": {},

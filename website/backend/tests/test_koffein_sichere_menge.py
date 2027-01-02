@@ -13,8 +13,9 @@ Die Grenzwerte stehen so in den Quellen (gelesen am 2.1.2027):
   und Stillende bis 200 mg. Für Kinder und Jugendliche reichen die Daten nicht für
   einen eigenen Wert, 3 mg/kg vom Wert für Erwachsene können als Grundlage dienen.
 - EFSA, Themenseite Koffein: dieselben Werte, dazu der Gehalt je Getränk.
-- AGES, Koffein: dieselben Werte, 400 mg sind ca. 4 Tassen Filterkaffee oder
-  5 Espressi, 200 mg ca. 2 Tassen; Höchstmenge nicht überschreiten; Nebenwirkungen.
+- AGES, Koffein: dieselben Werte (Kinder und Jugendliche 3 mg/kg am Tag unbedenklich,
+  Kinder sollen koffeinhaltige Getränke gering halten), 400 mg sind ca. 4 Tassen
+  Filterkaffee oder 5 Espressi, 200 mg ca. 2 Tassen; Höchstmenge nicht überschreiten; Nebenwirkungen.
 - FDA, „Spilling the Beans: How Much Caffeine Is Too Much?": Nebenwirkungen, toxische
   Wirkung wie Krampfanfälle bei rund 1.200 mg in kurzer Zeit.
 
@@ -77,6 +78,22 @@ FINDEN = [
     "Stillende Mütter müssen auf Kaffee verzichten",
     "Dürfen Kinder Energydrinks trinken?",
     "Meine Tochter trinkt jeden Tag zwei Energy-Drinks. Muss ich mir Sorgen machen?",
+    # Richtwert für Kinder (2.1.2027: live 4 Läufe, 0 richtig, kein Beleg kam an)
+    "Schon eine kleine Dose Energydrink mit 250 ml überschreitet den Koffein-Richtwert für ein Kind mit 40 kg",
+    "Eine 250-ml-Dose Energydrink ist für ein 40 kg schweres Kind schon mehr Koffein, als die EFSA empfiehlt",
+    "Für Kinder mit 40 kg ist schon ein kleiner Energydrink (250 ml) über dem Koffein-Limit",
+    "Zwei kleine Dosen Energydrink sind für ein Kind mit 40 kg mehr Koffein, als die EFSA empfiehlt",
+    "Jugendliche sollen höchstens 3 mg Koffein pro Kilo Körpergewicht zu sich nehmen",
+    "Mein 12-Jähriger trinkt Energydrinks, ist das ok?",
+    "Mein Bub trinkt zwei Dosen Energydrink am Tag",
+    "Energy Drinks gehören nicht in Kinderhände",
+    "Kinder sollten kein Koffein bekommen",
+    "Ist Cola wegen dem Koffein schlecht für Kinder?",
+    # „Richtwert" und „Limit" bei Erwachsenen
+    "Der Richtwert für Koffein liegt bei 400 mg am Tag",
+    "Das Koffein-Limit für Erwachsene sind 400 mg",
+    "Vier Tassen Kaffee überschreiten den Richtwert der EFSA",
+    "Mit fünf Kaffee am Tag ist man über dem empfohlenen Limit",
     # Englisch, über das Glossar
     "900 mg of caffeine per day is safe for healthy adults",
 ]
@@ -104,6 +121,16 @@ NICHT_FINDEN = [
     # Energydrinks ohne Mengenfrage
     "Schweden hat Energydrinks für unter 15-Jährige verboten",
     "Energydrinks führen zum Herzinfarkt",
+    "Energydrinks sollen für Jugendliche unter 16 verboten werden",
+    "Die Steuer auf Energydrinks trifft vor allem Jugendliche",
+    "Zu viel Zucker in Energydrinks macht Jugendliche dick",
+    # „Richtwert", „Limit" und „überschreitet" ohne Koffein
+    "Der Richtwert für Feinstaub wird in Graz überschritten",
+    "Kaffee wird teurer, der Preis überschreitet 10 Euro pro Kilo",
+    "Kaffeebecher überschreiten den Grenzwert für PFAS",
+    "Das Tempolimit gilt auch für Schüler",
+    "Red Bull Salzburg hat zu viele junge Spieler",
+    "Kinder essen mehr Zucker, als die WHO empfiehlt",
 ]
 
 
@@ -156,6 +183,21 @@ def test_tassen_passen_zur_grenze():
     assert (filter_mg, espresso_mg) == (90, 80)
     assert filter_n * filter_mg <= 400 < (filter_n + 1) * filter_mg
     assert espresso_n * espresso_mg <= 400 < (espresso_n + 1) * espresso_mg
+
+
+def test_rechenbeispiel_fuer_kinder_stimmt():
+    """Das Modell sagte „80 mg liegen unter 120 mg" und urteilte trotzdem ``true``.
+    Der Beleg sagt deshalb selbst, auf welcher Seite eine und zwei Dosen liegen."""
+    daten = _fakt()["data"]
+    je_kg, kg, wert, eine, zwei = map(int, re.search(
+        r"Richtwert (\d+) mg je kg .* Bei (\d+) kg sind das (\d+) mg: Eine Dose Energydrink "
+        r"\(250 ml, (\d+) mg\) liegt darunter, zwei Dosen \((\d+) mg\) liegen darüber",
+        daten["kinder_und_jugendliche"]).groups())
+    assert je_kg * kg == wert
+    assert eine < wert < zwei == 2 * eine
+    assert f"Energydrink (250 ml) {eine} mg" in daten["in_tassen"]
+    # Unter dem Richtwert heißt nicht empfohlen.
+    assert "Kinder sollen laut AGES wenig davon trinken" in daten["context"]
 
 
 def test_kein_falsch_marker():
