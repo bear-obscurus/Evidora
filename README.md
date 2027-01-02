@@ -245,7 +245,7 @@ Evidora/
 │   │   ├── Dockerfile
 │   │   ├── requirements.txt
 │   │   ├── pytest.ini
-│   │   ├── tests/                 # 243 test files (CI runs the 241 model-free ones)
+│   │   ├── tests/                 # 244 test files (CI runs the 242 model-free ones)
 │   │   ├── data/                  # Curated data for static-first services
 │   │   │   │                      #   (63 JSON files with facts, 40 of them *_pack.json)
 │   │   │   ├── pisa_2022.csv      # OECD PISA scores
