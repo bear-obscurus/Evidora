@@ -245,7 +245,7 @@ Evidora/
 │   │   ├── Dockerfile
 │   │   ├── requirements.txt
 │   │   ├── pytest.ini
-│   │   ├── tests/                 # 239 test files (CI runs the 237 model-free ones)
+│   │   ├── tests/                 # 242 test files (CI runs the 240 model-free ones)
 │   │   ├── data/                  # Curated data for static-first services
 │   │   │   │                      #   (63 JSON files with facts, 40 of them *_pack.json)
 │   │   │   ├── pisa_2022.csv      # OECD PISA scores
@@ -394,7 +394,7 @@ python3 -m pytest tests/ --ignore=tests/test_integration.py
 ```
 
 CI (`.github/workflows/test.yml`) runs two required checks on every pull
-request: `light-unit-tests` — an explicit list of 237 model-free test files
+request: `light-unit-tests` — an explicit list of 240 model-free test files
 (no SpaCy, no network, a few seconds) — and `check-new-urls`, which fails
 on newly added source links that return 404/410. Stress-test methodology:
 see [Stress-testing](#stress-testing) above and

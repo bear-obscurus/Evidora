@@ -661,6 +661,31 @@ def _ist_definitionsschwelle(text_lower, start, end):
         or _DEFINITION_DAHINTER_RE.match(text_lower[end:end + 70]))
 
 
+# Eine Mindest- oder Hoechstgrenze ist ebenfalls kein Messwert (28.12.2026).
+# "Personen mit mindestens 50 % Behinderung duerfen dazuverdienen": Pattern H
+# las die 50 als Wert, sah sie unter der Schwelle und machte aus "Wer mehr als
+# 70 Prozent Behinderung hat, darf dazuverdienen" (richtig) ein false.
+# E kennt die Woerter seit QA50D (_BOUND_PREFIX_RE), H kannte sie nur, wenn
+# der Claim einen Ort nennt.
+#
+# Auch in der "passenden" Richtung zaehlt die Grenze nicht: "ueber 30 Prozent
+# reichen" wird durch "mindestens 50 %" nicht bestaetigt, und "unter 3 Prozent
+# fliegt eine Partei aus dem Nationalrat" durch "mindestens 4 %" nicht
+# widerlegt. "unter" und "ueber" fehlen mit Absicht, sie stehen meist vor
+# einem gerundeten Messwert ("ueber 9 Millionen Einwohner").
+_GRENZWERT_DAVOR_RE = re.compile(
+    r"\b(?:mindestens|min\.?|höchstens|hoechstens|maximal|max\.?|bis\s+zu)"
+    r"\s*[(\[]?\s*(?:(?:rund|etwa|circa|ca\.?)\s*)?$")
+
+
+def _ist_grenzwert(text_lower, start, end):
+    """True, wenn die Zahl an [start:end] eine Grenze ist: die Schwelle einer
+    Definition oder eine Mindest- bzw. Hoechstangabe ("mindestens 50 %")."""
+    return bool(
+        _GRENZWERT_DAVOR_RE.search(text_lower[max(0, start - 28):start])
+        or _ist_definitionsschwelle(text_lower, start, end))
+
+
 # Auch zusammengesetzt ("Krankenstandstage", "35-Stunden-Woche"), als Adjektiv
 # ("365-taegig") und am unteren Ende einer Spanne ("40 bis 74 Jahre").
 # "taeglich" und "jaehrlich" sind keine Einheit, sondern "pro Tag".
@@ -960,6 +985,159 @@ def _in_zeitangabe(zeitangaben, start, end):
     return any(von < end and start < bis for von, bis in zeitangaben)
 
 
+# --- Bedingung statt Messwert (28.12.2026) ----------------------------------
+# "Schon bei mehr als 60 Dezibel ist Gehoerschutz Pflicht" -> das Modell sagt
+# richtig false ("erst ab 80 dB(A)"), Pattern E rechnet 80 > 60 und macht true
+# daraus. Live 3 von 3, im Nachspiel bei 6 von 10 Regeln.
+#
+# Der Vergleich beantwortet dort die falsche Frage. In "Die Inflation liegt
+# ueber 10 %" ist die 10 mit dem Messwert zu vergleichen. In einer Regel steht
+# sie in der BEDINGUNG, und die Zahl im Text ist die Grenze der Regel: Die
+# Aussage stimmt, wenn die Grenze UNTER der 60 liegt, also genau umgekehrt.
+# E, H und N schweigen dann, und es bleibt das Urteil des Modells.
+#
+# Erkannt wird die Bedingung an ihrem Platz im Satz, nicht am Thema:
+#   "Wer weniger als 800 Euro verdient, ..."            Nebensatz
+#   "Kinder, die mehr als 100.000 Euro erben, ..."      Nebensatz
+#   "Bei mehr als 60 Dezibel ist ..."                   vor dem Verb
+#   "Parteien mit mehr als 2 Prozent ziehen ..."        vor dem Verb
+#   "Man muss Drohnen mit mehr als 100 Gramm ..."       Vorschrift + "mit"
+#   "Erwachsene duerfen weniger als 15 Gramm ..."       Erlaubnis nach unten
+#   "Mehr als 50 Gramm sind verboten"                   Masseinheit + Verbot
+# Keine Bedingung und weiter gerechnet:
+#   "Mehr als 10 Prozent gelten als armutsgefaehrdet"   die Menge selbst
+#   "Bei mehr als 30 Prozent der Unfaelle ist ..."      ein Anteil
+#   "Patienten muessen ueber 30 Tage warten"            hinter dem Verb
+#   "Mit ueber 4 Prozent liegt Oesterreich ..."         ein Land hat den Wert
+_NEBENSATZ_DAVOR_RE = re.compile(
+    r"(?:^|[,;:–]\s*|\b(?:schon|auch|nur|erst|dass|bereits|selbst)\s+)"
+    r"(?:wer|wen|wem|wenn|falls|sobald)\b[^,;!?]*$")
+# Relativsatz: Mehrzahl ("Kinder, die ... erben,") oder "ein Kind, das ...,".
+_RELATIV_DAVOR_RE = re.compile(r",\s*(?:die|der|das|welche[rs]?)\s[^,;!?]*$")
+_RELATIV_MEHRZAHL_RE = re.compile(r"[^,;!?]*\b(?:\w{2,}n|sind)\s*,")
+_UNBESTIMMT_RE = re.compile(r"^\W*(?:schon\s+|auch\s+)?(?:ein|eine|jede[rs]?)\b")
+
+_VERB_RE = re.compile(
+    r"\b(?:ist|sind|wird|werden|hat|haben|muss|müssen|darf|dürfen|kann|können|"
+    r"soll|sollen|sollte|sollten|braucht|brauchen|benötigt|benötigen|gilt|"
+    r"gelten|zählt|zählen|bekommt|bekommen|kriegt|kriegen|erhält|erhalten|"
+    r"zahlt|zahlen|kostet|kosten|liegt|liegen|beträgt|betragen|gibt|lebt|"
+    r"leben|stirbt|sterben|verdient|verdienen|arbeitet|arbeiten|zieht|ziehen|"
+    r"kommt|kommen|schafft|schaffen|verliert|verlieren|fällt|fallen|fliegt|"
+    r"fliegen|scheitert|scheitern|reicht|reichen|genügt|genügen|verstößt|"
+    r"verstoßen|steigt|steigen|sinkt|sinken|steht|stehen|macht|machen|"
+    r"wirkt|wirken|droht|drohen|führt|führen|geht|gehen|spricht|sprechen|"
+    r"wartet|warten|fehlt|fehlen|besucht|besuchen|nutzt|nutzen|verletzt|"
+    r"verletzen|überschreitet|überschreiten|erfüllt|erfüllen|gehört|gehören|"
+    r"bedeutet|bedeuten|schadet|schaden|erkrankt|erkranken)\b")
+# Vergangenes ist keine Regel: "Mit ueber 53 Prozent wurde X gewaehlt".
+_VERGANGEN_RE = re.compile(
+    r"\b(?:war|waren|wurden?|hatten?|gab|lag|lagen|starb|starben|stieg|stiegen|"
+    r"sank|sanken|fiel|fielen|kam|kamen|gewann|gewannen|musste|mussten|durften?|"
+    r"konnten?|worden|gewesen)\b")
+# "Mit ueber 10 Prozent liegt die Inflation ...": Der Wert gehoert dem Subjekt.
+_WERT_DES_SUBJEKTS_RE = re.compile(
+    r"\b(?:liegt|liegen|steht|stehen|erreicht|erreichen)\b"
+    r"|\b(?:ist|sind|hat|haben)\s+(?:die|der|das)\s"
+    r"|\brechne(?:n|t)?\b")
+_VORSCHRIFT_RE = re.compile(
+    r"\b(?:man|muss|müssen|darf|dürfen|gilt|gelten|\w*pflicht|verpflicht\w*|"
+    r"vorgeschrieben|vorschrift|verboten|untersagt|erlaubt|(?:un)?zulässig|"
+    r"(?:il)?legal|strafbar|strafe|steuerfrei|steuerpflichtig|anspruch|"
+    r"berechtigt|befreit)\b")
+_VERBOT_RE = re.compile(
+    r"\b(?:ist|sind|wären?|bleib(?:t|en))\b[^,;]*\b(?:verboten|untersagt|erlaubt|"
+    r"(?:un)?zulässig|(?:il)?legal|strafbar|steuerfrei|steuerpflichtig|pflicht)\b")
+_MASSEINHEIT_RE = re.compile(
+    r"[\s-]*(?:€|euro|cent|%|prozent|promille|gramm|g|mg|kg|kilo\w*|tonnen?|liter|"
+    r"ml|milliliter|km/h|kmh|stundenkilometer|dezibel|db|grad|meter|m|cm|"
+    r"zentimeter|mm|millimeter|km|kilometer|watt|kw|kwh|stunden?|minuten?)\b")
+_ANTEIL_RE = re.compile(
+    r"\s*(?:%|prozent)\s+(?:der|des|aller|von|unserer|dieser|seiner|ihrer)\b")
+
+
+def _nennt_land_als_subjekt(claim_lower):
+    """Steht ein Land oder Bundesland im Claim, das keine Ortsangabe ist
+    ("Österreich verstößt mit ...", nicht "in Österreich ist ...")?"""
+    for e in _claim_entities(claim_lower):
+        for m in re.finditer(rf"\b{re.escape(e)}\b", claim_lower):
+            if not re.search(r"\b(?:in|im|für|aus|nach|von|laut|ganz)\s+"
+                             r"(?:der\s+|den\s+|dem\s+|ganz\s+)?$",
+                             claim_lower[:m.start()]):
+                return True
+    return False
+
+
+def schwelle_ist_bedingung(claim_lower, start, end):
+    """Steht die Schwelle an [start:end] ("mehr als 60") in der Bedingung
+    einer Regel, statt mit einem Messwert verglichen zu werden?"""
+    davor, dahinter = claim_lower[:start], claim_lower[end:]
+    if _NEBENSATZ_DAVOR_RE.search(davor):
+        return True
+    if _RELATIV_DAVOR_RE.search(davor) and (
+            _RELATIV_MEHRZAHL_RE.match(dahinter)
+            or (_UNBESTIMMT_RE.match(davor) and "," in dahinter)):
+        return True
+
+    nach_unten = claim_lower.startswith(("unter", "weniger"), start)
+    if nach_unten and re.search(r"\b(?:darf|dürfen)\b[^,;]*$", davor):
+        return True
+    if (re.fullmatch(r"\W*(?:schon\s+|auch\s+|bereits\s+)?", davor)
+            and _MASSEINHEIT_RE.match(dahinter)
+            and not _ANTEIL_RE.match(dahinter)
+            and _VERBOT_RE.search(dahinter)):
+        return True
+
+    if (_VERGANGEN_RE.search(claim_lower)
+            or _nennt_land_als_subjekt(claim_lower)):
+        return False
+    satz_davor = re.split(r"[;!?]|,\s", davor)[-1]
+    vor = re.search(r"\b(mit|bei|ab|nach|von)\s+$", satz_davor)
+    # "Bei mehr als 30 Prozent der Unfaelle", "Von mehr als 50 Prozent der
+    # Befragten", aber nicht "ein Defizit von mehr als 5 Prozent des BIP".
+    anteil = _ANTEIL_RE.match(dahinter)
+    if anteil and vor and (vor.group(1) == "bei"
+                           or not satz_davor[:vor.start()].strip()
+                           and vor.group(1) == "von"):
+        return False
+    if _VERB_RE.search(satz_davor):
+        return bool(vor and vor.group(1) != "von"
+                    and _VORSCHRIFT_RE.search(claim_lower)
+                    and not _WERT_DES_SUBJEKTS_RE.search(claim_lower))
+    # "Kinder unter 120 cm brauchen ...": "unter" haengt am Wort davor. Im
+    # Nebensatz steht das Verb immer hinten ("dass Strom ueber 30 Cent
+    # kostet"); dort sagt die Stellung nichts.
+    haengt_an = bool(
+        re.match(r"(?:unter|über|ueber)\b", claim_lower[start:])
+        and not anteil and not vor
+        and not re.search(r"\b(?:dass|ob|weil|obwohl|da)\b", satz_davor)
+        and re.search(r"\b(?!(?:auf|in|im|an|am|für|um|zu|zum|zur|aus|seit|vor|"
+                      r"gegen|laut|und|oder|aber|als|wie|nicht|noch|schon|auch|"
+                      r"nur|fast|heute|derzeit|aktuell|inzwischen|bereits|künftig)\s)"
+                      r"[a-zäöüß]{2,}\s+$", satz_davor))
+    return bool((vor or haengt_an)
+                and _VERB_RE.search(dahinter)
+                and not _WERT_DES_SUBJEKTS_RE.search(dahinter))
+
+
+# Fundstellen und Kennungen sind keine Werte (28.12.2026). Aus "nach § 11 AZG
+# erst ab mehr als 6 Stunden" las E die 11, aus "WHO/ITU H.870" die 870.
+_FUNDSTELLE_RE = re.compile(
+    r"§+\s*\d+[a-z]?\b(?:\s*(?:,|und|bis|–|-)\s*\d+[a-z]?\b)?"
+    r"|\b(?:art(?:ikel|\.)?|abs(?:atz|\.)|paragra(?:ph|f)\w*|ziffer|lit\.)\s*\d+"
+    r"|\b(?:19|20)\d\d/\d+(?:/e[ug]|/ewg)?\b"         # 2003/10/EG
+    r"|\b\d{1,4}/(?:19|20)\d\d\b"                     # 261/2004
+    r"|\b[a-z]\.\d+"                                   # H.870
+    r"|(?<=[a-zäöüß])-?\d+(?:,\d+)?")                  # CO2, PM2,5, ICD-10
+
+
+def _keine_werte(summary_lower):
+    """Die Bereiche ``(start, ende)`` aller Zahlen im Text, die nie ein
+    Messwert sind: Zeitangaben, Fundstellen und Kennungen."""
+    return _zeitangaben(summary_lower) + [
+        f.span() for f in _FUNDSTELLE_RE.finditer(summary_lower)]
+
+
 # Traegt die Schwelle selbst ein Prozentzeichen, hat N nichts zu rechnen: Die
 # Prozentwerte der Summary ueberspringt es als "andere Einheit", uebrig bleibt
 # nur, was nicht der gesuchte Wert sein kann. Die Prozent-Schwellen rechnen
@@ -1018,7 +1196,7 @@ def zahl_zum_claim_gegenstand(claim_lower, summary_lower, schwelle_roh):
     woerter = _n_inhaltswoerter(claim_lower)
     if len(woerter) < 2:
         return None
-    zeitangaben = _zeitangaben(summary_lower)
+    zeitangaben = _keine_werte(summary_lower)
     schwelle = _N_SCHWELLE_RE.search(claim_lower)
     schwelle_ende = schwelle.end() if schwelle else len(claim_lower)
     kandidaten = []
@@ -2990,8 +3168,11 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
             for word, val in _WORD_NUMBERS.items():
                 pattern_w = rf"(?:über|ueber|mehr\s+als|mindestens)\s+{re.escape(word)}"
                 word_m = re.search(pattern_w, claim_lower)
-                if word_m and not schwelle_verneint(claim_lower,
-                                                    word_m.start()):
+                if (word_m
+                        and not schwelle_verneint(claim_lower,
+                                                  word_m.start())
+                        and not schwelle_ist_bedingung(claim_lower,
+                                                       *word_m.span())):
                     threshold_val = val
                     threshold_end = word_m.end()
                     threshold_counts = bool(_SCHWELLE_ZAEHLT_RE.match(
@@ -3020,7 +3201,9 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                         and not schwelle_verneint(claim_lower,
                                                   thr_match.start())
                         and not schwelle_ist_alter(claim_lower,
-                                                   *thr_match.span())):
+                                                   *thr_match.span())
+                        and not schwelle_ist_bedingung(claim_lower,
+                                                       *thr_match.span())):
                     threshold_end = thr_match.end()
                     raw = thr_match.group(1)
                     # German: dots as thousand separator, comma as decimal
@@ -3076,7 +3259,7 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                     r"(\d{1,3}(?:[.\xa0]\d{3})+(?:,\d+)?|\d+(?:,\d+)?)",
                     summary_lower,
                 )
-                _e_zeitangaben = _zeitangaben(summary_lower)
+                _e_zeitangaben = _keine_werte(summary_lower)
                 for nm in num_candidates:
                     # Datumsteile sind keine Messwerte (26.12.2026): E las
                     # die 10 aus "Eurostat (2026-10)" als Wert über "5
@@ -3525,8 +3708,10 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                 claim_lower):
             if (re.match(r"\s*jahre\b", claim_lower[tm.end():])
                     or schwelle_ist_alter(claim_lower, tm.start(),
-                                          tm.end(2))):
-                continue  # Alters-Qualifikator, keine Schwelle
+                                          tm.end(2))
+                    or schwelle_ist_bedingung(claim_lower, tm.start(),
+                                              tm.end(2))):
+                continue  # Alter oder Bedingung, kein Messwert
             _thr_cands.append(tm)
         # Einheiten-tragende Treffer zuerst (der echte Schwellenwert)
         _thr_cands.sort(key=lambda m: 0 if m.group(3) else 1)
@@ -3579,12 +3764,12 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                                               _sum_norm):
                             v = _parse_de_number(pm.group(1))
                             if v is not None:
-                                (_h_fremde if _ist_definitionsschwelle(
+                                (_h_fremde if _ist_grenzwert(
                                     _sum_norm, pm.start(), pm.end(1))
                                  else _cands).append(v)
                     # >=2 Entitäten: ambig — Pattern-G-Territorium
                 else:
-                    _h_zeitangaben = _zeitangaben(summary_lower)
+                    _h_zeitangaben = _keine_werte(summary_lower)
                     _thr_counts = bool(_SCHWELLE_ZAEHLT_RE.match(
                         claim_lower, thr_m.end(2)))
                     for nm in re.finditer(
@@ -3606,7 +3791,7 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                                            nm.start(), nm.end())
                                 or (_thr_counts and _PROZENTWERT_RE.match(
                                     summary_lower, nm.end()))
-                                or _ist_definitionsschwelle(
+                                or _ist_grenzwert(
                                     summary_lower, nm.start(), nm.end())
                                 or _andere_zeiteinheit(
                                     claim_lower, thr_m.end(2),
@@ -3621,9 +3806,10 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                      if abs(v - _thr) / _thr > 0.005
                      and _thr / 10 <= v <= _thr * 10]
                     for werte in (_cands, _h_fremde))
-                # Datumsteile und die Schwellen von Definitionen sind nie der
-                # Wert, Prozentwerte sind es nicht bei Anzahlen, Zeitspannen
-                # nicht bei anderer Einheit (26. und 27.12.2026):
+                # Datumsteile, Schwellen von Definitionen und Mindest- oder
+                # Hoechstangaben sind nie der Wert, Prozentwerte sind es nicht
+                # bei Anzahlen, Zeitspannen nicht bei anderer Einheit (26. bis
+                # 28.12.2026):
                 # "unter 5 Atomkraftwerke" + "(Stand 2026-10) keine mehr"
                 # machte aus true ein false.
                 # Liegen sie auf der anderen Seite der Schwelle als die
@@ -3869,6 +4055,7 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
     if (_n_m and _n_summary
             and not _PROZENT_RE.match(_claim_lc, _n_m.end())
             and not schwelle_ist_alter(_claim_lc, *_n_m.span())
+            and not schwelle_ist_bedingung(_claim_lc, *_n_m.span())
             and result.get("verdict") in ("true", "mostly_true",
                                           "false", "mostly_false")):
         _n_roh = _n_m.group(2)

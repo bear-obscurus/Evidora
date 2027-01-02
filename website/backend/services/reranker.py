@@ -57,6 +57,7 @@ def _result_text(result: dict) -> str:
 _AUTHORITATIVE_INDICATORS = (
     "ris_geltende_fassung",       # B-VG, ABGB, … direct-links via §-ref
     "ris_geltende_fassung_topic", # B-VG, ORF-BeitrG, … via topic mapping
+    "ris_beschluss_jahr",         # RIS: Beschluss zum genannten Gesetz im genannten Jahr
     "context",                    # methodology caveats
     "vbg_count_total",            # VBG aggregate ("109 since 1964")
     "vbg_top_anzahl",             # VBG ranking-summary

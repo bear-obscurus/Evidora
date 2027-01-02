@@ -27,6 +27,7 @@ Keine Netzabfrage, kein Modell.
 
 import asyncio
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -221,6 +222,55 @@ def test_eu_vertrauen_steht_in_keiner_institutionen_liste(datei, kennung, feld, 
     assert "Europäische Union" not in text and " EU 51 %" not in text
     assert "49 %" not in text and "55 %" not in text, "EU-Vertrauen der Welle 106 (EU-27, AT)"
     assert parlament in text, "die nationalen Werte bleiben"
+
+
+@pytest.mark.parametrize("claim", [
+    "Die Menschen vertrauen der EU mehr als der eigenen Regierung",
+    "Der EU vertrauen weniger Leute als der nationalen Regierung",
+])
+def test_vergleich_mit_nationalen_institutionen_steht_ganz_im_prompt(claim, monkeypatch):
+    """Beide Seiten des Vergleichs kommen aus derselben Welle, und die Kürzung
+    schneidet den Satz nicht ab (er steht fast am Ende des Belegs)."""
+    satz = _fakt("eurobarometer.json", "eb_eu_vertrauen_2024")["data"]["national_vs_eu"]
+    assert "Herbst 2026" in satz and "Frühjahr" not in satz
+    text = _belege(claim, monkeypatch)[0]["display_value"]
+    assert "Der EU vertrauen 49 %, dem eigenen Parlament 34 %, der eigenen Regierung 31 %" in text
+
+
+@pytest.mark.parametrize("claim,platz", [
+    ("In Österreich vertrauen mehr Menschen der Regierung als der EU", 0),
+    ("Die Österreicher vertrauen der eigenen Regierung mehr als der EU", 0),
+    ("Die Österreicher vertrauen der EU mehr als dem eigenen Parlament", 0),
+    ("In Österreich vertrauen mehr Menschen der EU als dem Parlament", 0),
+    ("Stimmt es, dass in Österreich das Vertrauen in die EU höher ist als jenes in den Nationalrat?", 0),
+    ("Bei uns vertraut man der EU eh mehr als der eigenen Regierung", 0),
+    # Hier steht der EU-Beleg vorn. Der Satz muss auch mit 400 Zeichen ganz bleiben.
+    ("Das österreichische Parlament genießt bei uns weniger Vertrauen als die Europäische Union", 1),
+])
+def test_vergleich_fuer_oesterreich_steht_ganz_im_prompt(claim, platz, monkeypatch):
+    """Live am 28.12.2026: Das Modell gab die 31 % der EU-27 als Vertrauen der
+    Österreicher in ihre Regierung aus. In Österreich ist die Reihenfolge
+    umgekehrt, und der Beleg nannte die österreichischen Werte nicht."""
+    beleg = _belege(claim, monkeypatch)[platz]
+    assert beleg["country"] == "AT"
+    assert ("dem eigenen Parlament (61 %) und der eigenen Regierung (59 %) mehr als der EU (55 %)"
+            in beleg["display_value"])
+    assert "31 %" not in _text(beleg) and "34 %" not in _text(beleg)
+
+
+def test_nationale_werte_sind_in_beiden_fakten_dieselben():
+    def wert(institution, text):
+        return re.search(rf"{institution} \(?(\d+ %)", text).group(1)
+
+    for kennung, datei, fakt, feld in (
+            ("eb_eu_vertrauen_2024", "eurobarometer.json", "eb_demokratie_2024",
+             "vertrauen_vs_zufriedenheit"),
+            ("eb_eu_vertrauen_at_2026", "demokratie_pack.json", "at_demokratie_zufriedenheit_2026",
+             "vertrauen_institutionen_oesterreich")):
+        vergleich = _fakt("eurobarometer.json", kennung)["data"]["national_vs_eu"]
+        liste = _fakt(datei, fakt)["data"][feld]
+        for institution in ("Parlament", "Regierung"):
+            assert wert(institution, vergleich) == wert(institution, liste), (kennung, institution)
 
 
 def test_eu_vertrauen_ohne_ueberholte_und_unbelegte_angaben():
