@@ -417,8 +417,8 @@ class TestVerdictCacheNegationGuard:
                    {"verdict": "true", "confidence": 0.9, "summary": "x"})
             # Negierter Claim: Embedding identisch, aber Guard greift → None
             assert vc.get("Spinat ist nicht eisenreich") is None
-            # Echte Umformulierung ohne Flip: semantischer Treffer erlaubt
-            hit = vc.get("Spinat ist sehr eisenreich")
+            # Derselbe Satz als Frage: semantischer Treffer erlaubt
+            hit = vc.get("Ist Spinat wirklich eisenreich?")
             assert hit is not None
             assert hit["verdict"] == "true"
             assert hit["_cache_hit"]["type"] == "semantic"

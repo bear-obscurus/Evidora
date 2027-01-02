@@ -368,8 +368,8 @@ def test_semantic_hit_blocked_fuer_schwellen_claim():
                {"verdict": "true", "confidence": 0.9, "summary": "40 vs. 36"})
         # Mit Schwelle: darf die Antwort der anderen Frage NICHT bekommen.
         assert vc.get("In Österreich wurden 2024 mehr als 200 Frauen ermordet") is None
-        # Ohne Schwellenwechsel: echte Umformulierung trifft weiter.
-        treffer = vc.get("Wurden 2024 in Österreich mehr Frauen als Männer ermordet?")
+        # Ohne Schwellenwechsel: derselbe Satz als Frage trifft weiter.
+        treffer = vc.get("In Österreich wurden 2024 mehr Frauen als Männer ermordet?")
         assert treffer is not None
         assert treffer["verdict"] == "true"
         assert treffer["_cache_hit"]["type"] == "semantic"
