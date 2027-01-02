@@ -1034,6 +1034,7 @@ jobs:
             tests/test_validate_urls_praezise.py \
             tests/test_tote_links_b5.py \
             tests/test_inhalt_b5_zahlen.py \
+            tests/test_koffein_umrechnungen.py \
             tests/test_waechter_gedaechtnis.py \
             tests/test_binnenmarkt_wahlbeteiligung_trigger.py \
             tests/test_wahlbeteiligung_werte.py \
