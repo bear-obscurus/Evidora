@@ -522,11 +522,27 @@ jobs:
     #                                  50 % Behinderung" als Messwert und
     #                                  drehte "mehr als 70 Prozent" auf false,
     #                                  28.12.2026)
+    #   - test_bedingung_kein_messwert (E, H und N lasen "bei mehr als 60
+    #                                  Dezibel ist Gehörschutz Pflicht" als
+    #                                  Messwert und drehten false auf true,
+    #                                  28.12.2026)
     #   - test_zahlen_anderer_art     (Pattern G2 las die Schwelle aus
     #                                  "überlastet (>40 % des Einkommens)" als
     #                                  Wert, Pattern E verglich "über 50"
     #                                  (Alter) mit "365 Tagen"; beides drehte
     #                                  live Urteile um, 27.12.2026)
+    #   - test_lieferkettengesetz_csddd (EU-Lieferkettengesetz: 5.000
+    #                                  Beschäftigte, 1,5 Mrd. Euro, ab
+    #                                  26.7.2029; Österreich hat sich im Rat
+    #                                  enthalten, 2.1.2027)
+    #   - test_eu_beschluesse_stand    (AI Act: Hochrisiko-Regeln erst ab
+    #                                  2.12.2027; Österreich stimmte für die
+    #                                  Renaturierung; Plastik-Beitrag 176
+    #                                  statt 220 Mio. Euro, 2.1.2027)
+    #   - test_zahl_vor_dem_namen     (G2 gab dem Parlament in "61 % dem
+    #                                  Parlament und 59 % der Regierung" die
+    #                                  59 und drehte live false auf true;
+    #                                  E, G, H und P ebenso, 2.1.2027)
     #   - test_feldzugriffe_services  (QA50I: wcag22.py las total_criteria,
     #                                  das #267 entfernt hatte — der Service
     #                                  lieferte '? Success Criteria' und das
@@ -993,7 +1009,9 @@ jobs:
             tests/test_pattern_e_millionen.py \
             tests/test_muster_n_prozentspannen.py \
             tests/test_pattern_h_grenzwerte.py \
+            tests/test_bedingung_kein_messwert.py \
             tests/test_zahlen_anderer_art.py \
+            tests/test_zahl_vor_dem_namen.py \
             tests/test_tippfehler_toleranz.py \
             tests/test_frontend_cache_header.py \
             tests/test_englisch_trigger.py \
@@ -1036,6 +1054,7 @@ jobs:
             tests/test_validate_urls_praezise.py \
             tests/test_tote_links_b5.py \
             tests/test_inhalt_b5_zahlen.py \
+            tests/test_koffein_umrechnungen.py \
             tests/test_waechter_gedaechtnis.py \
             tests/test_binnenmarkt_wahlbeteiligung_trigger.py \
             tests/test_wahlbeteiligung_werte.py \
@@ -1051,8 +1070,13 @@ jobs:
             tests/test_belege_je_bezugsgroesse.py \
             tests/test_eurobarometer_welle_106.py \
             tests/test_bundesheer_budget.py \
+            tests/test_lieferkettengesetz_csddd.py \
+            tests/test_eu_beschluesse_stand.py \
             tests/test_claim_speicher.py \
-            tests/test_abstimmungstag.py
+            tests/test_abstimmungstag.py \
+            tests/test_ris_beschluss_jahr.py \
+            tests/test_ris_gesetzesnummern.py \
+            tests/test_koffein_sichere_menge.py
 
   check-new-urls:
     name: New URLs in data/*.json must work

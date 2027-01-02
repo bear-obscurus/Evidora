@@ -523,10 +523,11 @@
           {
             "id": "eu_ai_act_2024",
             "name": "EU AI Act (KI-Verordnung)",
-            "verordnung": "Verordnung (EU) 2024/1689",
+            "verordnung": "Verordnung (EU) 2024/1689, zuletzt geändert durch Verordnung (EU) 2026/1744",
             "in_kraft": "2024-08-01",
-            "vollanwendung_ab": "2026-08-02",
-            "kerninhalt": "Risiko-basierter Ansatz für KI-Systeme. Verbotene KI-Praktiken (Social Scoring, Echtzeit-biometrische Identifikation) ab 2025. Hochrisiko-Systeme (Recruiting, Justiz) ab 2026 reguliert."
+            "vollanwendung_ab": "2028-08-02 (schrittweise: Verbote seit 2025-02-02, die meisten Regeln seit 2026-08-02, Hochrisiko-Regeln ab 2027-12-02)",
+            "kerninhalt": "Risiko-basierter Ansatz: KI ist nicht allgemein verboten, die Pflichten steigen mit dem Risiko. Verboten sind seit 2. Februar 2025 einzelne Praktiken, etwa Social Scoring und, mit Ausnahmen, die biometrische Echtzeit-Fernidentifizierung durch die Strafverfolgung im öffentlichen Raum. Seit 2. Dezember 2026 ist auch KI verboten, die intime Bilder einer erkennbaren Person ohne deren Zustimmung erzeugt. Die Pflichten für Hochrisiko-Systeme wurden im Juli 2026 verschoben: Sie gelten ab 2. Dezember 2027 für Einsatzbereiche wie Bewerberauswahl und Justiz (Anhang III) und ab 2. August 2028 für KI in Produkten nach Anhang I.",
+            "url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:02024R1689-20260727"
           },
           {
             "id": "eu_taxonomie_atomstrom_2022",
@@ -552,10 +553,11 @@
           {
             "id": "eu_csrd_lieferketten_2024",
             "name": "EU-Lieferketten-Sorgfaltspflichten (CSDDD)",
-            "verordnung": "Richtlinie (EU) 2024/1760",
+            "verordnung": "Richtlinie (EU) 2024/1760, zuletzt geändert durch Richtlinie (EU) 2026/470",
             "in_kraft": "2024-07-25",
-            "vollanwendung_ab": "2027-07-26 (große Unternehmen), 2028 (mittlere)",
-            "kerninhalt": "Unternehmen mit >1.000 Mitarbeitern müssen Menschenrechts- und Umweltrisiken in der Lieferkette identifizieren und beheben. AT-Bezug: ÖVP/SPÖ haben gegen die Richtlinie gestimmt."
+            "vollanwendung_ab": "2029-07-26 für alle erfassten Unternehmen (Umsetzung in nationales Recht bis 2028-07-26)",
+            "kerninhalt": "Das EU-Lieferkettengesetz gilt nur für sehr große Unternehmen: mehr als 5.000 Beschäftigte und zugleich mehr als 1,5 Milliarden Euro Nettoumsatz weltweit. Bei Unternehmen mit Sitz außerhalb der EU zählt allein der Umsatz in der EU (mehr als 1,5 Milliarden Euro), nicht die Zahl der Beschäftigten. Für Franchise- und Lizenzketten gibt es eigene Umsatzgrenzen. So steht es seit 18. März 2026 in der Richtlinie (Omnibus I); die Fassung von 2024 sah noch mehr als 1.000 Beschäftigte, mehr als 450 Millionen Euro und einen Beginn ab 2027 vor. Das Gesetz wurde eingeschränkt und verschoben, nicht abgeschafft. Pflicht: Risiken für Menschenrechte und Umwelt im eigenen Betrieb und in der Lieferkette ermitteln, verhindern und abstellen. Österreich hat sich im Rat enthalten, am 24. Mai 2024 (Ratsdokument 10263/24: 17 Ja, 0 Nein, 10 Enthaltungen) und bei Omnibus I am 24. Februar 2026 (Ratsdokument 6803/26).",
+            "url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:02024L1760-20260318"
           },
           {
             "id": "eu_recht_auf_reparatur_2024",
@@ -569,8 +571,9 @@
             "id": "eu_plastiksteuer_eigeneinnahme_2021",
             "name": "EU-Plastiksteuer (Eigenmittel)",
             "verordnung": "Beschluss (EU, Euratom) 2020/2053",
-            "in_kraft": "2021-01-01",
-            "kerninhalt": "Mitgliedstaaten zahlen 0,80 EUR pro kg nicht-recyceltes Plastik in EU-Haushalt. Österreich-Beitrag 2024: ca. 220 Mio EUR. EuGH-Urteil C-373/20 hat die Kompetenz bestätigt."
+            "in_kraft": "2021-06-01",
+            "kerninhalt": "Beitrag der Mitgliedstaaten zum EU-Haushalt, rückwirkend ab 1. Jänner 2021: 0,80 EUR pro kg nicht recycelter Verpackungsabfälle aus Kunststoff. Österreich hat dafür 2024 rund 176 Mio. EUR gezahlt (EU-Haushaltsplan 2026, Ausführung 2024).",
+            "url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32020D2053"
           },
           {
             "id": "eu_methan_2024",
@@ -584,31 +587,35 @@
             "name": "EU-Renaturierungsverordnung",
             "verordnung": "Verordnung (EU) 2024/1991",
             "in_kraft": "2024-08-18",
-            "kerninhalt": "20 % der EU-Land- und Meeresflächen bis 2030 renaturieren. Mitgliedstaaten müssen Renaturierungspläne vorlegen. AT hat dagegen gestimmt (ÖVP-Position)."
+            "kerninhalt": "Maßnahmen zur Wiederherstellung sollen bis 2030 mindestens 20 % der Landfläche und mindestens 20 % der Meeresfläche der EU abdecken. Mitgliedstaaten müssen Renaturierungspläne vorlegen. Österreich hat im Rat am 17. Juni 2024 dafür gestimmt (Ratsdokument 11308/24: 20 Ja, 6 Nein, 1 Enthaltung).",
+            "url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32024R1991"
           }
         ],
         "wichtige_caveats": [
           "EU-Verordnungen gelten direkt in allen Mitgliedstaaten ab Inkrafttreten. EU-Richtlinien müssen erst in nationales Recht umgesetzt werden (Frist typisch 18-24 Monate).",
-          "Österreich hat im Rat oft gegen Richtlinien gestimmt (CSDDD, Renaturierung), die dann mit qualifizierter Mehrheit angenommen wurden.",
+          "Österreich hat im Rat bei der CSDDD nicht dagegen gestimmt, sondern sich enthalten (24. Mai 2024 und 24. Februar 2026); angenommen wurden beide Richtlinien mit qualifizierter Mehrheit.",
           "EuGH-Urteile zu EU-Verordnungen sind verbindlich für alle Mitgliedstaaten."
         ]
       },
       "context_notes": [
-        "EU AI Act ist seit August 2024 in Kraft, volle Anwendung ab August 2026 — Behauptungen 'KI ist in der EU jetzt verboten' sind FALSCH (nur risiko-basierter Ansatz).",
+        "EU AI Act (KI-Verordnung, KI-Gesetz) ist seit August 2024 in Kraft und wird stufenweise wirksam, die Hochrisiko-Regeln erst ab 2. Dezember 2027 und 2. August 2028 — Behauptungen 'KI ist in der EU jetzt verboten' sind FALSCH (nur risiko-basierter Ansatz).",
         "EU-Taxonomie hat Atomstrom + Erdgas als 'nachhaltig' klassifiziert — das Gericht der EU hat die AT-Klage am 10.9.2025 abgewiesen (T-625/22), das Rechtsmittel C-739/25 P liegt beim EuGH. Behauptung 'Atomstrom ist EU-grün' ist mostly_true mit Bedingungen.",
         "Recht auf Reparatur ab Juli 2026 in nationales Recht umgesetzt — Hersteller müssen reparieren statt austauschen.",
-        "Lieferkettengesetz CSDDD gilt erst ab 2027 für Unternehmen > 1.000 MA — frühere Behauptungen 'Lieferketten-Gesetz greift schon 2025' sind FALSCH."
+        "EU-Lieferkettengesetz (CSDDD, auch Lieferkettenrichtlinie oder Sorgfaltspflichtenrichtlinie): in Kraft seit 25. Juli 2024, von Unternehmen anzuwenden aber erst ab 26. Juli 2029 — Behauptungen, Unternehmen müssten es schon jetzt oder ab 2027 befolgen, sind FALSCH."
       ],
       "claim_phrasings_handled": [
         "EU AI Act",
         "EU KI-Verordnung",
         "EU Taxonomie Atomkraft",
         "EU Lieferkettengesetz CSDDD",
+        "Lieferkettengesetz gilt ab 1.000 Mitarbeitern",
+        "Das Lieferkettengesetz trifft auch kleine Betriebe",
+        "Die EU hat das Lieferkettengesetz abgeschafft",
         "EU Recht auf Reparatur",
         "EU Plastiksteuer",
         "EU Methan-Verordnung",
         "EU Renaturierungsverordnung",
-        "Österreich gegen EU gestimmt"
+        "Österreich hat gegen das Lieferkettengesetz gestimmt"
       ],
       "source_label": "EUR-Lex (eur-lex.europa.eu); EU-Kommission Press corner; EuGH-Urteile",
       "source_url": "https://eur-lex.europa.eu/",

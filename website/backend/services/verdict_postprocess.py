@@ -358,6 +358,59 @@ def _parse_de_number(raw, tail=""):
     return val
 
 
+# Hier endet der Satzteil, zu dem eine Zahl gehört. Komma und Punkt IN einer
+# Zahl ("13,9", "1.050") zählen nicht, deshalb der Leerraum dahinter. Mit "ae"
+# und "ue", weil Muster P auf gefaltetem Text sucht.
+_SATZTEIL_ENDE_RE = re.compile(
+    r"[,.;](?=\s|$)|[():/–—]|\s-\s|\b(?:und|aber|sondern|w(?:ä|ae)hrend|sowie|"
+    r"gegen(?:über|ueber)?|statt|als|wie|vor|hinter|nach|über|ueber|unter|"
+    r"neben|bzw)\b")
+
+
+def _traeger_folgt_im_satzteil(text, start, ende, stellen):
+    """Die erste der ``stellen``, die im Satzteil der Zahl ``start``–``ende``
+    HINTER ihr steht ('61 % entfallen auf Tirol') — None, wenn keine folgt
+    oder schon davor eine steht ('in Tirol 61 %')."""
+    anfang = max((m.end() for m in _SATZTEIL_ENDE_RE.finditer(text, 0, start)),
+                 default=0)
+    if any(anfang <= x < start for x in stellen):
+        return None
+    m = _SATZTEIL_ENDE_RE.search(text, ende)
+    schluss = m.start() if m else len(text)
+    return min((x for x in stellen if ende <= x < schluss), default=None)
+
+
+# Zwischen Name und Zahl trennen nur Komma und Bindewort. "in Österreich laut
+# Eurostat (2024: 2,9 %)" und "nach AMS-Methodik bei 7,0 %" gehören zusammen.
+_NEUER_SATZTEIL_RE = re.compile(
+    r",\s|\b(?:und|aber|sondern|während|sowie|gegen(?:über)?|statt|bzw)\b")
+
+_REIHE_DAVOR_RE = re.compile(
+    r"\d\s*(?:%|prozent)\s*(?:,|bzw\.?|und|oder)\s+$")
+_REIHE_DANACH_RE = re.compile(
+    r"\s*(?:%|prozent)\s*(?:,|bzw\.?|und|oder)\s+\d+(?:,\d+)?\s*(?:%|prozent)")
+
+
+def _in_zahlenreihe(text, start, ende):
+    """Folgen zwei Prozentzahlen direkt aufeinander ('55 % bzw. 61 %')? Dann
+    sagt die Stellung zum Namen nicht, welche ihm gehört."""
+    return bool(_REIHE_DAVOR_RE.search(text[:start])
+                or _REIHE_DANACH_RE.match(text, ende))
+
+
+def _prozent_davor(summary_norm, start):
+    """Die Prozentzahl, die im selben Satzteil VOR der Stelle steht
+    ('61 % dem eigenen Parlament'), sonst None.
+
+    Live 2.1.2027: '55 % … der EU, aber 61 % dem eigenen Parlament und 59 %
+    der eigenen Regierung' gab dem Parlament die 59 % der Regierung."""
+    davor = re.split(r"[.;]", summary_norm[:start])[-1]
+    zahlen = list(re.finditer(r"(\d{1,3}(?:,\d+)?)\s*%", davor))
+    if not zahlen or _SATZTEIL_ENDE_RE.search(davor, zahlen[-1].end()):
+        return None
+    return _parse_de_number(zahlen[-1].group(1))
+
+
 def _entity_percent_from_summary(entity, summary_norm, exclude=None,
                                  word_boundary=False, others=None,
                                  window_len=55):
@@ -375,7 +428,13 @@ def _entity_percent_from_summary(entity, summary_norm, exclude=None,
     (5) optional ``exclude``: Schwellen-Echo ('… also unter 10 %')
     zählt nicht als Entitäts-Wert; (6) die Schwelle einer Definition
     ('überlastet (>40 % des Einkommens)') ist kein Wert, und was danach
-    kommt, gehört oft schon zum Nächsten — dann None (27.12.2026).
+    kommt, gehört oft schon zum Nächsten — dann None (27.12.2026);
+    (7) hinter Komma oder Bindewort gehört die Zahl nicht mehr zum Namen
+    ('61 % dem Parlament | und 59 % der Regierung'), und in einer
+    Zahlenreihe ('bei Tirol und Salzburg 59 % und 61 %') ist offen, wem sie
+    gehört. Eine Zahl, die im Satzteil VOR dem Namen steht, ist nur
+    Gegenprobe: Sie verwirft einen anderen Wert, liefert aber selbst keinen
+    (2.1.2027).
     Kein Fix ist besser als ein falscher.
 
     QA100 2026-07-26 (Pattern G2): ``word_boundary`` erzwingt Wort-
@@ -388,11 +447,15 @@ def _entity_percent_from_summary(entity, summary_norm, exclude=None,
     ("… stromproduktion 2024 bei 13,8 %") — G2 fährt deshalb 90, was
     gefahrlos ist, weil die Entitäts-Kappung davor greift."""
     vals = []
+    davor = []
     _pat = (r"\b" + re.escape(entity) + r"\b" if word_boundary
             else re.escape(entity))
     _others = (tuple(others) if others is not None
                else _AT_BUNDESLAENDER + _COMPARISON_COUNTRIES)
     for m in re.finditer(_pat, summary_norm):
+        zahl_davor = _prozent_davor(summary_norm, m.start())
+        if zahl_davor is not None:
+            davor.append(zahl_davor)
         window = summary_norm[m.end():m.end() + window_len]
         window = re.split(r"[.;]", window)[0]
         cut = len(window)
@@ -427,6 +490,11 @@ def _entity_percent_from_summary(entity, summary_norm, exclude=None,
                 continue
             if _ist_definitionsschwelle(window, pm.start(), pm.end(1)):
                 return None
+            trenner = (_NEUER_SATZTEIL_RE if zahl_davor is None
+                       else _SATZTEIL_ENDE_RE)
+            if (trenner.search(window, 0, pm.start())
+                    or _in_zahlenreihe(window, pm.start(), pm.end(1))):
+                break
             v = cand
             break
         if v is None:
@@ -435,7 +503,12 @@ def _entity_percent_from_summary(entity, summary_norm, exclude=None,
     if not vals:
         return None
     ref = vals[0]
-    return ref if all(abs(v - ref) <= 0.1 for v in vals) else None
+    return ref if all(abs(v - ref) <= 0.1 for v in vals + davor) else None
+
+
+# Ein Name im Vergleich: ein Hauptwort ab vier Buchstaben oder ein Kürzel.
+_G2_NAME_RE = re.compile(
+    r"\b([A-ZÄÖÜ][\wäöüß-]{3,}|[A-ZÄÖÜ]{2,3}(?![\wäöüß-]))")
 
 
 def _generic_comparison_pair(original_claim):
@@ -450,6 +523,10 @@ def _generic_comparison_pair(original_claim):
     - B = erstes großgeschriebenes Wort NACH 'als'
     - A-Kandidaten = großgeschriebene Wörter DAVOR, ohne Geografie
       (die gehört Pattern G) und ohne Maßgrößen (``_G2_NON_ENTITIES``)
+    - Kürzel (EU, ORF) halten nur ihren Platz frei: Als B gibt es kein
+      Paar, und gerechnet wird mit ihnen nicht. Vorher rückte ein anderes
+      Hauptwort nach, aus 'vertrauen der EU mehr als dem Parlament' wurde
+      'Österreicher gegen Parlament' (live 2.1.2027).
 
     Gibt ``(a_kandidaten, b)`` zurück; die Eindeutigkeit von A entscheidet
     erst der Wert-Lookup in der Summary — genau ein Kandidat mit
@@ -464,17 +541,19 @@ def _generic_comparison_pair(original_claim):
         return None
     head = original_claim[:cm.end() + am.start()]
     tail = original_claim[cm.end() + am.end():]
-    bm = re.search(r"\b([A-ZÄÖÜ][\wäöüß-]{3,})", tail)
-    if not bm:
+    bm = _G2_NAME_RE.search(tail)
+    if not bm or len(bm.group(1)) < 4:
         return None
     b = bm.group(1).lower()
     geo = set(_AT_BUNDESLAENDER + _COMPARISON_COUNTRIES)
     if b in geo or b in _G2_NON_ENTITIES:
         return None
     cands = []
-    for w in re.findall(r"\b([A-ZÄÖÜ][\wäöüß-]{3,})", head):
+    for w in _G2_NAME_RE.findall(head):
         wl = w.lower()
-        if wl in geo or wl in _G2_NON_ENTITIES or wl == b:
+        kuerzel = len(w) < 4  # auch "EU", obwohl sie als Geografie gilt
+        if wl == b or (not kuerzel
+                       and (wl in geo or wl in _G2_NON_ENTITIES)):
             continue
         if wl not in cands:
             cands.append(wl)
@@ -801,6 +880,25 @@ def _value_attributed_elsewhere(summary_lower, pos, claim_ents):
     return not any(near == c or near in c or c in near for c in claim_ents)
 
 
+def _wert_gehoert_folgendem_land(summary_lower, start, ende, claim_ents):
+    """True, wenn im Satzteil der Zahl ein ANDERES Land dahinter steht.
+
+    '55 % entfallen auf Kärnten, 61 % auf Tirol' bestätigte 'Kärnten über
+    57 %': Das zuletzt davor genannte Land ist Kärnten (2.1.2027).
+
+    Ebenso True in einer Zahlenreihe ('55 % bzw. 61 % vertrauen Kärnten
+    bzw. Tirol'): Wem die Zahl gehört, ist dann offen."""
+    if not claim_ents:
+        return False
+    if _in_zahlenreihe(summary_lower, start, ende):
+        return True
+    laender = {m.start(): e for e in (_AT_BUNDESLAENDER + _COMPARISON_COUNTRIES)
+               for m in re.finditer(re.escape(e), summary_lower)}
+    stelle = _traeger_folgt_im_satzteil(summary_lower, start, ende, laender)
+    return stelle is not None and not any(
+        laender[stelle] in c or c in laender[stelle] for c in claim_ents)
+
+
 # --- Verneinte Schwelle (26.12.2026) ---------------------------------------
 # "Die Inflation liegt NICHT ueber 10 Prozent" behauptet hoechstens 10. Bis
 # dahin wusste das nur Pattern H. E, F und Muster N lasen dieselbe Schwelle
@@ -985,6 +1083,159 @@ def _in_zeitangabe(zeitangaben, start, end):
     return any(von < end and start < bis for von, bis in zeitangaben)
 
 
+# --- Bedingung statt Messwert (28.12.2026) ----------------------------------
+# "Schon bei mehr als 60 Dezibel ist Gehoerschutz Pflicht" -> das Modell sagt
+# richtig false ("erst ab 80 dB(A)"), Pattern E rechnet 80 > 60 und macht true
+# daraus. Live 3 von 3, im Nachspiel bei 6 von 10 Regeln.
+#
+# Der Vergleich beantwortet dort die falsche Frage. In "Die Inflation liegt
+# ueber 10 %" ist die 10 mit dem Messwert zu vergleichen. In einer Regel steht
+# sie in der BEDINGUNG, und die Zahl im Text ist die Grenze der Regel: Die
+# Aussage stimmt, wenn die Grenze UNTER der 60 liegt, also genau umgekehrt.
+# E, H und N schweigen dann, und es bleibt das Urteil des Modells.
+#
+# Erkannt wird die Bedingung an ihrem Platz im Satz, nicht am Thema:
+#   "Wer weniger als 800 Euro verdient, ..."            Nebensatz
+#   "Kinder, die mehr als 100.000 Euro erben, ..."      Nebensatz
+#   "Bei mehr als 60 Dezibel ist ..."                   vor dem Verb
+#   "Parteien mit mehr als 2 Prozent ziehen ..."        vor dem Verb
+#   "Man muss Drohnen mit mehr als 100 Gramm ..."       Vorschrift + "mit"
+#   "Erwachsene duerfen weniger als 15 Gramm ..."       Erlaubnis nach unten
+#   "Mehr als 50 Gramm sind verboten"                   Masseinheit + Verbot
+# Keine Bedingung und weiter gerechnet:
+#   "Mehr als 10 Prozent gelten als armutsgefaehrdet"   die Menge selbst
+#   "Bei mehr als 30 Prozent der Unfaelle ist ..."      ein Anteil
+#   "Patienten muessen ueber 30 Tage warten"            hinter dem Verb
+#   "Mit ueber 4 Prozent liegt Oesterreich ..."         ein Land hat den Wert
+_NEBENSATZ_DAVOR_RE = re.compile(
+    r"(?:^|[,;:–]\s*|\b(?:schon|auch|nur|erst|dass|bereits|selbst)\s+)"
+    r"(?:wer|wen|wem|wenn|falls|sobald)\b[^,;!?]*$")
+# Relativsatz: Mehrzahl ("Kinder, die ... erben,") oder "ein Kind, das ...,".
+_RELATIV_DAVOR_RE = re.compile(r",\s*(?:die|der|das|welche[rs]?)\s[^,;!?]*$")
+_RELATIV_MEHRZAHL_RE = re.compile(r"[^,;!?]*\b(?:\w{2,}n|sind)\s*,")
+_UNBESTIMMT_RE = re.compile(r"^\W*(?:schon\s+|auch\s+)?(?:ein|eine|jede[rs]?)\b")
+
+_VERB_RE = re.compile(
+    r"\b(?:ist|sind|wird|werden|hat|haben|muss|müssen|darf|dürfen|kann|können|"
+    r"soll|sollen|sollte|sollten|braucht|brauchen|benötigt|benötigen|gilt|"
+    r"gelten|zählt|zählen|bekommt|bekommen|kriegt|kriegen|erhält|erhalten|"
+    r"zahlt|zahlen|kostet|kosten|liegt|liegen|beträgt|betragen|gibt|lebt|"
+    r"leben|stirbt|sterben|verdient|verdienen|arbeitet|arbeiten|zieht|ziehen|"
+    r"kommt|kommen|schafft|schaffen|verliert|verlieren|fällt|fallen|fliegt|"
+    r"fliegen|scheitert|scheitern|reicht|reichen|genügt|genügen|verstößt|"
+    r"verstoßen|steigt|steigen|sinkt|sinken|steht|stehen|macht|machen|"
+    r"wirkt|wirken|droht|drohen|führt|führen|geht|gehen|spricht|sprechen|"
+    r"wartet|warten|fehlt|fehlen|besucht|besuchen|nutzt|nutzen|verletzt|"
+    r"verletzen|überschreitet|überschreiten|erfüllt|erfüllen|gehört|gehören|"
+    r"bedeutet|bedeuten|schadet|schaden|erkrankt|erkranken)\b")
+# Vergangenes ist keine Regel: "Mit ueber 53 Prozent wurde X gewaehlt".
+_VERGANGEN_RE = re.compile(
+    r"\b(?:war|waren|wurden?|hatten?|gab|lag|lagen|starb|starben|stieg|stiegen|"
+    r"sank|sanken|fiel|fielen|kam|kamen|gewann|gewannen|musste|mussten|durften?|"
+    r"konnten?|worden|gewesen)\b")
+# "Mit ueber 10 Prozent liegt die Inflation ...": Der Wert gehoert dem Subjekt.
+_WERT_DES_SUBJEKTS_RE = re.compile(
+    r"\b(?:liegt|liegen|steht|stehen|erreicht|erreichen)\b"
+    r"|\b(?:ist|sind|hat|haben)\s+(?:die|der|das)\s"
+    r"|\brechne(?:n|t)?\b")
+_VORSCHRIFT_RE = re.compile(
+    r"\b(?:man|muss|müssen|darf|dürfen|gilt|gelten|\w*pflicht|verpflicht\w*|"
+    r"vorgeschrieben|vorschrift|verboten|untersagt|erlaubt|(?:un)?zulässig|"
+    r"(?:il)?legal|strafbar|strafe|steuerfrei|steuerpflichtig|anspruch|"
+    r"berechtigt|befreit)\b")
+_VERBOT_RE = re.compile(
+    r"\b(?:ist|sind|wären?|bleib(?:t|en))\b[^,;]*\b(?:verboten|untersagt|erlaubt|"
+    r"(?:un)?zulässig|(?:il)?legal|strafbar|steuerfrei|steuerpflichtig|pflicht)\b")
+_MASSEINHEIT_RE = re.compile(
+    r"[\s-]*(?:€|euro|cent|%|prozent|promille|gramm|g|mg|kg|kilo\w*|tonnen?|liter|"
+    r"ml|milliliter|km/h|kmh|stundenkilometer|dezibel|db|grad|meter|m|cm|"
+    r"zentimeter|mm|millimeter|km|kilometer|watt|kw|kwh|stunden?|minuten?)\b")
+_ANTEIL_RE = re.compile(
+    r"\s*(?:%|prozent)\s+(?:der|des|aller|von|unserer|dieser|seiner|ihrer)\b")
+
+
+def _nennt_land_als_subjekt(claim_lower):
+    """Steht ein Land oder Bundesland im Claim, das keine Ortsangabe ist
+    ("Österreich verstößt mit ...", nicht "in Österreich ist ...")?"""
+    for e in _claim_entities(claim_lower):
+        for m in re.finditer(rf"\b{re.escape(e)}\b", claim_lower):
+            if not re.search(r"\b(?:in|im|für|aus|nach|von|laut|ganz)\s+"
+                             r"(?:der\s+|den\s+|dem\s+|ganz\s+)?$",
+                             claim_lower[:m.start()]):
+                return True
+    return False
+
+
+def schwelle_ist_bedingung(claim_lower, start, end):
+    """Steht die Schwelle an [start:end] ("mehr als 60") in der Bedingung
+    einer Regel, statt mit einem Messwert verglichen zu werden?"""
+    davor, dahinter = claim_lower[:start], claim_lower[end:]
+    if _NEBENSATZ_DAVOR_RE.search(davor):
+        return True
+    if _RELATIV_DAVOR_RE.search(davor) and (
+            _RELATIV_MEHRZAHL_RE.match(dahinter)
+            or (_UNBESTIMMT_RE.match(davor) and "," in dahinter)):
+        return True
+
+    nach_unten = claim_lower.startswith(("unter", "weniger"), start)
+    if nach_unten and re.search(r"\b(?:darf|dürfen)\b[^,;]*$", davor):
+        return True
+    if (re.fullmatch(r"\W*(?:schon\s+|auch\s+|bereits\s+)?", davor)
+            and _MASSEINHEIT_RE.match(dahinter)
+            and not _ANTEIL_RE.match(dahinter)
+            and _VERBOT_RE.search(dahinter)):
+        return True
+
+    if (_VERGANGEN_RE.search(claim_lower)
+            or _nennt_land_als_subjekt(claim_lower)):
+        return False
+    satz_davor = re.split(r"[;!?]|,\s", davor)[-1]
+    vor = re.search(r"\b(mit|bei|ab|nach|von)\s+$", satz_davor)
+    # "Bei mehr als 30 Prozent der Unfaelle", "Von mehr als 50 Prozent der
+    # Befragten", aber nicht "ein Defizit von mehr als 5 Prozent des BIP".
+    anteil = _ANTEIL_RE.match(dahinter)
+    if anteil and vor and (vor.group(1) == "bei"
+                           or not satz_davor[:vor.start()].strip()
+                           and vor.group(1) == "von"):
+        return False
+    if _VERB_RE.search(satz_davor):
+        return bool(vor and vor.group(1) != "von"
+                    and _VORSCHRIFT_RE.search(claim_lower)
+                    and not _WERT_DES_SUBJEKTS_RE.search(claim_lower))
+    # "Kinder unter 120 cm brauchen ...": "unter" haengt am Wort davor. Im
+    # Nebensatz steht das Verb immer hinten ("dass Strom ueber 30 Cent
+    # kostet"); dort sagt die Stellung nichts.
+    haengt_an = bool(
+        re.match(r"(?:unter|über|ueber)\b", claim_lower[start:])
+        and not anteil and not vor
+        and not re.search(r"\b(?:dass|ob|weil|obwohl|da)\b", satz_davor)
+        and re.search(r"\b(?!(?:auf|in|im|an|am|für|um|zu|zum|zur|aus|seit|vor|"
+                      r"gegen|laut|und|oder|aber|als|wie|nicht|noch|schon|auch|"
+                      r"nur|fast|heute|derzeit|aktuell|inzwischen|bereits|künftig)\s)"
+                      r"[a-zäöüß]{2,}\s+$", satz_davor))
+    return bool((vor or haengt_an)
+                and _VERB_RE.search(dahinter)
+                and not _WERT_DES_SUBJEKTS_RE.search(dahinter))
+
+
+# Fundstellen und Kennungen sind keine Werte (28.12.2026). Aus "nach § 11 AZG
+# erst ab mehr als 6 Stunden" las E die 11, aus "WHO/ITU H.870" die 870.
+_FUNDSTELLE_RE = re.compile(
+    r"§+\s*\d+[a-z]?\b(?:\s*(?:,|und|bis|–|-)\s*\d+[a-z]?\b)?"
+    r"|\b(?:art(?:ikel|\.)?|abs(?:atz|\.)|paragra(?:ph|f)\w*|ziffer|lit\.)\s*\d+"
+    r"|\b(?:19|20)\d\d/\d+(?:/e[ug]|/ewg)?\b"         # 2003/10/EG
+    r"|\b\d{1,4}/(?:19|20)\d\d\b"                     # 261/2004
+    r"|\b[a-z]\.\d+"                                   # H.870
+    r"|(?<=[a-zäöüß])-?\d+(?:,\d+)?")                  # CO2, PM2,5, ICD-10
+
+
+def _keine_werte(summary_lower):
+    """Die Bereiche ``(start, ende)`` aller Zahlen im Text, die nie ein
+    Messwert sind: Zeitangaben, Fundstellen und Kennungen."""
+    return _zeitangaben(summary_lower) + [
+        f.span() for f in _FUNDSTELLE_RE.finditer(summary_lower)]
+
+
 # Traegt die Schwelle selbst ein Prozentzeichen, hat N nichts zu rechnen: Die
 # Prozentwerte der Summary ueberspringt es als "andere Einheit", uebrig bleibt
 # nur, was nicht der gesuchte Wert sein kann. Die Prozent-Schwellen rechnen
@@ -1043,7 +1294,7 @@ def zahl_zum_claim_gegenstand(claim_lower, summary_lower, schwelle_roh):
     woerter = _n_inhaltswoerter(claim_lower)
     if len(woerter) < 2:
         return None
-    zeitangaben = _zeitangaben(summary_lower)
+    zeitangaben = _keine_werte(summary_lower)
     schwelle = _N_SCHWELLE_RE.search(claim_lower)
     schwelle_ende = schwelle.end() if schwelle else len(claim_lower)
     kandidaten = []
@@ -1890,6 +2141,8 @@ def zahlen_beider_seiten(a_woerter, b_woerter, summary_lc: str):
     # Deutsche Saetze nennen den Traeger vor seiner Zahl; genau das wird
     # hier ausgenutzt.
     a_werte, b_werte = [], []
+    a_davor, b_davor = [], []
+    zahl_zuerst = False
     for stelle, wert, _, ende in gewaehlt:
         # Deutsch stellt den Traeger mal VOR die Zahl ("die ÖBB ... 78,2 %"),
         # mal UNMITTELBAR DAHINTER ("98 Frauen und 187 Männer"). Der
@@ -1908,6 +2161,16 @@ def zahlen_beider_seiten(a_woerter, b_woerter, summary_lc: str):
             a_werte.append(wert); continue
         if nach_b >= 0 and (nach_a < 0 or nach_b < nach_a):
             b_werte.append(wert); continue
+        # "55 % entfallen auf Kärnten, 61 % auf Tirol": Der Träger folgt im
+        # selben Satzteil, aber nicht unmittelbar. "Zuletzt davor genannt"
+        # gäbe die 61 Kärnten. Dann zählt die Zahl nicht, und in so einem
+        # Text auch keine andere, die nur nach "zuletzt davor" zugeordnet
+        # wäre (2.1.2027, dieselbe Ursache wie in
+        # _entity_percent_from_summary).
+        if _traeger_folgt_im_satzteil(summary_n, stelle, ende,
+                                      a_stellen + b_stellen) is not None:
+            zahl_zuerst = True
+            continue
         davor_a = [x for x in a_stellen if x < stelle]
         davor_b = [x for x in b_stellen if x < stelle]
         letzte_a = max(davor_a) if davor_a else None
@@ -1916,10 +2179,13 @@ def zahlen_beider_seiten(a_woerter, b_woerter, summary_lc: str):
             continue
         if letzte_b is None or (letzte_a is not None and letzte_a > letzte_b):
             if stelle - letzte_a <= 160:
-                a_werte.append(wert)
+                a_davor.append(wert)
         else:
             if stelle - letzte_b <= 160:
-                b_werte.append(wert)
+                b_davor.append(wert)
+    if not zahl_zuerst:
+        a_werte += a_davor
+        b_werte += b_davor
     if not a_werte or not b_werte:
         return None
     return (min(a_werte), max(a_werte)), (min(b_werte), max(b_werte)), einheit
@@ -3015,8 +3281,11 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
             for word, val in _WORD_NUMBERS.items():
                 pattern_w = rf"(?:über|ueber|mehr\s+als|mindestens)\s+{re.escape(word)}"
                 word_m = re.search(pattern_w, claim_lower)
-                if word_m and not schwelle_verneint(claim_lower,
-                                                    word_m.start()):
+                if (word_m
+                        and not schwelle_verneint(claim_lower,
+                                                  word_m.start())
+                        and not schwelle_ist_bedingung(claim_lower,
+                                                       *word_m.span())):
                     threshold_val = val
                     threshold_end = word_m.end()
                     threshold_counts = bool(_SCHWELLE_ZAEHLT_RE.match(
@@ -3045,7 +3314,9 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                         and not schwelle_verneint(claim_lower,
                                                   thr_match.start())
                         and not schwelle_ist_alter(claim_lower,
-                                                   *thr_match.span())):
+                                                   *thr_match.span())
+                        and not schwelle_ist_bedingung(claim_lower,
+                                                       *thr_match.span())):
                     threshold_end = thr_match.end()
                     raw = thr_match.group(1)
                     # German: dots as thousand separator, comma as decimal
@@ -3101,7 +3372,7 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                     r"(\d{1,3}(?:[.\xa0]\d{3})+(?:,\d+)?|\d+(?:,\d+)?)",
                     summary_lower,
                 )
-                _e_zeitangaben = _zeitangaben(summary_lower)
+                _e_zeitangaben = _keine_werte(summary_lower)
                 for nm in num_candidates:
                     # Datumsteile sind keine Messwerte (26.12.2026): E las
                     # die 10 aus "Eurostat (2026-10)" als Wert über "5
@@ -3167,8 +3438,11 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                     # Lehre wie bei Pattern A (_summary_refutes_
                     # superlative): ein Confirm-Override muss prüfen,
                     # WEM die Summary den Wert zuschreibt.
-                    if _value_attributed_elsewhere(
-                            summary_lower, nm.start(), _e_claim_ents):
+                    if (_value_attributed_elsewhere(
+                            summary_lower, nm.start(), _e_claim_ents)
+                            or _wert_gehoert_folgendem_land(
+                                summary_lower, nm.start(), nm.end(),
+                                _e_claim_ents)):
                         continue
 
                     # Step 3: compare — summary number must plausibly
@@ -3459,6 +3733,7 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                     if _v is not None:
                         _g2_hits.append((_c, _v))
                 if (_g2_vb is not None and len(_g2_hits) == 1
+                        and len(_g2_hits[0][0]) > 3  # kein Kürzel
                         and _g2_hits[0][1] != _g2_vb):
                     _g2_a, _g2_va = _g2_hits[0]
                     _g2_true = ((_g2_va > _g2_vb) if _g2_dir_up
@@ -3550,8 +3825,10 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                 claim_lower):
             if (re.match(r"\s*jahre\b", claim_lower[tm.end():])
                     or schwelle_ist_alter(claim_lower, tm.start(),
-                                          tm.end(2))):
-                continue  # Alters-Qualifikator, keine Schwelle
+                                          tm.end(2))
+                    or schwelle_ist_bedingung(claim_lower, tm.start(),
+                                              tm.end(2))):
+                continue  # Alter oder Bedingung, kein Messwert
             _thr_cands.append(tm)
         # Einheiten-tragende Treffer zuerst (der echte Schwellenwert)
         _thr_cands.sort(key=lambda m: 0 if m.group(3) else 1)
@@ -3609,7 +3886,7 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                                  else _cands).append(v)
                     # >=2 Entitäten: ambig — Pattern-G-Territorium
                 else:
-                    _h_zeitangaben = _zeitangaben(summary_lower)
+                    _h_zeitangaben = _keine_werte(summary_lower)
                     _thr_counts = bool(_SCHWELLE_ZAEHLT_RE.match(
                         claim_lower, thr_m.end(2)))
                     for nm in re.finditer(
@@ -3895,6 +4172,7 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
     if (_n_m and _n_summary
             and not _PROZENT_RE.match(_claim_lc, _n_m.end())
             and not schwelle_ist_alter(_claim_lc, *_n_m.span())
+            and not schwelle_ist_bedingung(_claim_lc, *_n_m.span())
             and result.get("verdict") in ("true", "mostly_true",
                                           "false", "mostly_false")):
         _n_roh = _n_m.group(2)
