@@ -62,33 +62,36 @@ CACHE_TTL = 3600  # 1 h, wirksam sind 10 min (_claim_speicher.py)
 _query_cache: dict[str, tuple[float, list[dict]]] = claim_speicher({})
 
 # Häufig zitierte AT-Gesetze mit ihrer RIS-Gesetzesnummer + Anzeige-Name.
-# Verifiziert via Live-Probe gegen GeltendeFassung-URL (2026-04-26).
-# Erweiterbar — bei „Bug G"-Treffern Wertepaare ergänzen.
+# Nummer und Name stehen so im RIS (Feld „Kurztitel", geprüft 2.1.2027);
+# dahinter in Klammern die gebräuchliche Abkürzung. Dass der Link lädt,
+# beweist nichts: Zwei Nummern führten bis dahin auf fremde Gesetze.
+# Erweiterbar — bei „Bug G"-Treffern Wertepaare ergänzen und in
+# tests/test_ris_gesetzesnummern.py eintragen (Abfrage steht dort).
 LAW_REGISTRY: dict[str, tuple[str, str]] = {
     "b-vg":   ("10000138", "Bundes-Verfassungsgesetz (B-VG)"),
-    "abgb":   ("10001622", "Allgemeines Bürgerliches Gesetzbuch (ABGB)"),
+    "abgb":   ("10001622", "Allgemeines bürgerliches Gesetzbuch (ABGB)"),
     "stgb":   ("10002296", "Strafgesetzbuch (StGB)"),
-    "stpo":   ("10002326", "Strafprozessordnung (StPO)"),
+    "stpo":   ("10002326", "Strafprozeßordnung 1975 (StPO)"),
     "mrg":    ("10002531", "Mietrechtsgesetz (MRG)"),
     "asvg":   ("10008147", "Allgemeines Sozialversicherungsgesetz (ASVG)"),
-    "avg":    ("10005768", "Allgemeines Verwaltungsverfahrensgesetz (AVG)"),
+    "avg":    ("10005768", "Allgemeines Verwaltungsverfahrensgesetz 1991 (AVG)"),
     "asylg":  ("20004240", "Asylgesetz 2005 (AsylG)"),
     "fpg":    ("20004241", "Fremdenpolizeigesetz 2005 (FPG)"),
     "gewo":   ("10007517", "Gewerbeordnung 1994 (GewO)"),
     "estg":   ("10004570", "Einkommensteuergesetz 1988 (EStG)"),
     "ustg":   ("10004873", "Umsatzsteuergesetz 1994 (UStG)"),
     "urhg":   ("10001848", "Urheberrechtsgesetz (UrhG)"),
-    "vfgg":   ("10000245", "Verfassungsgerichtshofgesetz (VfGG)"),
-    # Bug U: ORF-Beitragsgesetz 2024 (BGBl I 112/2023, in Kraft 1.1.2024).
+    "vfgg":   ("10000245", "Verfassungsgerichtshofgesetz 1953 (VfGG)"),
+    # Bug U: ORF-Beitrags-Gesetz 2024 (BGBl I 112/2023, in Kraft 1.1.2024).
     # Die Volltext-Suche im RIS findet das Stammgesetz selbst nicht
     # zuverlässig (Suchworte "ORF-Beitragsgesetz" → 0 Hits, "ORF-Beitrag"
     # → 6 Hits aber Novellen/Verweise statt des Stammgesetzes), daher
     # zusätzlicher Direktlink zur konsolidierten Fassung über die
     # GeltendeFassung-Nummer.
-    "orfbeitrg":  ("20008302", "ORF-Beitragsgesetz 2024 (ORF-BeitrG)"),
-    "orf-beitrg": ("20008302", "ORF-Beitragsgesetz 2024 (ORF-BeitrG)"),
+    "orfbeitrg":  ("20012352", "ORF-Beitrags-Gesetz 2024 (ORF-BeitrG)"),
+    "orf-beitrg": ("20012352", "ORF-Beitrags-Gesetz 2024 (ORF-BeitrG)"),
     # ----------------------------------------------------------------
-    # Schulrecht (Stamm-Bundesgesetze, verifiziert 2026-04-26)
+    # Schulrecht (Stamm-Bundesgesetze)
     # ----------------------------------------------------------------
     # SchUG ist DAS Lehrer-Dauerthema: Leistungsbeurteilung,
     # Aufsteigen, Sitzenbleiben, Ordnungsmaßnahmen, Suspendierung,
@@ -108,13 +111,13 @@ LAW_REGISTRY: dict[str, tuple[str, str]] = {
     "bd-eg":     ("20009982", "Bildungsdirektionen-Einrichtungsgesetz (BD-EG)"),
     "bdeg":      ("20009982", "Bildungsdirektionen-Einrichtungsgesetz (BD-EG)"),
     # Pädagogische Hochschulen (Lehrerausbildung).
-    "hg":        ("20011522", "Hochschulgesetz 2005 (HG)"),
-    "hochschulg": ("20011522", "Hochschulgesetz 2005 (HG)"),
+    "hg":        ("20004626", "Hochschulgesetz 2005 (HG)"),
+    "hochschulg": ("20004626", "Hochschulgesetz 2005 (HG)"),
     # ----------------------------------------------------------------
-    # Lehrer-Dienstrecht in voller Breite (verifiziert 2026-04-26)
+    # Lehrer-Dienstrecht in voller Breite
     # ----------------------------------------------------------------
     # Pragmatisierte Pflichtschul-Lehrkräfte (Landeslehrer:innen).
-    "ldg":       ("10008549", "Landeslehrer-Dienstrechtsgesetz 1984 (LDG)"),
+    "ldg":       ("10008549", "Landeslehrer-Dienstrechtsgesetz (LDG 1984)"),
     # Pragmatisierte Bundes-Lehrkräfte (AHS, BHS) — Beamten-Dienstrecht.
     "bdg":       ("10008470", "Beamten-Dienstrechtsgesetz 1979 (BDG)"),
     # Vertragsbedienstete im Bundesbereich (incl. AHS/BHS-VB,
@@ -519,7 +522,7 @@ _TOPIC_TO_LAW: list[tuple[tuple[str, ...], str, str]] = [
          "orf-zwangssteuer", "rundfunkabgabe", "rundfunkbeitrag",
          "gis-gebühr", "gis-beitrag"),
         "orfbeitrg",
-        "ORF-Beitragsgesetz 2024 (BGBl I 112/2023) — "
+        "ORF-Beitrags-Gesetz 2024 (BGBl I 112/2023) — "
         "Beitragshöhe, Pflichtige und Verfahren",
     ),
     # ----------------------------------------------------------------
@@ -632,7 +635,7 @@ _TOPIC_TO_LAW: list[tuple[tuple[str, ...], str, str]] = [
          "pragmatisierte pflichtschullehrerin",
          "pragmatisiert pflichtschule"),
         "ldg",
-        "Landeslehrer-Dienstrechtsgesetz 1984 (LDG) — "
+        "Landeslehrer-Dienstrechtsgesetz (LDG 1984) — "
         "Pragmatisierte Pflichtschul-Lehrkräfte",
     ),
     # BDG: Pragmatisierte Bundeslehrer (AHS, BHS).

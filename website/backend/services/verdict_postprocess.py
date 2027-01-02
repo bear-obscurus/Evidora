@@ -358,6 +358,59 @@ def _parse_de_number(raw, tail=""):
     return val
 
 
+# Hier endet der Satzteil, zu dem eine Zahl gehört. Komma und Punkt IN einer
+# Zahl ("13,9", "1.050") zählen nicht, deshalb der Leerraum dahinter. Mit "ae"
+# und "ue", weil Muster P auf gefaltetem Text sucht.
+_SATZTEIL_ENDE_RE = re.compile(
+    r"[,.;](?=\s|$)|[():/–—]|\s-\s|\b(?:und|aber|sondern|w(?:ä|ae)hrend|sowie|"
+    r"gegen(?:über|ueber)?|statt|als|wie|vor|hinter|nach|über|ueber|unter|"
+    r"neben|bzw)\b")
+
+
+def _traeger_folgt_im_satzteil(text, start, ende, stellen):
+    """Die erste der ``stellen``, die im Satzteil der Zahl ``start``–``ende``
+    HINTER ihr steht ('61 % entfallen auf Tirol') — None, wenn keine folgt
+    oder schon davor eine steht ('in Tirol 61 %')."""
+    anfang = max((m.end() for m in _SATZTEIL_ENDE_RE.finditer(text, 0, start)),
+                 default=0)
+    if any(anfang <= x < start for x in stellen):
+        return None
+    m = _SATZTEIL_ENDE_RE.search(text, ende)
+    schluss = m.start() if m else len(text)
+    return min((x for x in stellen if ende <= x < schluss), default=None)
+
+
+# Zwischen Name und Zahl trennen nur Komma und Bindewort. "in Österreich laut
+# Eurostat (2024: 2,9 %)" und "nach AMS-Methodik bei 7,0 %" gehören zusammen.
+_NEUER_SATZTEIL_RE = re.compile(
+    r",\s|\b(?:und|aber|sondern|während|sowie|gegen(?:über)?|statt|bzw)\b")
+
+_REIHE_DAVOR_RE = re.compile(
+    r"\d\s*(?:%|prozent)\s*(?:,|bzw\.?|und|oder)\s+$")
+_REIHE_DANACH_RE = re.compile(
+    r"\s*(?:%|prozent)\s*(?:,|bzw\.?|und|oder)\s+\d+(?:,\d+)?\s*(?:%|prozent)")
+
+
+def _in_zahlenreihe(text, start, ende):
+    """Folgen zwei Prozentzahlen direkt aufeinander ('55 % bzw. 61 %')? Dann
+    sagt die Stellung zum Namen nicht, welche ihm gehört."""
+    return bool(_REIHE_DAVOR_RE.search(text[:start])
+                or _REIHE_DANACH_RE.match(text, ende))
+
+
+def _prozent_davor(summary_norm, start):
+    """Die Prozentzahl, die im selben Satzteil VOR der Stelle steht
+    ('61 % dem eigenen Parlament'), sonst None.
+
+    Live 2.1.2027: '55 % … der EU, aber 61 % dem eigenen Parlament und 59 %
+    der eigenen Regierung' gab dem Parlament die 59 % der Regierung."""
+    davor = re.split(r"[.;]", summary_norm[:start])[-1]
+    zahlen = list(re.finditer(r"(\d{1,3}(?:,\d+)?)\s*%", davor))
+    if not zahlen or _SATZTEIL_ENDE_RE.search(davor, zahlen[-1].end()):
+        return None
+    return _parse_de_number(zahlen[-1].group(1))
+
+
 def _entity_percent_from_summary(entity, summary_norm, exclude=None,
                                  word_boundary=False, others=None,
                                  window_len=55):
@@ -375,7 +428,13 @@ def _entity_percent_from_summary(entity, summary_norm, exclude=None,
     (5) optional ``exclude``: Schwellen-Echo ('… also unter 10 %')
     zählt nicht als Entitäts-Wert; (6) die Schwelle einer Definition
     ('überlastet (>40 % des Einkommens)') ist kein Wert, und was danach
-    kommt, gehört oft schon zum Nächsten — dann None (27.12.2026).
+    kommt, gehört oft schon zum Nächsten — dann None (27.12.2026);
+    (7) hinter Komma oder Bindewort gehört die Zahl nicht mehr zum Namen
+    ('61 % dem Parlament | und 59 % der Regierung'), und in einer
+    Zahlenreihe ('bei Tirol und Salzburg 59 % und 61 %') ist offen, wem sie
+    gehört. Eine Zahl, die im Satzteil VOR dem Namen steht, ist nur
+    Gegenprobe: Sie verwirft einen anderen Wert, liefert aber selbst keinen
+    (2.1.2027).
     Kein Fix ist besser als ein falscher.
 
     QA100 2026-07-26 (Pattern G2): ``word_boundary`` erzwingt Wort-
@@ -388,11 +447,15 @@ def _entity_percent_from_summary(entity, summary_norm, exclude=None,
     ("… stromproduktion 2024 bei 13,8 %") — G2 fährt deshalb 90, was
     gefahrlos ist, weil die Entitäts-Kappung davor greift."""
     vals = []
+    davor = []
     _pat = (r"\b" + re.escape(entity) + r"\b" if word_boundary
             else re.escape(entity))
     _others = (tuple(others) if others is not None
                else _AT_BUNDESLAENDER + _COMPARISON_COUNTRIES)
     for m in re.finditer(_pat, summary_norm):
+        zahl_davor = _prozent_davor(summary_norm, m.start())
+        if zahl_davor is not None:
+            davor.append(zahl_davor)
         window = summary_norm[m.end():m.end() + window_len]
         window = re.split(r"[.;]", window)[0]
         cut = len(window)
@@ -427,6 +490,11 @@ def _entity_percent_from_summary(entity, summary_norm, exclude=None,
                 continue
             if _ist_definitionsschwelle(window, pm.start(), pm.end(1)):
                 return None
+            trenner = (_NEUER_SATZTEIL_RE if zahl_davor is None
+                       else _SATZTEIL_ENDE_RE)
+            if (trenner.search(window, 0, pm.start())
+                    or _in_zahlenreihe(window, pm.start(), pm.end(1))):
+                break
             v = cand
             break
         if v is None:
@@ -435,7 +503,12 @@ def _entity_percent_from_summary(entity, summary_norm, exclude=None,
     if not vals:
         return None
     ref = vals[0]
-    return ref if all(abs(v - ref) <= 0.1 for v in vals) else None
+    return ref if all(abs(v - ref) <= 0.1 for v in vals + davor) else None
+
+
+# Ein Name im Vergleich: ein Hauptwort ab vier Buchstaben oder ein Kürzel.
+_G2_NAME_RE = re.compile(
+    r"\b([A-ZÄÖÜ][\wäöüß-]{3,}|[A-ZÄÖÜ]{2,3}(?![\wäöüß-]))")
 
 
 def _generic_comparison_pair(original_claim):
@@ -450,6 +523,10 @@ def _generic_comparison_pair(original_claim):
     - B = erstes großgeschriebenes Wort NACH 'als'
     - A-Kandidaten = großgeschriebene Wörter DAVOR, ohne Geografie
       (die gehört Pattern G) und ohne Maßgrößen (``_G2_NON_ENTITIES``)
+    - Kürzel (EU, ORF) halten nur ihren Platz frei: Als B gibt es kein
+      Paar, und gerechnet wird mit ihnen nicht. Vorher rückte ein anderes
+      Hauptwort nach, aus 'vertrauen der EU mehr als dem Parlament' wurde
+      'Österreicher gegen Parlament' (live 2.1.2027).
 
     Gibt ``(a_kandidaten, b)`` zurück; die Eindeutigkeit von A entscheidet
     erst der Wert-Lookup in der Summary — genau ein Kandidat mit
@@ -464,17 +541,19 @@ def _generic_comparison_pair(original_claim):
         return None
     head = original_claim[:cm.end() + am.start()]
     tail = original_claim[cm.end() + am.end():]
-    bm = re.search(r"\b([A-ZÄÖÜ][\wäöüß-]{3,})", tail)
-    if not bm:
+    bm = _G2_NAME_RE.search(tail)
+    if not bm or len(bm.group(1)) < 4:
         return None
     b = bm.group(1).lower()
     geo = set(_AT_BUNDESLAENDER + _COMPARISON_COUNTRIES)
     if b in geo or b in _G2_NON_ENTITIES:
         return None
     cands = []
-    for w in re.findall(r"\b([A-ZÄÖÜ][\wäöüß-]{3,})", head):
+    for w in _G2_NAME_RE.findall(head):
         wl = w.lower()
-        if wl in geo or wl in _G2_NON_ENTITIES or wl == b:
+        kuerzel = len(w) < 4  # auch "EU", obwohl sie als Geografie gilt
+        if wl == b or (not kuerzel
+                       and (wl in geo or wl in _G2_NON_ENTITIES)):
             continue
         if wl not in cands:
             cands.append(wl)
@@ -799,6 +878,25 @@ def _value_attributed_elsewhere(summary_lower, pos, claim_ents):
     if near is None:
         return False
     return not any(near == c or near in c or c in near for c in claim_ents)
+
+
+def _wert_gehoert_folgendem_land(summary_lower, start, ende, claim_ents):
+    """True, wenn im Satzteil der Zahl ein ANDERES Land dahinter steht.
+
+    '55 % entfallen auf Kärnten, 61 % auf Tirol' bestätigte 'Kärnten über
+    57 %': Das zuletzt davor genannte Land ist Kärnten (2.1.2027).
+
+    Ebenso True in einer Zahlenreihe ('55 % bzw. 61 % vertrauen Kärnten
+    bzw. Tirol'): Wem die Zahl gehört, ist dann offen."""
+    if not claim_ents:
+        return False
+    if _in_zahlenreihe(summary_lower, start, ende):
+        return True
+    laender = {m.start(): e for e in (_AT_BUNDESLAENDER + _COMPARISON_COUNTRIES)
+               for m in re.finditer(re.escape(e), summary_lower)}
+    stelle = _traeger_folgt_im_satzteil(summary_lower, start, ende, laender)
+    return stelle is not None and not any(
+        laender[stelle] in c or c in laender[stelle] for c in claim_ents)
 
 
 # --- Verneinte Schwelle (26.12.2026) ---------------------------------------
@@ -2043,6 +2141,8 @@ def zahlen_beider_seiten(a_woerter, b_woerter, summary_lc: str):
     # Deutsche Saetze nennen den Traeger vor seiner Zahl; genau das wird
     # hier ausgenutzt.
     a_werte, b_werte = [], []
+    a_davor, b_davor = [], []
+    zahl_zuerst = False
     for stelle, wert, _, ende in gewaehlt:
         # Deutsch stellt den Traeger mal VOR die Zahl ("die ÖBB ... 78,2 %"),
         # mal UNMITTELBAR DAHINTER ("98 Frauen und 187 Männer"). Der
@@ -2061,6 +2161,16 @@ def zahlen_beider_seiten(a_woerter, b_woerter, summary_lc: str):
             a_werte.append(wert); continue
         if nach_b >= 0 and (nach_a < 0 or nach_b < nach_a):
             b_werte.append(wert); continue
+        # "55 % entfallen auf Kärnten, 61 % auf Tirol": Der Träger folgt im
+        # selben Satzteil, aber nicht unmittelbar. "Zuletzt davor genannt"
+        # gäbe die 61 Kärnten. Dann zählt die Zahl nicht, und in so einem
+        # Text auch keine andere, die nur nach "zuletzt davor" zugeordnet
+        # wäre (2.1.2027, dieselbe Ursache wie in
+        # _entity_percent_from_summary).
+        if _traeger_folgt_im_satzteil(summary_n, stelle, ende,
+                                      a_stellen + b_stellen) is not None:
+            zahl_zuerst = True
+            continue
         davor_a = [x for x in a_stellen if x < stelle]
         davor_b = [x for x in b_stellen if x < stelle]
         letzte_a = max(davor_a) if davor_a else None
@@ -2069,10 +2179,13 @@ def zahlen_beider_seiten(a_woerter, b_woerter, summary_lc: str):
             continue
         if letzte_b is None or (letzte_a is not None and letzte_a > letzte_b):
             if stelle - letzte_a <= 160:
-                a_werte.append(wert)
+                a_davor.append(wert)
         else:
             if stelle - letzte_b <= 160:
-                b_werte.append(wert)
+                b_davor.append(wert)
+    if not zahl_zuerst:
+        a_werte += a_davor
+        b_werte += b_davor
     if not a_werte or not b_werte:
         return None
     return (min(a_werte), max(a_werte)), (min(b_werte), max(b_werte)), einheit
@@ -3325,8 +3438,11 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                     # Lehre wie bei Pattern A (_summary_refutes_
                     # superlative): ein Confirm-Override muss prüfen,
                     # WEM die Summary den Wert zuschreibt.
-                    if _value_attributed_elsewhere(
-                            summary_lower, nm.start(), _e_claim_ents):
+                    if (_value_attributed_elsewhere(
+                            summary_lower, nm.start(), _e_claim_ents)
+                            or _wert_gehoert_folgendem_land(
+                                summary_lower, nm.start(), nm.end(),
+                                _e_claim_ents)):
                         continue
 
                     # Step 3: compare — summary number must plausibly
@@ -3617,6 +3733,7 @@ def apply_verdict_postprocessing(result, source_results, original_claim):
                     if _v is not None:
                         _g2_hits.append((_c, _v))
                 if (_g2_vb is not None and len(_g2_hits) == 1
+                        and len(_g2_hits[0][0]) > 3  # kein Kürzel
                         and _g2_hits[0][1] != _g2_vb):
                     _g2_a, _g2_va = _g2_hits[0]
                     _g2_true = ((_g2_va > _g2_vb) if _g2_dir_up

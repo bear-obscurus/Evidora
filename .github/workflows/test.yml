@@ -531,6 +531,10 @@ jobs:
     #                                  Wert, Pattern E verglich "über 50"
     #                                  (Alter) mit "365 Tagen"; beides drehte
     #                                  live Urteile um, 27.12.2026)
+    #   - test_zahl_vor_dem_namen     (G2 gab dem Parlament in "61 % dem
+    #                                  Parlament und 59 % der Regierung" die
+    #                                  59 und drehte live false auf true;
+    #                                  E, G, H und P ebenso, 2.1.2027)
     #   - test_feldzugriffe_services  (QA50I: wcag22.py las total_criteria,
     #                                  das #267 entfernt hatte — der Service
     #                                  lieferte '? Success Criteria' und das
@@ -992,6 +996,7 @@ jobs:
             tests/test_pattern_h_grenzwerte.py \
             tests/test_bedingung_kein_messwert.py \
             tests/test_zahlen_anderer_art.py \
+            tests/test_zahl_vor_dem_namen.py \
             tests/test_tippfehler_toleranz.py \
             tests/test_frontend_cache_header.py \
             tests/test_englisch_trigger.py \
@@ -1052,6 +1057,7 @@ jobs:
             tests/test_claim_speicher.py \
             tests/test_abstimmungstag.py \
             tests/test_ris_beschluss_jahr.py \
+            tests/test_ris_gesetzesnummern.py \
             tests/test_koffein_sichere_menge.py
 
   check-new-urls:
