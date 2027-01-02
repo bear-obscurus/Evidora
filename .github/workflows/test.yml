@@ -1051,7 +1051,8 @@ jobs:
             tests/test_bundesheer_budget.py \
             tests/test_claim_speicher.py \
             tests/test_abstimmungstag.py \
-            tests/test_ris_beschluss_jahr.py
+            tests/test_ris_beschluss_jahr.py \
+            tests/test_koffein_sichere_menge.py
 
   check-new-urls:
     name: New URLs in data/*.json must work
