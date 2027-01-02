@@ -17,6 +17,7 @@
         "datenstand": "DATENSTAND: Standard-Eurobarometer 106, Herbst 2026, Länderbericht Österreich vom 22.12.2026. Die Wellen erscheinen halbjährlich; spätere Wellen sind in diesem Fakt NICHT enthalten.",
         "kernsatz_fuer_synthesizer": "Im Herbst 2026 vertraut eine Mehrheit der Befragten in Österreich der EU (55 %). Im Frühjahr 2026 war es mit 49 % keine Mehrheit.",
         "verlauf_oesterreich": "Vertrauen in die EU, nur Österreich: Herbst 2024 51 %, Frühjahr 2025 55 %, Frühjahr 2026 49 %, Herbst 2026 55 %.",
+        "national_vs_eu": "Vergleich mit nationalen Institutionen im Herbst 2026 (Eurobarometer 106, nur Österreich): Die Österreicher vertrauen dem eigenen Parlament (61 %) und der eigenen Regierung (59 %) mehr als der EU (55 %).",
         "context": "Deskriptiv: gemessene Anteile, keine Bewertung der EU oder einer Regierung."
       },
       "context_notes": [
@@ -34,7 +35,7 @@
         [" der eu ", " die eu ", "europäische union", "europäischen union", "eu-vertrauen"],
         ["vertrauen", "vertraut", "misstrauen", "misstraut"]
       ],
-      "source_label": "Standard-Eurobarometer 106 (Herbst 2026), Länderbericht Österreich — Vertretung der Europäischen Kommission in Österreich",
+      "source_label": "Standard-Eurobarometer 106 (Herbst 2026), Länderbericht Österreich — Vertretung der Europäischen Kommission in Österreich; Parlament und Regierung: Volume A, Fragen QA6.7 und QA6.8",
       "source_url": "https://austria.representation.ec.europa.eu/news/eu-umfrage-gestiegenes-vertrauen-der-osterreichischen-bevolkerung-die-eu-2026-12-22_de",
       "secondary_url": "https://europa.eu/eurobarometer/surveys/detail/3683",
       "fetched_at_iso": "2026-12-27"
