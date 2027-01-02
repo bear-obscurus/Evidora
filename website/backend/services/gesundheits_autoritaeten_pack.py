@@ -24,6 +24,7 @@ Quellen-Mix:
   - WHO IARC (Krebsforschungs-Agentur) — bei Bewertungs-Uneinigkeit
     explizit benannt (Glyphosat, Aspartam)
   - EFSA + JECFA — bei EU-Lebensmittel-Themen mitzitiert
+  - EFSA + AGES — Koffein: sichere Tagesmenge und Einzeldosis
 
 Topics:
   - vaccines_autism_konsens (CDC: keine Verbindung)
@@ -33,6 +34,7 @@ Topics:
   - acrylamid_lebensmittel_konsens (BfR: Vorsorge-Minimierung)
   - mikroplastik_lebensmittel_konsens (BfR: keine etablierten Schäden, aber Datenlücken)
   - glyphosat_krebs_konsens (MIXED: IARC 2A vs EFSA/BfR/EPA)
+  - koffein_sichere_menge_konsens (EFSA: bis 400 mg am Tag, Schwangere bis 200 mg)
   - aspartam_krebs_konsens (MIXED: IARC 2B vs JECFA/BfR/EFSA)
   - bpa_babyflasche_konsens (EU-Verbot 2011, TDI 2023 abgesenkt)
   - vitaminpraeparate_krankheitspraevention_konsens (NIH + USPSTF: kein Routine-Vorteil)

@@ -418,6 +418,211 @@
       "secondary_url": "https://www.iarc.who.int/featured-news/media-centre-iarc-news-glyphosate/"
     },
     {
+      "id": "efsa_koffein_menge_2015",
+      "topic": "koffein_sichere_menge_konsens",
+      "scope": "Koffein: bis zu welcher Menge am Tag und auf einmal es als unbedenklich gilt (Erwachsene, Schwangere, Kinder und Jugendliche)",
+      "year": 2015,
+      "headline": "Koffein gilt für gesunde Erwachsene bis 400 mg am Tag und bis 200 mg auf einmal als unbedenklich, größere Mengen nicht mehr. Schwangere: bis 200 mg am Tag",
+      "data": {
+        "kernsatz_fuer_synthesizer": "Die EFSA sieht für gesunde Erwachsene bis 400 mg Koffein am Tag, über den Tag verteilt, keine Bedenken. Für mehr als 400 mg am Tag gilt das nicht: Die Aussage, eine größere Menge sei sicher oder unbedenklich, trifft nicht zu. Die AGES rät, die Höchstmenge nicht zu überschreiten.",
+        "folgen_bei_zu_viel": "Herzklopfen, Unruhe, Schlaflosigkeit, Angst, Übelkeit, Herzrhythmusstörungen (AGES, FDA). Rund 1.200 mg, rasch aufgenommen, können Krampfanfälle auslösen (FDA).",
+        "in_tassen": "400 mg sind rund 4 Tassen Filterkaffee (je 200 ml, 90 mg) oder 5 Espressi (je 60 ml, 80 mg). Energydrink (250 ml) 80 mg, Schwarztee (220 ml) 50 mg, Cola (355 ml) 40 mg.",
+        "schwangerschaft_und_stillzeit": "bis 200 mg am Tag, rund 2 Tassen Kaffee.",
+        "kinder_und_jugendliche": "Richtwert 3 mg je kg Körpergewicht am Tag, vom Wert für Erwachsene übertragen, weil eigene Daten nicht ausreichen.",
+        "context": "Gezählt wird Koffein aus allen Quellen zusammen: Kaffee, Tee, Cola, Energydrinks, Tabletten. Die Werte gelten für Gesunde, Krankheiten und Medikamente hat die EFSA nicht bewertet. Schon 100 mg kurz vor dem Schlafengehen können den Schlaf stören."
+      },
+      "context_notes": [
+        "Die Angaben je Tasse sind Richtwerte, der Gehalt schwankt je nach Sorte und Zubereitung."
+      ],
+      "claim_phrasings_handled": [
+        "Auch 900 Milligramm Koffein am Tag sind für gesunde Erwachsene sicher",
+        "400 mg Koffein am Tag sind unbedenklich",
+        "Wie viel Koffein am Tag ist noch gesund?",
+        "Ab wann ist Koffein gefährlich?",
+        "Kann man an einer Überdosis Koffein sterben?",
+        "Sind fünf Tassen Kaffee am Tag zu viel?",
+        "Vier Häferl Kaffee am Tag schaden nicht",
+        "Ist zu viel Kaffee ungesund?",
+        "Wie viele Tassen Kaffee darf man trinken?",
+        "Darf man in der Schwangerschaft Kaffee trinken?",
+        "Energydrinks sind für Kinder unbedenklich",
+        "Mein Sohn trinkt jeden Tag Energydrinks, ist das schlimm?"
+      ],
+      "trigger_keywords": [
+        "zu viel kaffee",
+        "zuviel kaffee",
+        "zu viel koffein",
+        "zuviel koffein",
+        "zu viel espresso",
+        "zu viele energydrinks",
+        "zu viele energy drinks"
+      ],
+      "trigger_composite": [
+        [
+          " koffein",
+          " coffein",
+          " kaffee ",
+          "filterkaffee",
+          "espresso",
+          "espressi",
+          "cappuccino",
+          "energydrink",
+          "energy drink"
+        ],
+        [
+          " mg ",
+          "milligramm",
+          "tasse",
+          "häferl",
+          "am tag",
+          "pro tag",
+          "jeden tag",
+          "täglich",
+          "wie viel",
+          "wieviel",
+          "großen mengen",
+          "hohen mengen",
+          "jeder menge"
+        ],
+        [
+          "sicher",
+          "bedenklich",
+          "gesund",
+          "schädlich",
+          "schadet",
+          "schaden",
+          "gefährlich",
+          "harmlos",
+          "schlimm",
+          "ungsund",
+          "sorgen machen",
+          "verträgt",
+          "vertragen",
+          "verträglich",
+          "zu viel",
+          "zuviel",
+          "in ordnung",
+          "kein problem",
+          " ok ",
+          "okay"
+        ]
+      ],
+      "trigger_all": [
+        [
+          [
+            " koffein",
+            " coffein"
+          ],
+          [
+            "bedenklich",
+            "schädlich",
+            "gefährlich",
+            "harmlos",
+            "giftig",
+            "vergift",
+            "tödlich",
+            "überdosis",
+            "höchstmenge",
+            "höchstdosis",
+            "obergrenze",
+            "grenzwert",
+            "tagesdosis",
+            "tagesmenge"
+          ]
+        ],
+        [
+          [
+            " koffein",
+            " coffein",
+            " kaffee ",
+            "espresso",
+            "energydrink",
+            "energy drink"
+          ],
+          [
+            " mg ",
+            "milligramm",
+            "tasse",
+            "häferl",
+            "wie viel",
+            "wieviel"
+          ],
+          [
+            " darf ",
+            " dürfen ",
+            "höchstens",
+            "maximal",
+            "empfohlen",
+            "empfiehlt",
+            "erlaubt"
+          ]
+        ],
+        [
+          [
+            " koffein",
+            " coffein",
+            " kaffee ",
+            "espresso",
+            "energydrink",
+            "energy drink"
+          ],
+          [
+            "schwanger",
+            "stillzeit",
+            "stillende",
+            "ungeboren"
+          ]
+        ],
+        [
+          [
+            " koffein",
+            " coffein",
+            "energydrink",
+            "energy drink"
+          ],
+          [
+            " kind ",
+            " kinder ",
+            " kindern ",
+            "jugendlich",
+            "teenager",
+            "schüler"
+          ],
+          [
+            "sicher",
+            "bedenklich",
+            "gesund",
+            "schädlich",
+            "schadet",
+            "schaden",
+            "gefährlich",
+            "harmlos",
+            "schlimm",
+            "geeignet",
+            "trink"
+          ]
+        ],
+        [
+          [
+            " kaffee "
+          ],
+          [
+            " kind ",
+            " kinder ",
+            " kindern ",
+            "jugendlich",
+            "teenager"
+          ],
+          [
+            "trink"
+          ]
+        ]
+      ],
+      "source_label": "EFSA 2015 (Scientific Opinion on the safety of caffeine) + AGES (Koffein) + FDA",
+      "source_url": "https://www.efsa.europa.eu/en/topics/topic/caffeine",
+      "secondary_url": "https://www.ages.at/mensch/ernaehrung-lebensmittel/rueckstaende-kontaminanten-von-a-bis-z/koffein"
+    },
+    {
       "id": "bfr_aspartam_2026",
       "topic": "aspartam_krebs_konsens",
       "scope": "Aspartam (Süßstoff) und Krebsrisiko",
