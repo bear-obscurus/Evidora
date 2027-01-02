@@ -12,7 +12,7 @@ Topics (10):
     Mokrysz 2016 Reanalyse, Lorenzetti 2019)
   - mikrodosing_lsd_psilocybin_mythos (FALSE — Szigeti 2021 eLife
     Self-Blinding RCT, Polito 2021)
-  - energy_drinks_herz_mythos (NUANCED — EFSA 2015, Higgins 2010,
+  - energy_drinks_herz_mythos (NUANCED — EFSA 2015, BfR 2026,
     AAP gegen Pediatrie-Konsum)
   - alkohol_rotwein_herz_mythos (FALSE — WHO 2023, GBD 2016 Lancet
     2018, Stockwell 2016 Sick-Quitter-Bias)
@@ -33,7 +33,7 @@ Quellen-Mix: NIDA (US National Institute on Drug Abuse), EMCDDA
 (European Monitoring Centre Drugs Drug Addiction), EFSA, FDA, CDC,
 WHO, Cochrane Reviews, AHA, AAP, NCCIH, BfR, RKI, NICE Guidelines,
 Lancet GBD 2016 + 2018, NEJM, JAMA, peer-reviewed Studien (Meier
-PNAS, Szigeti eLife, Higgins Mayo Clinic, Stockwell J Stud Alcohol,
+PNAS, Szigeti eLife, Stockwell J Stud Alcohol,
 Sevigny meta-analyse, Bonn-Miller JAMA, Veltri review, Wong Drug
 Alcohol Depend, Wang JAMA Pediatrics).
 

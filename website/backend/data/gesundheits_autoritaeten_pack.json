@@ -449,6 +449,7 @@
         "Mein Sohn trinkt jeden Tag Energydrinks, ist das schlimm?",
         "Eine kleine Dose Energydrink überschreitet den Koffein-Richtwert für ein Kind mit 40 kg",
         "Ein Energydrink ist für ein Volksschulkind zu viel",
+        "Ein halber Liter Energydrink ist für einen Zehnjährigen zu viel",
         "Wie viel Koffein verträgt ein Kind?",
         "Vier Tassen Kaffee am Tag liegen über dem Richtwert"
       ],
@@ -694,6 +695,10 @@
             "jugendliche zu viel",
             "schüler zu viel",
             "teenager zu viel",
+            "jährigen zu viel",
+            "jährige zu viel",
+            "sohn zu viel",
+            "tochter zu viel",
             "nichts für",
             "nicht für",
             "zu stark",
