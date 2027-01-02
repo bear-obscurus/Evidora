@@ -338,8 +338,9 @@ _EU_BESCHLUESSE_TERMS = norm_terme(
     "eu ai act", "ai act", "eu-ki-verordnung", "ki-verordnung eu",
     "eu-taxonomie", "eu taxonomie",
     "atomstrom eu-taxonomie", "atomstrom nachhaltig",
-    "csddd", "lieferketten-richtlinie", "eu-lieferketten",
-    "lieferkettengesetz eu",
+    "csddd", "cs3d", "lieferketten-richtlinie", "lieferkettenrichtlinie",
+    "eu-lieferketten", "lieferkettengesetz eu",
+    "sorgfaltspflichten-richtlinie", "sorgfaltspflichtenrichtlinie",
     "recht auf reparatur", "eu-reparatur",
     "eu-plastiksteuer", "plastiksteuer eu",
     "eu-methan", "methan-verordnung",
@@ -364,9 +365,32 @@ _EU_BESCHLUESSE_TERMS = norm_terme(
 )
 
 
+_LIEFERKETTENGESETZ = norm_terme("lieferkettengesetz", "lieferketten-gesetz")
+_EU_BEZUG = norm_terme(" eu ", "europäisch", "europaparlament", "brüssel")
+# Das deutsche Gesetz (LkSG) und das österreichische Volksbegehren von 2023
+# heißen gleich, haben aber andere Schwellen und Zahlen.
+_ANDERES_LIEFERKETTENGESETZ = norm_terme("lksg", "volksbegehren", "deutsch", "schweiz")
+
+
+def _meint_eu_lieferkettengesetz(claim_lc: str) -> bool:
+    """„Lieferkettengesetz“ ohne Zusatz meint in Österreich das der EU.
+
+    Im RIS trägt kein Bundesgesetz das Wort im Titel (2.1.2027). Nur wenn der
+    Claim erkennbar ein anderes meint (Deutschland, Schweiz, Volksbegehren),
+    muss die EU ausdrücklich dastehen.
+    """
+    if not any(t in claim_lc for t in _LIEFERKETTENGESETZ):
+        return False
+    mit_rand = wortgrenzen_fassung(claim_lc)
+    if any(trifft_mit_wortgrenze(claim_lc, mit_rand, t) for t in _EU_BEZUG):
+        return True
+    return not (any(t in claim_lc for t in _ANDERES_LIEFERKETTENGESETZ)
+                or _has_de_context(claim_lc))
+
+
 def _claim_mentions_eu_beschluesse(claim_lc: str) -> bool:
     has_term = any(_flexion_trifft(claim_lc, t) for t in _EU_BESCHLUESSE_TERMS)
-    if has_term:
+    if has_term or _meint_eu_lieferkettengesetz(claim_lc):
         return True
     # Composite: 'EU' + Verordnung/Richtlinie + 2024/2025/2026
     has_eu = any(_flexion_trifft(claim_lc, t) for t in ("eu-verordnung", "eu-richtlinie",
@@ -1079,6 +1103,9 @@ def _build_eu_beschluesse_results(fact: dict, claim_lc: str) -> list[dict]:
             ("atomstrom", "eu_taxonomie"),
             ("csddd", "eu_csrd"),
             ("lieferketten", "eu_csrd"),
+            ("cs3d", "eu_csrd"),
+            ("sorgfaltspflichtenrichtlinie", "eu_csrd"),
+            ("sorgfaltspflichten richtlinie", "eu_csrd"),
             ("recht auf reparatur", "eu_recht"),
             ("plastiksteuer", "eu_plastik"),
             ("methan", "eu_methan"),
@@ -1104,7 +1131,7 @@ def _build_eu_beschluesse_results(fact: dict, claim_lc: str) -> list[dict]:
                 f"Kerninhalt: {b.get('kerninhalt', '')}"
             ),
             "description": " ".join(fact.get("context_notes") or []),
-            "url": src, "source": label,
+            "url": b.get("url") or src, "source": label,
         })
 
     # Übersichts-Eintrag immer dazu
