@@ -14,8 +14,8 @@ Gelesen am 2.1.2027:
 - Killer 2014, https://doi.org/10.1371/journal.pone.0084154: drei Tage je Phase plus
   Kontrolltag, im Mittel 308 mg (204,4 bis 453,0), Universität Birmingham, Gewöhnung
   kann nach 4 Tagen ohne Koffein verschwinden, harntreibend ab 500 mg.
-- BfR, Stellungnahme 018/2019: nach 1 Liter Energy-Drink Herzklopfen und EKG-Änderungen.
-- Higgins 2010, https://doi.org/10.4065/mcp.2010.0381: Nebenwirkungen über 200 mg.
+- BfR, Stellungnahme 037/2026 (aktualisiert 018/2019): nach rund 1 Liter Energy-Drink
+  Herzklopfen und EKG-Änderungen.
 - Poole 2017, https://doi.org/10.1136/bmj.j5024: größter Nutzen bei 3 bis 4 Tassen.
 - Jagim 2019, https://doi.org/10.3390/nu11020254: Pre-Workout-Pulver 254 mg im Mittel.
 
@@ -146,10 +146,10 @@ def test_schwelle_fuer_das_herz():
     fakt = _fakt(ENERGYDRINK)
     text = json.dumps(fakt, ensure_ascii=False)
     assert ">500 mg" not in text and ">5 Dosen" not in text
-    liter, mg = _zahlen(r"ab (\d) Liter auf einmal, (\d+) mg Koffein", fakt["headline"])
+    liter, mg = _zahlen(r"nach rund (\d) Liter auf einmal \((\d+) mg Koffein\)", fakt["headline"])
     assert mg == liter * 4 * ENERGY
-    assert "BfR 2019" in fakt["headline"]
-    assert "(a) mehr als 200 mg Koffein," in fakt["data"]["higgins_2010_review"]
+    assert "BfR 2026" in fakt["headline"]
+    assert "Bis 200 mg Koffein auf einmal" in fakt["data"]["bfr_2026_stellungnahme"]
 
 
 @pytest.mark.parametrize("pack_topic, feld, muster", [

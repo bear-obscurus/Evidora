@@ -128,22 +128,21 @@
     },
     {
       "topic": "energy_drinks_herz_mythos",
-      "headline": "Energy-Drinks (mit hohen Koffein-Dosen 80-300 mg pro Dose plus Taurin/Inositol/B-Vitamine) sind bei moderatem Konsum für gesunde Erwachsene unbedenklich; bei hohem Konsum (ab 1 Liter auf einmal, 320 mg Koffein) und Vorerkrankungen kardiale Komplikationen dokumentiert (EFSA 2015, BfR 2019, Higgins 2010)",
-      "year": 2024,
+      "headline": "Energy-Drinks (mit hohen Koffein-Dosen 80-300 mg pro Dose plus Taurin/Inositol/B-Vitamine) sind bei moderatem Konsum für gesunde Erwachsene unbedenklich; nach rund 1 Liter auf einmal (320 mg Koffein) traten in Studien Herzklopfen und EKG-Veränderungen auf, bei Herzkranken kann schon weniger riskant sein (EFSA 2015, BfR 2026)",
+      "year": 2026,
       "source_url": "https://www.efsa.europa.eu/en/efsajournal/pub/4102",
-      "secondary_url": "https://www.heart.org/en/healthy-living/healthy-eating/eat-smart/nutrition-basics/caffeine-and-heart-disease",
-      "source_label": "EFSA Scientific Opinion on Caffeine 2015 + BfR Stellungnahme 018/2019 + American Heart Association + Higgins 2010 Mayo Clinic Proceedings + AAP Pediatrics",
+      "secondary_url": "https://www.bfr.bund.de/stellungnahme/energydrinks-bfr-aktualisiert-bewertung-der-gesundheitlichen-risiken-fuer-kinder-und-jugendliche-bei-akutem-und-chronischem-verzehr/",
+      "source_label": "EFSA Scientific Opinion on Caffeine 2015 + BfR Stellungnahme 037/2026 + AAP Pediatrics",
       "data": {
-        "kernsatz_fuer_synthesizer": "WICHTIG: Die These Energy-Drinks sind harmlos ist FALSE; die These Energy-Drinks verursachen Herzinfarkt bei jedem Konsum ist auch FALSE. Korrekte Position: EFSA 2015: für gesunde Erwachsene unbedenklich sind bis 400 mg Koffein/Tag aus allen Quellen (5 Energy-Drinks 250 ml mit je 80 mg) bzw. bis 200 mg auf einmal (2 Dosen). ABER: Bei hohen Konsum-Dosen (ab 1 Liter auf einmal), bei Kombination mit Alkohol, bei Vorerkrankungen (Long-QT-Syndrom, hypertrophe Kardiomyopathie, Herzrhythmusstörungen) sind kardiale Komplikationen dokumentiert. Higgins JP et al. 2010 Mayo Clin Proc systematic review: Fall-Berichte von Tachykardie, Vorhofflimmern, plötzlichem Herztod nach Energy-Drink-Konsum, primär bei jungen Männern mit Pre-existing Conditions. Pädiatrisch: American Academy of Pediatrics empfiehlt KEINE Energy-Drinks für Kinder/Jugendliche. EFSA gibt für Kinder Empfehlung 3 mg Koffein/kg Körpergewicht/Tag — bei einem 40-kg-Kind also 120 mg: EINE Energy-Drink-Dose 250 ml (80 mg) liegt darunter, zwei Dosen oder eine 500-ml-Dose (160 mg) übersteigen das. Energy-Drinks sind also weder pauschal harmlos noch pauschal gefährlich, sondern dosen-, alters- und vorerkrankungs-abhängig.",
+        "kernsatz_fuer_synthesizer": "WICHTIG: Die These Energy-Drinks sind harmlos ist FALSE; die These Energy-Drinks verursachen Herzinfarkt bei jedem Konsum ist auch FALSE. Korrekte Position: EFSA 2015: für gesunde Erwachsene unbedenklich sind bis 400 mg Koffein/Tag aus allen Quellen (5 Energy-Drinks 250 ml mit je 80 mg) bzw. bis 200 mg auf einmal (2 Dosen). ABER laut BfR 2026: Nach rund 1 Liter auf einmal bekamen einige gesunde junge Erwachsene Herzklopfen oder Kurzatmigkeit, in drei von vier Studien veränderte sich das EKG (längere QTc-Zeit). Bei angeborenem Long-QT-Syndrom kann schon eine moderate Menge riskant sein. Fallberichte nennen Herzrhythmusstörungen, Infarkt und Herzstillstand, beweisen aber nicht, dass der Energy-Drink die Ursache war. Pädiatrisch: American Academy of Pediatrics empfiehlt KEINE Energy-Drinks für Kinder/Jugendliche. EFSA gibt für Kinder Empfehlung 3 mg Koffein/kg Körpergewicht/Tag — bei einem 40-kg-Kind also 120 mg: EINE Energy-Drink-Dose 250 ml (80 mg) liegt darunter, zwei Dosen oder eine 500-ml-Dose (160 mg) übersteigen das. Energy-Drinks sind also weder pauschal harmlos noch pauschal gefährlich, sondern dosen-, alters- und vorerkrankungs-abhängig.",
         "efsa_2015_opinion": "EFSA Panel on Dietetic Products, Nutrition and Allergies. Scientific Opinion on the safety of caffeine. EFSA Journal 2015;13(5):4102. Unbedenkliche Aufnahmemengen (kein Tolerable Upper Intake Level, der lässt sich laut EFSA für Koffein nicht ableiten, weil es kein essenzieller Nährstoff ist): Erwachsene bis 400 mg Koffein/Tag bzw. 5,7 mg/kg KG/Tag, Einzeldosis bis 200 mg (ca. 3 mg/kg). Schwangere: bis 200 mg/Tag. Kinder/Jugendliche: 3 mg/kg KG/Tag, vom Wert für Erwachsene übertragen, weil eigene Daten nicht ausreichen. Bei Energy-Drinks zusätzlich Sorge wegen Kombi-Effekten Koffein + Taurin + Glucuronolacton, aber EFSA-Bewertung: in üblichen Mengen ändern sie nichts an der Sicherheit von Einzeldosen bis 200 mg Koffein.",
-        "higgins_2010_review": "Higgins JP, Tuttle TD, Higgins CL. Energy beverages: content and safety. Mayo Clin Proc 2010;85:1033-1041. Systematic review von case-reports + Fallserien. Befunde: dokumentierte Fälle Tachyarrhythmien (Vorhofflimmern, ventrikuläre Tachykardie), Hypertensive-Krisen, in Einzelfällen plötzlicher Herztod (in den meisten Fällen mit Pre-existing kardialer Erkrankung wie Long-QT, hypertropher Kardiomyopathie). Wichtige Risiko-Konstellationen: (a) mehr als 200 mg Koffein, (b) Kombination mit Alkohol, (c) körperliche Belastung (Sport), (d) Pre-existing kardiale Erkrankung.",
-        "pediatric_kontext": "AAP (American Academy of Pediatrics) Empfehlung: keine Energy-Drinks für Kinder und Jugendliche unter 18. Begründung: höhere Koffein-Sensitivität, kleinere Körpermasse, häufigere Konsumkombination mit Sport, unzureichende Selbsteinschätzung der Toleranz. RKI/BfR DE: ähnliche Position. EU-Verordnung 1169/2011 Lebensmittel-Information: Energy-Drinks müssen Hinweis Erhöhter Koffeingehalt; für Kinder und Schwangere oder Stillende nicht empfohlen tragen.",
+        "bfr_2026_stellungnahme": "BfR-Stellungnahme 037/2026 vom 7.7.2026, aktualisiert die Stellungnahme 018/2019. Bis 200 mg Koffein auf einmal aus Energy-Drinks sind bei gesunden Erwachsenen keine Beeinträchtigungen zu erwarten. Bei größeren Mengen bekamen einige Herzklopfen, Herzrasen, Kurzatmigkeit, schwere Übelkeit, Angst und Nervosität, vermutlich vor allem durch das Koffein. Jugendliche von 15 bis 18 Jahren mit mindestens einem Jahr hohem Konsum (EDKAR-Studie): keine negativen Auswirkungen auf die gemessenen Herzwerte, aber knapp die Hälfte berichtete von Beschwerden wie Herzrasen. Fallberichte (u. a. Vorhofflimmern, Kammerflimmern, Infarkt, Herzstillstand) belegen laut BfR keine Ursache. Ihre Zahl gibt Anlass zur Sorge, vor allem bei exzessivem Konsum zusammen mit viel Alkohol oder Vorerkrankungen.",
+        "pediatric_kontext": "AAP (American Academy of Pediatrics) Empfehlung: keine Energy-Drinks für Kinder und Jugendliche unter 18. Begründung: höhere Koffein-Sensitivität, kleinere Körpermasse, häufigere Konsumkombination mit Sport, unzureichende Selbsteinschätzung der Toleranz. BfR 2026: Bis 3 mg Koffein je kg gibt es bei Kindern keine Hinweise auf Beeinträchtigungen, die Datenlage ist aber schwach. Riskant ist vor allem übermäßiger Konsum. EU-Verordnung 1169/2011 Lebensmittel-Information: Energy-Drinks müssen Hinweis Erhöhter Koffeingehalt; für Kinder und Schwangere oder Stillende nicht empfohlen tragen.",
         "alkohol_kombination": "Alkohol + Energy-Drinks: Koffein maskiert subjektive Alkohol-Wirkung (Müdigkeit, Sedierung), führt zu höherem Alkohol-Konsum + längerem Konsum. Studies (Marczinski 2011, McKetin 2015): erhöhtes Risiko für Risiko-Verhalten, höhere Blutalkohol-Werte als bei Alkohol allein. EU-Hinweis-Pflicht für Mixgetränke berücksichtigt das.",
         "monstertruck_red_bull_kontext": "Markt-spezifische Daten: Red Bull (250 ml) hat 80 mg Koffein, Monster (500 ml) hat 160 mg, Bang (473 ml, US-Dose) hat 300 mg. Wenn Marketing 200 mg Koffein als positive Eigenschaft präsentiert, ist das genau die EFSA-Einzeldosis-Grenze. Pre-Workout-Pulver enthalten im Mittel rund 250 mg pro Portion (Jagim 2019, Nutrients, 100 Produkte) — das liegt darüber.",
         "context": "Energy-Drinks-Diskussion ist politisch polarisiert. EU-Schweden hat 2009 Verkauf an unter-15-Jährige verboten, Litauen 2014, Lettland 2016. DE/AT keine Altersgrenze, aber Hinweis-Pflicht. Faktencheck-relevant: Aussagen wie Energy-Drinks sind genauso schädlich wie Drogen sind übertrieben; Aussagen Energy-Drinks sind völlig harmlos auch falsch. Korrekt: dosen- und altersabhängige Bewertung."
       },
       "context_notes": [
-        "Sangaroon 2022 Cureus Case-Report: 24-jähriger Mann, plötzlicher Herztod nach Pre-Workout-Energy-Drink-Konsum + Sport. Autopsie: hypertrophe Kardiomyopathie, vorher nicht diagnostiziert. Beispiel für Hochrisiko-Konstellation: vorher unbekannte kardiale Erkrankung + intensives Sport + hohe Koffein-Dosis.",
         "Differenzierung Kaffee vs. Energy-Drink: 1 Standard-Espresso (60 ml) ca. 80 mg Koffein, 1 Filterkaffee (200 ml) ca. 90 mg. Energy-Drinks sind kein Übermaß im Vergleich zu mehrfach getrunkenem Kaffee, aber: Energy-Drinks werden oft schneller getrunken, mit Alkohol kombiniert, und enthalten zusätzlichen Zucker (10-15g/100ml).",
         "Empfehlung praktisch: Erwachsene gesund 1-2 Energy-Drinks/Tag in Ordnung; Kinder/Schwangere keine; bei kardialen Vorerkrankungen ärztliche Rücksprache; nicht mit Alkohol kombinieren; nicht direkt vor extremem Sport."
       ],
@@ -151,7 +150,11 @@
         "Energy-Drinks sind völlig harmlos",
         "Ein Schluck Red Bull führt zum Herzinfarkt",
         "Energy-Drinks sind so gefährlich wie Drogen",
-        "Monster Energy ist schlechter als Kaffee"
+        "Monster Energy ist schlechter als Kaffee",
+        "Kann man von Energydrinks sterben?",
+        "Von Energydrinks bekommt man Vorhofflimmern",
+        "Mein Sohn hat nach drei Energydrinks Herzrasen bekommen",
+        "Energydrinks verändern das EKG"
       ],
       "trigger_composite": [
         [
@@ -191,6 +194,43 @@
           ],
           [
             "kaffe"
+          ]
+        ],
+        [
+          [
+            "energy-drink",
+            "energy drink",
+            "energydrink"
+          ],
+          [
+            "flimmern",
+            "tödlich",
+            "sterben",
+            " stirbt ",
+            "gestorben",
+            " ekg ",
+            "riskant"
+          ]
+        ],
+        [
+          [
+            "red bull",
+            "monster energy"
+          ],
+          [
+            "trink",
+            "trank",
+            "getrunken",
+            " dose"
+          ],
+          [
+            "flimmern",
+            "tödlich",
+            "sterben",
+            " stirbt ",
+            "gestorben",
+            " ekg ",
+            "riskant"
           ]
         ]
       ]
