@@ -94,7 +94,7 @@ def test_beleg_fuehrt_zur_geltenden_fassung():
 
 
 def test_andere_beschluesse_behalten_ihren_link():
-    r = asyncio.run(D.search_dach_factbook({"claim": "EU Plastiksteuer"}))["results"]
+    r = asyncio.run(D.search_dach_factbook({"claim": "EU Methan-Verordnung"}))["results"]
     assert r[0]["url"] == FAKT["source_url"]
 
 

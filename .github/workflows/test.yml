@@ -535,6 +535,10 @@ jobs:
     #                                  Beschäftigte, 1,5 Mrd. Euro, ab
     #                                  26.7.2029; Österreich hat sich im Rat
     #                                  enthalten, 2.1.2027)
+    #   - test_eu_beschluesse_stand    (AI Act: Hochrisiko-Regeln erst ab
+    #                                  2.12.2027; Österreich stimmte für die
+    #                                  Renaturierung; Plastik-Beitrag 176
+    #                                  statt 220 Mio. Euro, 2.1.2027)
     #   - test_feldzugriffe_services  (QA50I: wcag22.py las total_criteria,
     #                                  das #267 entfernt hatte — der Service
     #                                  lieferte '? Success Criteria' und das
@@ -1054,6 +1058,7 @@ jobs:
             tests/test_eurobarometer_welle_106.py \
             tests/test_bundesheer_budget.py \
             tests/test_lieferkettengesetz_csddd.py \
+            tests/test_eu_beschluesse_stand.py \
             tests/test_claim_speicher.py \
             tests/test_abstimmungstag.py \
             tests/test_ris_beschluss_jahr.py \

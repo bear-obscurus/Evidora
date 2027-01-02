@@ -335,7 +335,7 @@ def _claim_mentions_dach_pensions(claim_lc: str) -> bool:
 
 
 _EU_BESCHLUESSE_TERMS = norm_terme(
-    "eu ai act", "ai act", "eu-ki-verordnung", "ki-verordnung eu",
+    "eu ai act", "ai act", "ki-verordnung", "ki-gesetz",
     "eu-taxonomie", "eu taxonomie",
     "atomstrom eu-taxonomie", "atomstrom nachhaltig",
     "csddd", "cs3d", "lieferketten-richtlinie", "lieferkettenrichtlinie",
@@ -344,7 +344,7 @@ _EU_BESCHLUESSE_TERMS = norm_terme(
     "recht auf reparatur", "eu-reparatur",
     "eu-plastiksteuer", "plastiksteuer eu",
     "eu-methan", "methan-verordnung",
-    "eu-renaturierung", "renaturierungsverordnung",
+    "eu-renaturierung", "renaturierungsverordnung", "renaturierungsgesetz",
     "nature restoration law",
     "eu-verordnung 2024", "eu-richtlinie 2024",
     # EU-Asyl- und Migrationspakt (steht im Datenfile, fehlte im Trigger)
@@ -1098,7 +1098,8 @@ def _build_eu_beschluesse_results(fact: dict, claim_lc: str) -> list[dict]:
         # Match auf id oder name-Substring
         for trigger_kw in (
             ("ai act", "eu_ai_act"),
-            ("ki-verordnung", "eu_ai_act"),
+            ("ki verordnung", "eu_ai_act"),
+            ("ki gesetz", "eu_ai_act"),
             ("taxonomie", "eu_taxonomie"),
             ("atomstrom", "eu_taxonomie"),
             ("csddd", "eu_csrd"),
