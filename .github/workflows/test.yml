@@ -1050,7 +1050,8 @@ jobs:
             tests/test_eurobarometer_welle_106.py \
             tests/test_bundesheer_budget.py \
             tests/test_claim_speicher.py \
-            tests/test_abstimmungstag.py
+            tests/test_abstimmungstag.py \
+            tests/test_ris_gesetzesnummern.py
 
   check-new-urls:
     name: New URLs in data/*.json must work
