@@ -314,14 +314,14 @@
       "headline": "Kaffee dehydriert NICHT — moderate Diurese kompensiert durch Wasser-Anteil, Netto-Effekt: positiv für Flüssigkeitshaushalt",
       "data": {
         "kernsatz_fuer_synthesizer": "WICHTIG: Die These 'Kaffee dehydriert den Körper' ist MOSTLY_FALSE. Studien (Killer et al. 2014, PLoS One; EFSA-Position 2015): Bei moderatem Konsum (bis 4 Tassen/Tag, ca. 400 mg Koffein) ist die diuretische Wirkung NICHT stärker als bei Wasser. Netto-Flüssigkeits-Bilanz: positiv. Empfehlung 'pro Tasse Kaffee ein Glas Wasser zusätzlich' ist faktisch nicht mehr nötig.",
-        "killer_2014": "Killer et al., Loughborough University (PLoS One 2014): randomisiertes Cross-Over-Design, 50 Männer, 4 Tassen Kaffee vs 4 Tassen Wasser pro Tag über 3 Tage. Hydratations-Marker (Urin-Osmolalität, Plasma-Volumen, Körpergewicht) zeigten KEINE signifikanten Unterschiede.",
+        "killer_2014": "Killer et al., University of Birmingham (PLoS One 2014): randomisiertes Cross-Over-Design, 50 Männer, 4 Tassen Kaffee (im Mittel 308 mg Koffein) vs 4 Tassen Wasser pro Tag über 3 Tage. Hydratations-Marker (Urin-Osmolalität, Gesamtkörperwasser, Körpergewicht) zeigten KEINE signifikanten Unterschiede.",
         "efsa_position_2015": "EFSA Scientific Opinion (2015): tägliche Koffein-Aufnahme bis 400 mg (= ca. 4 Tassen Kaffee) ist für gesunde Erwachsene unbedenklich. Hydratations-Wirkung ist neutral bis positiv.",
-        "diuretisch_aber_kompensiert": "Koffein hat tatsächlich diuretische Wirkung (Adenosin-Rezeptor-Blockade in den Nieren), die zu erhöhter Urin-Produktion führt — aber NUR bei Erst-Konsumenten. Regelmäßige Kaffee-Trinker entwickeln Toleranz binnen 4-5 Tagen.",
-        "ausnahme_hochdosis": "Sehr hohe Dosen (>500 mg/Tag, ca. 5+ Tassen Kaffee oder Energydrinks) können bei Erst-Konsumenten zu mehr Urin-Verlust führen als Flüssigkeits-Aufnahme. Bei chronisch Konsumierenden: Toleranz ausgleichend.",
+        "diuretisch_aber_kompensiert": "Koffein hat tatsächlich diuretische Wirkung (Adenosin-Rezeptor-Blockade in den Nieren), die zu erhöhter Urin-Produktion führt — aber vor allem bei Menschen, die kein Koffein gewohnt sind. Regelmäßige Kaffee-Trinker haben eine Toleranz; sie kann nach 4 Tagen ohne Koffein wieder verschwinden.",
+        "ausnahme_hochdosis": "Sehr hohe Dosen (>500 mg/Tag, ab ca. 6 Tassen Filterkaffee oder 7 Energydrinks je 250 ml) können bei Erst-Konsumenten zu mehr Urin-Verlust führen als Flüssigkeits-Aufnahme. Bei chronisch Konsumierenden: Toleranz ausgleichend.",
         "context": "Kaffee zählt zur Tages-Flüssigkeits-Bilanz. WHO empfiehlt 1,5-2 L Tag, davon kann ein guter Teil Tee, Kaffee, Saft, Suppe sein. Die alte 'reines Wasser nur'-Empfehlung ist überholt."
       },
       "context_notes": [
-        "Kinder + Schwangere + Herz-Patienten: niedrigere Koffein-Toleranz, Empfehlung <200 mg/Tag (Schwangerschaft) bzw. weniger.",
+        "Kinder + Schwangere + Herz-Patienten: niedrigere Koffein-Toleranz, Empfehlung bis 200 mg/Tag (Schwangerschaft) bzw. weniger.",
         "Schwarzer Tee + Cola enthalten ebenfalls Koffein — gleiche Hydratations-Logik.",
         "Espresso vs Filter-Kaffee: ähnlicher Koffein-Gehalt pro Portion (Espresso konzentrierter, aber kleineres Volumen)."
       ],
