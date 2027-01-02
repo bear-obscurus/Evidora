@@ -428,8 +428,8 @@
         "folgen_bei_zu_viel": "Herzklopfen, Unruhe, Schlaflosigkeit, Angst, Übelkeit, Herzrhythmusstörungen (AGES, FDA). Rund 1.200 mg, rasch aufgenommen, können Krampfanfälle auslösen (FDA).",
         "in_tassen": "400 mg sind rund 4 Tassen Filterkaffee (je 200 ml, 90 mg) oder 5 Espressi (je 60 ml, 80 mg). Energydrink (250 ml) 80 mg, Schwarztee (220 ml) 50 mg, Cola (355 ml) 40 mg.",
         "schwangerschaft_und_stillzeit": "bis 200 mg am Tag, rund 2 Tassen Kaffee.",
-        "kinder_und_jugendliche": "Richtwert 3 mg je kg Körpergewicht am Tag, vom Wert für Erwachsene übertragen, weil eigene Daten nicht ausreichen.",
-        "context": "Gezählt wird Koffein aus allen Quellen zusammen: Kaffee, Tee, Cola, Energydrinks, Tabletten. Die Werte gelten für Gesunde, Krankheiten und Medikamente hat die EFSA nicht bewertet. Schon 100 mg kurz vor dem Schlafengehen können den Schlaf stören."
+        "kinder_und_jugendliche": "Richtwert 3 mg je kg Körpergewicht am Tag, vom Wert für Erwachsene übertragen, weil eigene Daten nicht ausreichen. Bei 40 kg sind das 120 mg: Eine Dose Energydrink (250 ml, 80 mg) liegt darunter, zwei Dosen (160 mg) liegen darüber.",
+        "context": "Gezählt wird Koffein aus allen Quellen zusammen: Kaffee, Tee, Cola, Energydrinks, Tabletten. Kinder sollen laut AGES wenig davon trinken. Die Werte gelten für Gesunde, Krankheiten und Medikamente hat die EFSA nicht bewertet. Schon 100 mg kurz vor dem Schlafengehen können den Schlaf stören."
       },
       "context_notes": [
         "Die Angaben je Tasse sind Richtwerte, der Gehalt schwankt je nach Sorte und Zubereitung."
@@ -446,7 +446,11 @@
         "Wie viele Tassen Kaffee darf man trinken?",
         "Darf man in der Schwangerschaft Kaffee trinken?",
         "Energydrinks sind für Kinder unbedenklich",
-        "Mein Sohn trinkt jeden Tag Energydrinks, ist das schlimm?"
+        "Mein Sohn trinkt jeden Tag Energydrinks, ist das schlimm?",
+        "Eine kleine Dose Energydrink überschreitet den Koffein-Richtwert für ein Kind mit 40 kg",
+        "Ein Energydrink ist für ein Volksschulkind zu viel",
+        "Wie viel Koffein verträgt ein Kind?",
+        "Vier Tassen Kaffee am Tag liegen über dem Richtwert"
       ],
       "trigger_keywords": [
         "zu viel kaffee",
@@ -527,7 +531,10 @@
             "obergrenze",
             "grenzwert",
             "tagesdosis",
-            "tagesmenge"
+            "tagesmenge",
+            "richtwert",
+            "limit",
+            "überschreit"
           ]
         ],
         [
@@ -615,6 +622,120 @@
           ],
           [
             "trink"
+          ]
+        ],
+        [
+          [
+            " koffein",
+            " coffein"
+          ],
+          [
+            " kind ",
+            " kinder ",
+            " kindern ",
+            " kindes ",
+            "schulkind",
+            "jugendlich",
+            "teenager",
+            "schüler",
+            " bub ",
+            " sohn ",
+            "tochter",
+            "jährige"
+          ]
+        ],
+        [
+          [
+            " koffein",
+            " coffein"
+          ],
+          [
+            " kg ",
+            "kilo",
+            " dose",
+            "am tag",
+            "pro tag",
+            "täglich"
+          ],
+          [
+            "empfohlen",
+            "empfiehlt",
+            "höchstens",
+            "maximal",
+            "verträgt",
+            "vertragen"
+          ]
+        ],
+        [
+          [
+            "energydrink",
+            "energy drink",
+            "red bull"
+          ],
+          [
+            " kind ",
+            " kinder ",
+            " kindern ",
+            " kindes ",
+            "schulkind",
+            "jugendlich",
+            "teenager",
+            "schüler",
+            " bub ",
+            " sohn ",
+            "tochter",
+            "jährige",
+            "kinderhände"
+          ],
+          [
+            "zu viel koffein",
+            "kind zu viel",
+            "kinder zu viel",
+            "jugendliche zu viel",
+            "schüler zu viel",
+            "teenager zu viel",
+            "nichts für",
+            "nicht für",
+            "zu stark",
+            "gehören nicht",
+            "in kinderhände",
+            "sollen keine",
+            "sollten keine",
+            "in ordnung",
+            " ok ",
+            "okay",
+            "überschreit",
+            "richtwert",
+            "grenzwert",
+            "trink"
+          ]
+        ],
+        [
+          [
+            " kaffee ",
+            "filterkaffee",
+            "espresso",
+            "espressi",
+            "cappuccino",
+            "energydrink",
+            "energy drink"
+          ],
+          [
+            "tasse",
+            "häferl",
+            " dose",
+            "am tag",
+            "pro tag",
+            "jeden tag",
+            "täglich",
+            "efsa"
+          ],
+          [
+            "richtwert",
+            "grenzwert",
+            "limit",
+            "überschreit",
+            "höchstmenge"
           ]
         ]
       ],
